@@ -5,6 +5,7 @@
   import Figure from "../components/Figure.svelte";
   import Bars from "../components/Bars.svelte";
   import Timeline from "../components/Timeline.svelte";
+  import CoverCalendar from "../components/CoverCalendar.svelte";
   import BookLine from "../components/BookLine.svelte";
   import Stamp from "../components/Stamp.svelte";
   import { fmtNum, pct, esc } from "../lib/ui.svelte";
@@ -12,19 +13,23 @@
 
   let { recap, data }: { recap: Recap; data: RecapData } = $props();
   const r = $derived(recap.rhythm);
-  const busiestName = $derived(r.busiest ? MONTHS_LONG[MONTHS.indexOf(r.busiest.label)] : null);
+  // Without start dates (the Goodreads export has none), show covers by month instead of a timeline.
+  const calendar = $derived(!r.spans.some((s) => !s.approximate));
+  const top = $derived(r.busiest ? r.perMonth.filter((m) => m.books === r.busiest!.books) : []);
+  const busiestName = $derived(top.map((m) => MONTHS_LONG[MONTHS.indexOf(m.label)]).join(" and "));
   const iso = (d: Date) => d.toISOString().slice(0, 10);
 </script>
 
 <Chapter n={2} id="rhythm" title="Your reading rhythm">
   {#snippet lead()}
     {#if r.busiest}
-      Your busiest month was <strong>{busiestName}</strong>, with {r.busiest.books} {r.busiest.books === 1 ? "book" : "books"}{#if r.avgDays}, and a book took you <strong>{fmtNum(r.avgDays, 0)} days</strong> on average{/if}.
+      {#if top.length > 2}You finished up to {r.busiest.books} books in a month, in {top.length} different months{:else}Your busiest {top.length > 1 ? "months were" : "month was"} <strong>{busiestName}</strong>, with {r.busiest.books} {r.busiest.books === 1 ? "book" : "books"}{top.length > 1 ? " each" : ""}{/if}{#if r.avgDays}, and a book took you <strong>{fmtNum(r.avgDays, 0)} days</strong> on average{/if}.
     {:else}
       No finish dates this year, so there's no rhythm to show yet.
     {/if}
   {/snippet}
 
+  {#if !calendar}
   <Figure title="Books finished each month" note="Hover a month to see its pages too.">
     <Bars
       data={r.perMonth.map((m) => ({ label: m.label, value: m.books }))}
@@ -32,10 +37,15 @@
       tipFor={(d, i) => `<b>${MONTHS_LONG[i]}</b><br>${d.value} book${d.value === 1 ? "" : "s"}, ${fmtNum(r.perMonth[i].pages)} pages`}
     />
   </Figure>
+  {/if}
 
-  {#if r.spans.length}
+  {#if !calendar}
     <Figure title="Every book, from first page to last" note="Each line is one book. Circles are books without a start date.{r.juggle ? ' The plum line marks your busiest day.' : ''}">
       <Timeline spans={r.spans} year={data.year} mark={r.juggle?.date ?? null} />
+    </Figure>
+  {:else if data.books.length}
+    <Figure title="Every book, in the month you finished it">
+      <CoverCalendar books={data.books} year={data.year} />
     </Figure>
   {/if}
 

@@ -4,7 +4,7 @@
 // JSON-LD (<script type="application/ld+json">) is used as a fallback.
 
 import type { BookDetails } from "../shared/types";
-import { decodeEntities } from "./parse";
+import { decodeEntities } from "../shared/text";
 
 type Obj = Record<string, any>;
 
@@ -30,6 +30,9 @@ export function parseBookPage(html: string, bookId: string): BookDetails {
     awards: [],
     firstPublished: null,
     authorId: null,
+    cover: null,
+    ratingsCount: null,
+    pages: null,
   };
 
   const nextRaw = extractScript(html, 'id="__NEXT_DATA__"');
@@ -50,12 +53,16 @@ export function parseBookPage(html: string, bookId: string): BookDetails {
       objects.find((o) => o?.__typename === "Book" && o.details);
     if (book) {
       details.language = book.details?.language?.name ?? null;
+      details.cover = typeof book.imageUrl === "string" ? book.imageUrl : null;
+      details.pages = typeof book.details?.numPages === "number" && book.details.numPages > 0 ? book.details.numPages : null;
       details.genres = asArray(book.bookGenres)
         .map((g) => deref(g?.genre)?.name ?? g?.genre?.name)
         .filter((n): n is string => typeof n === "string");
       const author = deref(book.primaryContributorEdge?.node);
       if (author?.legacyId != null) details.authorId = String(author.legacyId);
       const work = deref(book.work);
+      const stats = work?.stats;
+      if (typeof stats?.ratingsCount === "number") details.ratingsCount = stats.ratingsCount;
       const wd = work?.details;
       if (wd) {
         details.originalTitle = typeof wd.originalTitle === "string" && wd.originalTitle.trim() ? wd.originalTitle.trim() : null;
@@ -77,6 +84,11 @@ export function parseBookPage(html: string, bookId: string): BookDetails {
     }
   }
 
+  if (!details.cover) {
+    const og = html.match(/<meta[^>]*property="og:image"[^>]*content="([^"]+)"/)?.[1];
+    details.cover = og && !/nophoto/.test(og) ? decodeEntities(og) : null;
+  }
+
   // Fallback / complement: JSON-LD.
   if (!details.language || details.awards.length === 0) {
     const ldRaw = extractScript(html, 'type="application/ld+json"');
@@ -84,6 +96,9 @@ export function parseBookPage(html: string, bookId: string): BookDetails {
       try {
         const ld = JSON.parse(ldRaw);
         if (!details.language && typeof ld.inLanguage === "string") details.language = ld.inLanguage;
+        if (details.ratingsCount == null && typeof ld.aggregateRating?.ratingCount === "number") details.ratingsCount = ld.aggregateRating.ratingCount;
+        if (!details.pages && typeof ld.numberOfPages === "number") details.pages = ld.numberOfPages;
+        if (!details.cover && typeof ld.image === "string") details.cover = ld.image;
         if (details.awards.length === 0 && typeof ld.awards === "string") {
           details.awards = decodeEntities(ld.awards)
             .split(/,\s*(?=[A-Z])/)

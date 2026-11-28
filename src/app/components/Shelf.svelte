@@ -31,7 +31,12 @@
       out.at(-1)!.push({ book: b, ...s });
       used += s.w + 2;
     }
-    return out;
+    // Widen the spines a little so each shelf looks full (never more than 1.6×).
+    return out.map((row) => {
+      const w = row.reduce((sum, s) => sum + s.w + 2, 0);
+      const k = Math.min(1.6, Math.max(1, avail / w));
+      return row.map((s) => ({ ...s, w: Math.floor(s.w * k) }));
+    });
   });
   const tipFor = (b: Book) =>
     `<b>${esc(b.title)}</b><br>${esc(b.author)}<br><span class="dim">${b.pages ? b.pages + " pages · " : ""}${b.rating ? b.rating + "★ · " : ""}finished ${fmtDate(finishedOn(b, year))}</span>`;

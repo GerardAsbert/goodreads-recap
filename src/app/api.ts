@@ -1,23 +1,23 @@
-// Loads everything the recap needs, through our Worker (/api/*).
-// Order: read shelf (all of it, for "first-time authors" and last-year comparisons),
-// then the year's books get enriched with their book pages and Wikidata authors.
-// Enrichment failures never break the recap; those stats just show as unavailable.
+// Builds a recap from the reader's Goodreads export, enriching the year's books
+// through our Worker: book pages (genres, language, cover, settings, awards) and
+// Wikidata (author facts). Enrichment failures never break the recap; those stats
+// just show as unavailable.
 
-import type { ApiError, AuthorInfo, Book, BookDetails, Profile, ShelfInfo, ShelfPage } from "../shared/types";
+import type { ApiError, AuthorInfo, Book, BookDetails, ShelfInfo } from "../shared/types";
 import { readInYear } from "../shared/year";
+import type { Library } from "./csv";
 
 export interface RecapData {
-  user: ShelfPage["user"];
+  user: { name: string | null };
   year: number;
-  profile: Profile | null;
   shelves: ShelfInfo[];
   /** Every book on the read shelf (all years). */
   readAll: Book[];
   /** Books finished in `year`. */
   books: Book[];
-  /** Books added to the to-read shelf in `year` (null if it couldn't be loaded). */
+  /** Books added to Want to Read in `year`. */
   toReadAdded: Book[] | null;
-  /** Books on a did-not-finish shelf that were shelved or read in `year` (null if there's no such shelf). */
+  /** Books on a did-not-finish shelf added in `year` (null if there's no such shelf). */
   dnf: Book[] | null;
   details: Record<string, BookDetails | null>;
   /** Keyed by authorKey(book). */
@@ -33,12 +33,14 @@ export class LoadError extends Error {
 
 export type Progress = (stage: string, fraction: number) => void;
 
-export const authorKey = (b: Pick<Book, "authorId" | "author">) => b.authorId ?? `name:${b.author}`;
+/** Authors are keyed by normalized name, so books from any year line up. */
+export const authorKey = (b: Pick<Book, "author">) =>
+  b.author.toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/[^a-z0-9]+/g, " ").trim();
 
 async function getJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, init);
   const body = (await res.json().catch(() => null)) as T | ApiError | null;
-  if (!res.ok || !body || (typeof body === "object" && body !== null && "error" in (body as object))) {
+  if (!res.ok || !body || (typeof body === "object" && "error" in (body as object))) {
     const err = body && typeof body === "object" && "error" in (body as object) ? (body as ApiError) : null;
     throw new LoadError(err?.error ?? "upstream", err?.message ?? `Request failed (${res.status}).`);
   }
@@ -62,68 +64,20 @@ async function pool<T>(tasks: (() => Promise<T>)[], limit: number, onDone?: (n: 
   return out;
 }
 
-const shelfUrl = (user: string, shelf: string, page: number, sort = "date_read") =>
-  `/api/shelf?user=${encodeURIComponent(user)}&shelf=${encodeURIComponent(shelf)}&sort=${sort}&page=${page}`;
+const DNF_SHELF = /^(did-not-finish|dnf|abandon(ed)?|abandonats?|abandonados?|deixats?|no-acabats?|not-finished|unfinished)$/i;
 
-/** Loads a whole shelf: page 1 first, then the rest in parallel. */
-export async function loadWholeShelf(
-  user: string,
-  shelf = "read",
-  onPage?: (loaded: number, total: number) => void,
-  maxPages = 60
-): Promise<{ first: ShelfPage; books: Book[] }> {
-  const first = await getJson<ShelfPage>(shelfUrl(user, shelf, 1));
-  const perPage = Math.max(first.books.length, 1);
-  const total = first.shelfTotal ?? perPage;
-  const pages = first.hasNext ? Math.min(Math.ceil(total / perPage), maxPages) : 1;
-  onPage?.(1, pages);
-  const rest = await pool(
-    Array.from({ length: pages - 1 }, (_, i) => () => getJson<ShelfPage>(shelfUrl(user, shelf, i + 2))),
-    4,
-    (n) => onPage?.(n + 1, pages)
-  );
-  const seen = new Map<string, Book>();
-  for (const p of [first, ...rest]) for (const b of p.books) seen.set(b.reviewId, b);
-  return { first, books: [...seen.values()] };
-}
-
-async function loadAddedInYear(user: string, shelf: string, year: number, maxPages = 15): Promise<Book[]> {
-  const out: Book[] = [];
-  for (let page = 1; page <= maxPages; page++) {
-    const p = await getJson<ShelfPage>(shelfUrl(user, shelf, page, "date_added"));
-    for (const b of p.books) if (b.dateAdded?.startsWith(String(year))) out.push(b);
-    const oldest = p.books.map((b) => b.dateAdded ?? "").filter(Boolean).sort()[0];
-    if (!p.hasNext || p.books.length === 0 || (oldest && Number(oldest.slice(0, 4)) < year)) break;
-  }
-  return out;
-}
-
-const DNF_SHELF = /^(did-not-finish|dnf|abandon|abandoned|abandonats?|abandonados?|deixats?|no-acabats?|not-finished|unfinished)$/i;
-
-export async function loadRecap(user: string, year: number, onProgress: Progress = () => {}): Promise<RecapData> {
-  onProgress("Opening the shelf", 0.02);
-  const profileP = getJson<Profile>(`/api/profile?user=${encodeURIComponent(user)}&year=${year}`).catch(() => null);
-  const { first, books: readAll } = await loadWholeShelf(user, "read", (loaded, total) =>
-    onProgress(`Reading the shelf (page ${loaded} of ${total})`, 0.05 + 0.35 * (loaded / total))
-  );
-  const books = readAll.filter((b) => readInYear(b, year));
-
-  onProgress("Checking the other shelves", 0.42);
-  const dnfShelf = first.shelves.find((s) => DNF_SHELF.test(s.slug) && (s.count ?? 1) > 0);
-  const [toReadAdded, dnf] = await Promise.all([
-    loadAddedInYear(user, "to-read", year).catch(() => null),
-    dnfShelf
-      ? loadWholeShelf(user, dnfShelf.slug, undefined, 5)
-          .then(({ books: bs }) => bs.filter((b) => b.dateAdded?.startsWith(String(year)) || readInYear(b, year) || b.sessions.some((s) => s.started?.startsWith(String(year)))))
-          .catch(() => null)
-      : Promise.resolve(null),
-  ]);
+export async function buildRecap(library: Library, year: number, name: string | null, onProgress: Progress = () => {}): Promise<RecapData> {
+  const readAll = library.books.filter((b) => b.shelf === "read");
+  const inYear = readAll.filter((b) => readInYear(b, year));
+  const added = (b: Book) => b.dateAdded?.startsWith(String(year));
+  const dnfShelf = library.shelves.find((s) => DNF_SHELF.test(s.slug));
 
   // Book pages: 4 per request, 3 requests at a time.
   const details: Record<string, BookDetails | null> = {};
-  const ids = [...new Set(books.map((b) => b.bookId))];
+  const ids = [...new Set(inYear.map((b) => b.bookId))];
   const chunks = Array.from({ length: Math.ceil(ids.length / 4) }, (_, i) => ids.slice(i * 4, i * 4 + 4));
   let failedBooks = 0;
+  onProgress("Opening each book", 0.05);
   await pool(
     chunks.map((chunk) => async () => {
       try {
@@ -138,16 +92,28 @@ export async function loadRecap(user: string, year: number, onProgress: Progress
       }
     }),
     3,
-    (n) => onProgress(`Opening each book (${Math.min(n * 4, ids.length)} of ${ids.length})`, 0.45 + 0.35 * (n / Math.max(chunks.length, 1)))
+    (n) => onProgress(`Opening each book (${Math.min(n * 4, ids.length)} of ${ids.length})`, 0.05 + 0.75 * (n / Math.max(chunks.length, 1)))
   );
 
-  // Authors: prefer the author ID from the book page, else the shelf's.
+  // Fill in what the export doesn't have: cover, author ID, number of ratings.
+  const enrich = (b: Book): Book => {
+    const d = details[b.bookId];
+    if (!d) return b;
+    return {
+      ...b,
+      cover: d.cover ?? b.cover,
+      authorId: d.authorId ?? b.authorId,
+      numRatings: d.ratingsCount ?? b.numRatings,
+      pages: b.pages ?? d.pages ?? null,
+    };
+  };
+  const books = inYear.map(enrich);
+  const byId = new Map(books.map((b) => [b.bookId, b]));
+  const readAllEnriched = readAll.map((b) => byId.get(b.bookId) ?? b);
+
   onProgress("Looking up the authors", 0.85);
   const authorList = new Map<string, { goodreadsId: string | null; name: string }>();
-  for (const b of books) {
-    const id = b.authorId ?? details[b.bookId]?.authorId ?? null;
-    authorList.set(authorKey(b), { goodreadsId: id, name: b.author });
-  }
+  for (const b of books) authorList.set(authorKey(b), { goodreadsId: b.authorId, name: b.author });
   const authors: Record<string, AuthorInfo | null> = {};
   let authorsOk = true;
   const entries = [...authorList.entries()];
@@ -168,14 +134,13 @@ export async function loadRecap(user: string, year: number, onProgress: Progress
 
   onProgress("Writing your recap", 1);
   return {
-    user: first.user,
+    user: { name },
     year,
-    profile: await profileP,
-    shelves: first.shelves,
-    readAll,
+    shelves: library.shelves,
+    readAll: readAllEnriched,
     books,
-    toReadAdded,
-    dnf,
+    toReadAdded: library.books.filter((b) => b.shelves.includes("to-read") && added(b)),
+    dnf: dnfShelf ? library.books.filter((b) => b.shelves.includes(dnfShelf.slug) && added(b)) : null,
     details,
     authors,
     enrichment: {
@@ -183,4 +148,27 @@ export async function loadRecap(user: string, year: number, onProgress: Progress
       authors: authorsOk ? "ok" : "failed",
     },
   };
+}
+
+/**
+ * Stores a snapshot of the recap so it can be opened from a link.
+ * Reviews are kept only for the recap year; private notes are never read from the export.
+ */
+export async function shareRecap(data: RecapData): Promise<string> {
+  const snapshot: RecapData = {
+    ...data,
+    readAll: data.readAll.map((b) => (readInYear(b, data.year) ? b : { ...b, review: null })),
+    toReadAdded: data.toReadAdded?.map((b) => ({ ...b, review: null })) ?? null,
+    dnf: data.dnf?.map((b) => ({ ...b, review: null })) ?? null,
+  };
+  const { id } = await getJson<{ id: string }>("/api/share", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(snapshot),
+  });
+  return id;
+}
+
+export function loadShared(id: string): Promise<RecapData> {
+  return getJson<RecapData>(`/api/share/${encodeURIComponent(id)}`);
 }

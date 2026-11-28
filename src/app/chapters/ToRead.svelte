@@ -36,7 +36,7 @@
   ]} />
 
   {#if t.waits.length}
-    <Figure title="Worth the wait" note="The time between adding a book to Goodreads and starting it.">
+    <Figure title="Worth the wait" note="The time between adding a book to Goodreads and finishing it.">
       <ul class="waits">
         {#each t.waits as w, i}
           <li>

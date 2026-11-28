@@ -1,14 +1,15 @@
 // Shapes shared by the Worker (server) and the page (client).
 
-/** One reading of a book. A reread produces a second session. */
+/** One reading of a book. The Goodreads export only has the finish date of the latest read. */
 export interface ReadingSession {
-  /** "2026-11-24", "2026-09" or "2026" depending on how precise Goodreads is. */
+  /** "2026-11-24", "2026-09" or "2026" depending on how precise the date is. */
   started: string | null;
   finished: string | null;
 }
 
 export interface Book {
   bookId: string;
+  /** Unique per book on the user's shelves (the export has one row per book). */
   reviewId: string;
   /** Title without the series suffix, e.g. "Dungeon Crawler Carl". */
   title: string;
@@ -17,43 +18,33 @@ export interface Book {
   series: { name: string; number: string | null } | null;
   url: string;
   author: string;
+  /** Goodreads author ID, filled in from the book page when available. */
   authorId: string | null;
   cover: string | null;
-  /** The user's rating, 0–5, can be fractional (e.g. 3.75). null if unrated. */
+  /** The user's rating, 1–5 (can be fractional). null if unrated. */
   rating: number | null;
   avgRating: number | null;
   numRatings: number | null;
   pages: number | null;
-  /** Original publication date as shown by Goodreads ("date pub"): "1976", "Feb 28, 2022"... */
+  /** Original publication date as text ("1976", "Feb 28, 2022"...). */
   published: string | null;
   publishedYear: number | null;
   format: string | null;
   readCount: number | null;
   dateAdded: string | null;
   sessions: ReadingSession[];
+  /** Exclusive shelf: "read", "to-read", "currently-reading", or a custom one like "did-not-finish". */
+  shelf: string;
+  /** Every shelf and tag the book is on. */
   shelves: string[];
   review: string | null;
 }
 
-/** A shelf listed in the sidebar of a user's shelf page. */
+/** A shelf the user has, with how many books are on it. */
 export interface ShelfInfo {
-  /** Slug used in URLs: "read", "to-read", "did-not-finish", "preferits"... */
   slug: string;
   name: string;
   count: number | null;
-}
-
-/** One page of one of a user's shelves. */
-export interface ShelfPage {
-  user: { id: string; name: string | null; profileUrl: string };
-  shelf: string;
-  page: number;
-  /** Total books on this shelf (all years). */
-  shelfTotal: number | null;
-  books: Book[];
-  hasNext: boolean;
-  /** All the user's shelves (only filled on page 1). */
-  shelves: ShelfInfo[];
 }
 
 /** Extra data from a book's own Goodreads page (the edition the user shelved). */
@@ -65,17 +56,20 @@ export interface BookDetails {
   genres: string[];
   places: { name: string; country: string | null }[];
   awards: { name: string; category: string | null; year: number | null; won: boolean }[];
-  /** First publication of the work (ms since epoch), more precise than the shelf's "date pub". */
+  /** First publication of the work (ms since epoch). */
   firstPublished: number | null;
-  /** Goodreads author ID of the primary author, when the page has it. */
+  /** Goodreads author ID of the primary author. */
   authorId: string | null;
+  cover?: string | null;
+  ratingsCount?: number | null;
+  pages?: number | null;
 }
 
 export type Gender = "male" | "female" | "non-binary" | "other";
 
 /** Author facts from Wikidata. */
 export interface AuthorInfo {
-  /** Goodreads author ID (or "name:<name>" when we had to match by name). */
+  /** Goodreads author ID (or "name:<name>" when only the name was known). */
   key: string;
   wikidataId: string | null;
   label: string | null;
@@ -89,15 +83,7 @@ export interface AuthorInfo {
   matchedBy: "goodreads-id" | "name" | null;
 }
 
-export interface Profile {
-  id: string;
-  name: string | null;
-  avatar: string | null;
-  /** Reading challenge for the requested year, when the profile shows it. */
-  challenge: { year: number; read: number; goal: number } | null;
-}
-
 export interface ApiError {
-  error: "bad_input" | "not_found_or_private" | "upstream" | "parse" | "not_found";
+  error: "bad_input" | "upstream" | "not_found" | "unavailable";
   message: string;
 }

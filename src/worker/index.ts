@@ -1,32 +1,28 @@
 // Cloudflare Worker: serves the API. Everything that isn't /api/* is a static
 // file from the built frontend (see "assets" in wrangler.jsonc).
 //
-// Routes
-//   GET  /api/shelf?user=&shelf=read&sort=date_read&page=1   one page of a shelf
-//   GET  /api/books?ids=1,2,3                                  extra data from book pages (max 4)
-//   POST /api/authors  [{goodreadsId, name}, …]                author facts from Wikidata (max 60)
-//   GET  /api/profile?user=&year=                              name, avatar, reading challenge
-//   GET  /api/img?u=<cover url>                                same-origin cover images (for "save as image")
-//   GET  /api/debug?user=  |  /api/debug?book=                 what Goodreads sends us, for troubleshooting
+// The reader's Goodreads export is parsed in the browser. The Worker only:
+//   GET  /api/books?ids=1,2,3        details from Goodreads book pages (max 4)
+//   POST /api/authors                Wikidata facts for [{goodreadsId, name}] (max 60)
+//   GET  /api/img?u=<cover url>      same-origin cover images (for "Save image")
+//   POST /api/share                  stores a recap snapshot the reader chose to share
+//   GET  /api/share/<id>             reads it back
+//   GET  /api/debug?book=<id>        what a book page gives us, for troubleshooting
 
-import { parseShelfPage } from "./parse";
 import { parseBookPage } from "./bookpage";
-import { parseProfilePage } from "./profile";
 import { lookupAuthors } from "./wikidata";
-import { parseUserInput } from "../shared/user";
-import type { ApiError, AuthorInfo, BookDetails, ShelfPage } from "../shared/types";
+import type { ApiError, AuthorInfo, BookDetails } from "../shared/types";
 
 export interface Env {
-  /** Optional KV namespace for long-lived caching of book pages and authors. */
+  /** KV namespace: long-lived cache for book pages and authors, plus shared recaps. */
   CACHE?: KVNamespace;
 }
 
-const PER_PAGE = 30; // keeps each request well inside the free plan's CPU budget
-const MAX_PAGE = 200;
 const MAX_BOOKS_PER_CALL = 4;
 const MAX_AUTHORS_PER_CALL = 60;
+const MAX_SHARE_BYTES = 4_000_000;
 const DAY = 86400;
-const CACHE_VERSION = "v1";
+const CACHE_VERSION = "v2";
 
 const BROWSER_HEADERS = {
   "User-Agent":
@@ -55,81 +51,20 @@ function fail(status: number, error: ApiError["error"], message: string): Respon
 async function cached<T>(env: Env, key: string, ttl: number, load: () => Promise<T>): Promise<T> {
   const k = `${CACHE_VERSION}:${key}`;
   if (env.CACHE) {
-    try {
-      const hit = await env.CACHE.get<T>(k, "json");
-      if (hit !== null) return hit;
-    } catch {
-      /* fall through */
-    }
+    const hit = await env.CACHE.get<T>(k, "json").catch(() => null);
+    if (hit !== null) return hit;
   }
   const value = await load();
-  if (env.CACHE) {
-    try {
-      await env.CACHE.put(k, JSON.stringify(value), { expirationTtl: ttl });
-    } catch {
-      /* free plan write limit reached; serve uncached */
-    }
-  }
+  if (env.CACHE) await env.CACHE.put(k, JSON.stringify(value), { expirationTtl: ttl }).catch(() => {});
   return value;
 }
 
-function goodreads(path: string, cacheTtl = 600) {
+function goodreads(path: string, cacheTtl = DAY) {
   return fetch(`https://www.goodreads.com${path}`, {
     headers: BROWSER_HEADERS,
     redirect: "follow",
     cf: { cacheTtl, cacheEverything: true },
   });
-}
-
-function shelfPath(id: string, shelf: string, sort: string, page: number): string {
-  const q = new URLSearchParams({ shelf, sort, order: "d", per_page: String(PER_PAGE), page: String(page) });
-  return `/review/list/${id}?${q}`;
-}
-
-function readUser(url: URL): string | null {
-  return parseUserInput(url.searchParams.get("user") ?? "");
-}
-
-const NO_USER = "Paste your Goodreads profile link (it contains a number, like /user/show/12345678).";
-
-async function handleShelf(url: URL): Promise<Response> {
-  const id = readUser(url);
-  if (!id) return fail(400, "bad_input", NO_USER);
-  const page = Math.min(Math.max(Number(url.searchParams.get("page")) || 1, 1), MAX_PAGE);
-  const shelf = url.searchParams.get("shelf") || "read";
-  if (!/^[\w%.-]{1,80}$/.test(shelf)) return fail(400, "bad_input", "Invalid shelf name.");
-  const sort = url.searchParams.get("sort") === "date_added" ? "date_added" : "date_read";
-
-  let res: Response;
-  try {
-    res = await goodreads(shelfPath(id, shelf, sort, page));
-  } catch {
-    return fail(502, "upstream", "Couldn't reach Goodreads. Try again in a minute.");
-  }
-  if (res.status === 404) return fail(404, "not_found_or_private", "No Goodreads user with that ID.");
-  if (!res.ok) return fail(502, "upstream", `Goodreads answered with an error (${res.status}).`);
-  if (/\/user\/sign_in|\/ap\/signin/.test(res.url)) {
-    return fail(403, "not_found_or_private", "This profile is private, so its shelves can't be read.");
-  }
-  const html = await res.text();
-  const parsed = parseShelfPage(html);
-  if (!/books on Goodreads/.test(html) && parsed.rowCount === 0) {
-    return fail(403, "not_found_or_private", "This profile seems private or doesn't exist.");
-  }
-  if (parsed.rowCount > 0 && parsed.books.length === 0) {
-    return fail(500, "parse", "Goodreads changed its page layout and the site needs an update.");
-  }
-
-  const body: ShelfPage = {
-    user: { id, name: parsed.userName, profileUrl: `https://www.goodreads.com/user/show/${id}` },
-    shelf,
-    page,
-    shelfTotal: parsed.shelfTotal,
-    books: parsed.books,
-    hasNext: parsed.hasNext,
-    shelves: page === 1 ? parsed.shelves : [],
-  };
-  return json(body, 200, 600);
 }
 
 async function handleBooks(url: URL, env: Env): Promise<Response> {
@@ -144,7 +79,7 @@ async function handleBooks(url: URL, env: Env): Promise<Response> {
     ids.map(async (id): Promise<BookDetails | null> => {
       try {
         return await cached(env, `book:${id}`, 120 * DAY, async () => {
-          const res = await goodreads(`/book/show/${id}`, DAY);
+          const res = await goodreads(`/book/show/${id}`);
           if (!res.ok) throw new Error(String(res.status));
           return parseBookPage(await res.text(), id);
         });
@@ -188,11 +123,9 @@ async function handleAuthors(request: Request, env: Env): Promise<Response> {
       const fresh = await lookupAuthors(missing);
       for (const info of fresh) {
         found.set(info.key, info);
-        if (env.CACHE) {
-          await env.CACHE.put(`${CACHE_VERSION}:author:${info.key}`, JSON.stringify(info), {
-            expirationTtl: (info.wikidataId ? 90 : 14) * DAY,
-          }).catch(() => {});
-        }
+        await env.CACHE?.put(`${CACHE_VERSION}:author:${info.key}`, JSON.stringify(info), {
+          expirationTtl: (info.wikidataId ? 90 : 14) * DAY,
+        }).catch(() => {});
       }
     } catch {
       return fail(502, "upstream", "Couldn't reach Wikidata. Try again in a minute.");
@@ -201,24 +134,10 @@ async function handleAuthors(request: Request, env: Env): Promise<Response> {
   return json(authors.map((a) => found.get(keyOf(a)) ?? null));
 }
 
-async function handleProfile(url: URL): Promise<Response> {
-  const id = readUser(url);
-  if (!id) return fail(400, "bad_input", NO_USER);
-  const year = Number(url.searchParams.get("year")) || new Date().getUTCFullYear();
-  try {
-    const res = await goodreads(`/user/show/${id}`, 3600);
-    if (!res.ok) return fail(502, "upstream", `Goodreads answered with an error (${res.status}).`);
-    return json(parseProfilePage(await res.text(), id, year), 200, 3600);
-  } catch {
-    return fail(502, "upstream", "Couldn't reach Goodreads.");
-  }
-}
-
 async function handleImage(url: URL): Promise<Response> {
-  const target = url.searchParams.get("u") ?? "";
   let parsed: URL;
   try {
-    parsed = new URL(target);
+    parsed = new URL(url.searchParams.get("u") ?? "");
   } catch {
     return fail(400, "bad_input", "Bad image URL.");
   }
@@ -233,94 +152,49 @@ async function handleImage(url: URL): Promise<Response> {
   return new Response(res.body, { headers });
 }
 
-/**
- * Probe: tries the other Goodreads pages that could hold a user's books and reports
- * which ones a signed-out visitor (this Worker) can actually read.
- * Optional ?key= is the private key from the user's shelf RSS link.
- */
-async function handleProbe(url: URL): Promise<Response> {
-  const id = readUser(url);
-  if (!id) return fail(400, "bad_input", "Use ?user=<profile link or id>");
-  const key = (url.searchParams.get("key") ?? "").replace(/[^\w-]/g, "");
-  const year = new Date().getUTCFullYear();
-  const candidates: Record<string, string> = {
-    profile: `/user/show/${id}`,
-    shelfPage: `/review/list/${id}?shelf=read`,
-    rss: `/review/list_rss/${id}?shelf=read`,
-    yearInBooks: `/user/year_in_books/${year}/${id}`,
-    challenge: `/user_challenges?user_id=${id}`,
-    printView: `/review/list/${id}?shelf=read&print=true`,
-  };
-  if (key) {
-    candidates.rssWithKey = `/review/list_rss/${id}?key=${key}&shelf=read`;
-    candidates.rssWithKeyPage2 = `/review/list_rss/${id}?key=${key}&shelf=read&page=2`;
-    candidates.rssWithKeyAll = `/review/list_rss/${id}?key=${key}&shelf=%23ALL%23&per_page=200`;
-  }
-  const results = await Promise.all(
-    Object.entries(candidates).map(async ([name, path]) => {
-      try {
-        const res = await goodreads(path, 0);
-        const body = await res.text();
-        const signIn = /\/user\/sign_in|\/ap\/signin/.test(res.url) || /<title>\s*Sign in/i.test(body);
-        return [
-          name,
-          {
-            path: path.replace(key || "\u0000", "KEY"),
-            status: res.status,
-            signIn,
-            length: body.length,
-            title: body.match(/<title>([\s\S]*?)<\/title>/)?.[1]?.trim().slice(0, 120) ?? null,
-            items: (body.match(/<item>/g) ?? []).length,
-            reviewRows: (body.match(/<tr id="review_/g) ?? []).length,
-            bookLinks: new Set(body.match(/\/book\/show\/\d+/g) ?? []).size,
-            sample: signIn ? undefined : body.replace(/\s+/g, " ").slice(0, 600),
-          },
-        ] as const;
-      } catch (e) {
-        return [name, { path, error: (e as Error).message }] as const;
-      }
-    })
-  );
-  return json(Object.fromEntries(results));
+function newId(): string {
+  const alphabet = "23456789abcdefghijkmnpqrstuvwxyz";
+  const bytes = crypto.getRandomValues(new Uint8Array(10));
+  return [...bytes].map((b) => alphabet[b % alphabet.length]).join("");
 }
 
-/** Debug helper: shows what Goodreads sends to the Worker (not signed in). */
+async function handleShareCreate(request: Request, env: Env): Promise<Response> {
+  if (!env.CACHE) return fail(503, "unavailable", "Sharing isn't set up on this server yet.");
+  const body = await request.text();
+  if (body.length > MAX_SHARE_BYTES) return fail(413, "bad_input", "This recap is too big to share.");
+  let parsed: any;
+  try {
+    parsed = JSON.parse(body);
+  } catch {
+    return fail(400, "bad_input", "Invalid recap.");
+  }
+  if (!parsed || typeof parsed.year !== "number" || !Array.isArray(parsed.readAll)) {
+    return fail(400, "bad_input", "Invalid recap.");
+  }
+  const id = newId();
+  await env.CACHE.put(`share:${id}`, body, { expirationTtl: 400 * DAY });
+  return json({ id });
+}
+
+async function handleShareGet(id: string, env: Env): Promise<Response> {
+  if (!env.CACHE) return fail(503, "unavailable", "Sharing isn't set up on this server yet.");
+  const body = await env.CACHE.get(`share:${id}`);
+  if (!body) return fail(404, "not_found", "This recap link doesn't exist or has expired.");
+  return new Response(body, { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+}
+
 async function handleDebug(url: URL): Promise<Response> {
   const book = url.searchParams.get("book");
-  if (book && /^\d+$/.test(book)) {
-    const res = await goodreads(`/book/show/${book}`, 0);
-    const html = await res.text();
-    return json({
-      status: res.status,
-      finalUrl: res.url,
-      htmlLength: html.length,
-      hasNextData: html.includes('id="__NEXT_DATA__"'),
-      hasJsonLd: html.includes('type="application/ld+json"'),
-      parsed: parseBookPage(html, book),
-    });
-  }
-  const id = readUser(url);
-  if (!id) return fail(400, "bad_input", "Use ?user=<profile link or id> or ?book=<book id>");
-  const page = Number(url.searchParams.get("page")) || 1;
-  const path = shelfPath(id, url.searchParams.get("shelf") || "read", "date_read", page);
-  const res = await goodreads(path, 0);
+  if (!book || !/^\d+$/.test(book)) return fail(400, "bad_input", "Use ?book=<book id>");
+  const res = await goodreads(`/book/show/${book}`, 0);
   const html = await res.text();
-  const parsed = parseShelfPage(html);
-  const firstRow = html.indexOf('<tr id="review_');
   return json({
-    requested: `https://www.goodreads.com${path}`,
     status: res.status,
     finalUrl: res.url,
     htmlLength: html.length,
-    rowCount: parsed.rowCount,
-    parsedBooks: parsed.books.length,
-    userName: parsed.userName,
-    shelfTotal: parsed.shelfTotal,
-    hasNext: parsed.hasNext,
-    shelves: parsed.shelves,
-    firstBook: parsed.books[0] ?? null,
-    firstRowHtml: firstRow >= 0 ? html.slice(firstRow, html.indexOf("</tr>", firstRow) + 5) : null,
-    htmlStart: firstRow < 0 ? html.slice(0, 3000) : undefined,
+    hasNextData: html.includes('id="__NEXT_DATA__"'),
+    hasJsonLd: html.includes('type="application/ld+json"'),
+    parsed: parseBookPage(html, book),
   });
 }
 
@@ -328,35 +202,21 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     try {
-      if (request.method === "POST" && url.pathname === "/api/authors") return await handleAuthors(request, env);
+      if (request.method === "POST") {
+        if (url.pathname === "/api/authors") return await handleAuthors(request, env);
+        if (url.pathname === "/api/share") return await handleShareCreate(request, env);
+        return fail(404, "not_found", "Unknown API route.");
+      }
       if (request.method !== "GET") return fail(405, "bad_input", "Method not allowed.");
+      const share = url.pathname.match(/^\/api\/share\/([a-z0-9]{6,20})$/);
+      if (share) return await handleShareGet(share[1], env);
       switch (url.pathname) {
-        case "/api/shelf":
-          return await handleShelf(url);
         case "/api/books":
           return await handleBooks(url, env);
-        case "/api/profile":
-          return await handleProfile(url);
         case "/api/img":
           return await handleImage(url);
         case "/api/debug":
           return await handleDebug(url);
-        case "/api/probe":
-          return await handleProbe(url);
-        case "/api/raw-yib": {
-          // Temporary: raw HTML of the Year in Books page, as a download, to design its parser.
-          const id = readUser(url);
-          const year = Number(url.searchParams.get("year")) || new Date().getUTCFullYear();
-          if (!id) return fail(400, "bad_input", NO_USER);
-          const res = await goodreads(`/user/year_in_books/${year}/${id}`, 0);
-          return new Response(await res.text(), {
-            status: res.status,
-            headers: {
-              "Content-Type": "text/plain; charset=utf-8",
-              "Content-Disposition": `attachment; filename="year-in-books-${year}-${id}.html"`,
-            },
-          });
-        }
         default:
           return fail(404, "not_found", "Unknown API route.");
       }

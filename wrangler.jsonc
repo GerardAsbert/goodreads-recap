@@ -10,8 +10,8 @@
     // Only /api/* runs Worker code; everything else is a free static request.
     "run_worker_first": ["/api/*"]
   },
-  // Long-lived cache for book pages and author facts. Created automatically on
-  // the first deploy (no id needed).
+  // Long-lived cache for book pages and author facts, and storage for shared
+  // recaps. Created automatically on the first deploy (no id needed).
   "kv_namespaces": [{ "binding": "CACHE" }],
   "observability": { "enabled": true }
 }

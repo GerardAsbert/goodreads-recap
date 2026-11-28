@@ -1,9 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseBookPage } from "../src/worker/bookpage";
-import { parseProfilePage } from "../src/worker/profile";
 import { lookupAuthors, nameVariants } from "../src/worker/wikidata";
-import { parseShelfList } from "../src/worker/parse";
 
 const fixture = (f: string) => readFileSync(new URL(`./fixtures/${f}`, import.meta.url), "utf8");
 
@@ -20,6 +18,9 @@ describe("parseBookPage", () => {
       { name: "Hugo Award", category: "Best Novel", year: 2024, won: true },
     ]);
     expect(d.firstPublished).toBe(1646035200000);
+    expect(d.cover).toContain("220772913.jpg");
+    expect(d.ratingsCount).toBe(292287);
+    expect(d.pages).toBe(720);
   });
 
   it("falls back to JSON-LD", () => {
@@ -29,25 +30,6 @@ describe("parseBookPage", () => {
     expect(d.awards).toEqual([
       { name: "Premio Nadal", category: null, year: 1945, won: true },
       { name: "Hugo Award", category: "Best Novel", year: 2010, won: false },
-    ]);
-  });
-});
-
-describe("parseProfilePage", () => {
-  it("reads the reading challenge", () => {
-    const p = parseProfilePage(fixture("profile.html"), "156549304", 2026);
-    expect(p.name).toBe("Gerard Asbert");
-    expect(p.challenge).toEqual({ year: 2026, read: 38, goal: 50 });
-    expect(parseProfilePage(fixture("profile.html"), "1", 2025).challenge).toBeNull();
-  });
-});
-
-describe("parseShelfList", () => {
-  it("reads custom shelves", () => {
-    const html = `<div id="paginatedShelfList" class="stacked"><div class="userShelf"><a title="x" class="actionLinkLite" href="/review/list/1?ref=nav&amp;shelf=to-read">Want to Read &lrm;(145)</a></div><div class="userShelf"><a title="y" class="actionLinkLite" href="/review/list/1?ref=nav&amp;tag=preferits">preferits &lrm;(13)</a></div></div>\n  </div>`;
-    expect(parseShelfList(html)).toEqual([
-      { slug: "to-read", name: "Want to Read", count: 145 },
-      { slug: "preferits", name: "preferits", count: 13 },
     ]);
   });
 });

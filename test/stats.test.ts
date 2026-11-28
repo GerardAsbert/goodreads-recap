@@ -10,12 +10,12 @@ function book(p: Partial<Book> & { finished?: string; started?: string }): Book 
     bookId: String(n), reviewId: String(1000 + n), title: p.title ?? `Book ${n}`, fullTitle: p.title ?? `Book ${n}`, series: p.series ?? null,
     url: "", author: p.author ?? "Ann Author", authorId: p.authorId ?? "1", cover: null, rating: p.rating ?? null, avgRating: p.avgRating ?? null,
     numRatings: p.numRatings ?? 1000, pages: p.pages ?? 300, published: null, publishedYear: p.publishedYear ?? 2000, format: p.format ?? "Paperback",
-    readCount: 1, dateAdded: p.dateAdded ?? null, sessions: [{ started: p.started ?? null, finished: p.finished ?? null }], shelves: ["read"], review: p.review ?? null,
+    readCount: 1, dateAdded: p.dateAdded ?? null, sessions: [{ started: p.started ?? null, finished: p.finished ?? null }], shelf: "read", shelves: ["read"], review: p.review ?? null,
   };
 }
 function data(books: Book[], extra: Partial<RecapData> = {}): RecapData {
   return {
-    user: { id: "1", name: "Test Reader", profileUrl: "" }, year: 2026, profile: null, shelves: [], readAll: books,
+    user: { name: "Test Reader" }, year: 2026, shelves: [], readAll: books,
     books: books.filter((b) => b.sessions.some((s) => s.finished?.startsWith("2026"))), toReadAdded: [], dnf: null,
     details: {}, authors: {}, enrichment: { books: "ok", authors: "ok" }, ...extra,
   };
@@ -66,7 +66,7 @@ describe("stats", () => {
     const info = (gender: AuthorInfo["gender"], birthYear: number, deathYear: number | null, country: string, iso: string | null): AuthorInfo => ({
       key: "", wikidataId: "Q", label: null, gender, birthYear, deathYear, countries: [{ name: country, iso }], languages: ["English"], matchedBy: "goodreads-id",
     });
-    const d = data(books, { authors: { "10": info("female", 1880, 1960, "Kingdom of Italy", null), "11": info("male", 1994, null, "Spain", "724"), "12": info("male", 1900, 1980, "Spain", "724") } });
+    const d = data(books, { authors: { "old writer": info("female", 1880, 1960, "Kingdom of Italy", null), "young writer": info("male", 1994, null, "Spain", "724"), ghost: info("male", 1900, 1980, "Spain", "724") } });
     const a = authorsChapter(d);
     expect(a.genderCounts).toMatchObject({ female: 1, male: 2 });
     expect(a.countries.map((c) => [c.iso, c.authors.length])).toEqual([["724", 2], ["380", 1]]);

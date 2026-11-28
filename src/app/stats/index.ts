@@ -26,7 +26,7 @@ const ref = (book: Book | null, value?: number, note?: string): BookRef | null =
 // ───────────────────────────── 1. At a glance ─────────────────────────────
 
 export function glance(data: RecapData) {
-  const { books, readAll, year, profile } = data;
+  const { books, readAll, year } = data;
   const pages = sum(books.map((b) => b.pages ?? 0));
   const words = pages * WORDS_PER_PAGE;
   const lastYear = readAll.filter((b) => readInYear(b, year - 1));
@@ -42,7 +42,6 @@ export function glance(data: RecapData) {
     stackCm,
     stackComparison: stackComparison(stackCm),
     lastYear: lastYear.length ? { books: lastYear.length, pages: lastYearPages } : null,
-    challenge: profile?.challenge && profile.challenge.year === year ? profile.challenge : null,
   };
 }
 
