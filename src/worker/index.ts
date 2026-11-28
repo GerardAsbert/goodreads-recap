@@ -233,6 +233,57 @@ async function handleImage(url: URL): Promise<Response> {
   return new Response(res.body, { headers });
 }
 
+/**
+ * Probe: tries the other Goodreads pages that could hold a user's books and reports
+ * which ones a signed-out visitor (this Worker) can actually read.
+ * Optional ?key= is the private key from the user's shelf RSS link.
+ */
+async function handleProbe(url: URL): Promise<Response> {
+  const id = readUser(url);
+  if (!id) return fail(400, "bad_input", "Use ?user=<profile link or id>");
+  const key = (url.searchParams.get("key") ?? "").replace(/[^\w-]/g, "");
+  const year = new Date().getUTCFullYear();
+  const candidates: Record<string, string> = {
+    profile: `/user/show/${id}`,
+    shelfPage: `/review/list/${id}?shelf=read`,
+    rss: `/review/list_rss/${id}?shelf=read`,
+    yearInBooks: `/user/year_in_books/${year}/${id}`,
+    challenge: `/user_challenges?user_id=${id}`,
+    printView: `/review/list/${id}?shelf=read&print=true`,
+  };
+  if (key) {
+    candidates.rssWithKey = `/review/list_rss/${id}?key=${key}&shelf=read`;
+    candidates.rssWithKeyPage2 = `/review/list_rss/${id}?key=${key}&shelf=read&page=2`;
+    candidates.rssWithKeyAll = `/review/list_rss/${id}?key=${key}&shelf=%23ALL%23&per_page=200`;
+  }
+  const results = await Promise.all(
+    Object.entries(candidates).map(async ([name, path]) => {
+      try {
+        const res = await goodreads(path, 0);
+        const body = await res.text();
+        const signIn = /\/user\/sign_in|\/ap\/signin/.test(res.url) || /<title>\s*Sign in/i.test(body);
+        return [
+          name,
+          {
+            path: path.replace(key || "\u0000", "KEY"),
+            status: res.status,
+            signIn,
+            length: body.length,
+            title: body.match(/<title>([\s\S]*?)<\/title>/)?.[1]?.trim().slice(0, 120) ?? null,
+            items: (body.match(/<item>/g) ?? []).length,
+            reviewRows: (body.match(/<tr id="review_/g) ?? []).length,
+            bookLinks: new Set(body.match(/\/book\/show\/\d+/g) ?? []).size,
+            sample: signIn ? undefined : body.replace(/\s+/g, " ").slice(0, 600),
+          },
+        ] as const;
+      } catch (e) {
+        return [name, { path, error: (e as Error).message }] as const;
+      }
+    })
+  );
+  return json(Object.fromEntries(results));
+}
+
 /** Debug helper: shows what Goodreads sends to the Worker (not signed in). */
 async function handleDebug(url: URL): Promise<Response> {
   const book = url.searchParams.get("book");
@@ -290,6 +341,8 @@ export default {
           return await handleImage(url);
         case "/api/debug":
           return await handleDebug(url);
+        case "/api/probe":
+          return await handleProbe(url);
         default:
           return fail(404, "not_found", "Unknown API route.");
       }
