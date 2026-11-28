@@ -1,47 +1,88 @@
-/* Placeholder styling for the first version; the real design comes later. */
+@import "@fontsource-variable/literata/opsz.css";
+@import "@fontsource-variable/literata/opsz-italic.css";
+@import "@fontsource-variable/schibsted-grotesk/index.css";
+
+/*
+  Design tokens. The look borrows from a library: navy ink on cool paper,
+  bookcloth colours for spines, and plum "due date" stamps.
+*/
 :root {
-  --bg: #f7f3ec;
-  --ink: #2b2620;
-  --muted: #7a7064;
-  --accent: #7a4b2a;
-  --card: #fffdf9;
-  --line: #e4dccf;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --paper: #f4f6fa;
+  --stock: #e7ecf4; /* index-card stock, used for panels */
+  --white: #ffffff;
+  --ink: #18233f;
+  --ink-2: #56617d;
+  --ink-3: #8a93a9;
+  --rule: #cfd6e3;
+
+  /* Categorical (validated: light surface #f4f6fa, all checks pass) */
+  --c1: #2d5db4; /* cobalt */
+  --c2: #c9781a; /* amber */
+  --c3: #0f9a7e; /* teal */
+  --c4: #8e3fa0; /* plum */
+  --c-none: #b7bfce; /* unknown / missing */
+
+  /* Sequential (cobalt, light → dark) */
+  --seq-0: #e3e9f5;
+  --seq-1: #b9c9ea;
+  --seq-2: #7f9fdb;
+  --seq-3: #4573c6;
+  --seq-4: #2d5db4;
+  --seq-5: #1b3c7d;
+
+  --accent: var(--c1);
+  --stamp: #8e3fa0;
+
+  --serif: "Literata Variable", "Literata", Georgia, serif;
+  --sans: "Schibsted Grotesk Variable", "Schibsted Grotesk", system-ui, sans-serif;
+
+  --measure: 62ch;
+  --page: min(1080px, 100vw - 2.5rem);
+  --radius-s: 3px;
+  --radius-m: 10px;
+
+  color-scheme: light;
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.5;
   color: var(--ink);
-  background: var(--bg);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 * { box-sizing: border-box; }
 body { margin: 0; }
-main { max-width: 760px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+img { display: block; max-width: 100%; }
+button, input, select { font: inherit; color: inherit; }
 
-header { margin-bottom: 2rem; }
-.brand { background: none; border: 0; padding: 0; font: 600 1rem/1 inherit; color: var(--accent); cursor: pointer; }
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
 
-h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; font-size: clamp(1.6rem, 4vw, 2.3rem); margin: 0 0 0.75rem; }
+a { color: var(--accent); text-underline-offset: 0.18em; }
 
-form { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
-input, select, button { font: inherit; padding: 0.65rem 0.8rem; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: inherit; }
-input { flex: 1 1 320px; }
-button { cursor: pointer; }
-form button, .actions button { background: var(--accent); color: white; border-color: var(--accent); }
+.serif { font-family: var(--serif); }
+.num { font-variant-numeric: tabular-nums lining-nums; }
+.muted { color: var(--ink-2); }
+.small { font-size: 0.85rem; }
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
 
-.error { color: #a12d2d; }
-.status { color: var(--muted); }
-.note { color: var(--muted); font-size: 0.85rem; }
+.btn {
+  display: inline-flex; align-items: center; gap: 0.5em;
+  padding: 0.6rem 1rem; border-radius: 999px;
+  border: 1.5px solid var(--ink); background: var(--ink); color: var(--paper);
+  font-weight: 600; cursor: pointer; text-decoration: none; line-height: 1.2;
+}
+.btn.ghost { background: transparent; color: var(--ink); }
+.btn:hover { background: var(--accent); border-color: var(--accent); color: white; }
+.btn[disabled] { opacity: 0.5; cursor: progress; }
 
-.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin: 1rem 0; }
-.tiles div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem; text-align: center; }
-.tiles strong { display: block; font-size: 1.8rem; font-family: Georgia, serif; }
-.tiles span { color: var(--muted); font-size: 0.9rem; }
-
-.actions { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin: 1rem 0 2rem; }
-.actions a { color: var(--accent); }
-
-.books { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
-.books li { display: flex; gap: 0.9rem; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem; }
-.books img, .nocover { width: 44px; height: 66px; object-fit: cover; border-radius: 3px; flex: none; background: var(--line); }
-.title { color: inherit; font-weight: 600; text-decoration: none; }
-.title:hover { text-decoration: underline; }
-.series { color: var(--muted); font-size: 0.85rem; margin-left: 0.4rem; }
-.meta { color: var(--muted); font-size: 0.85rem; margin-top: 0.2rem; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

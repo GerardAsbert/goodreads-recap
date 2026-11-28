@@ -14,11 +14,22 @@
     "@cloudflare/vite-plugin": "^1.70.2",
     "@cloudflare/workers-types": "^5.20261128.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.2",
+    "@types/d3-geo": "^3.1.1",
+    "@types/topojson-client": "^3.1.5",
+    "@types/topojson-specification": "^1.0.5",
     "svelte": "^5.59.2",
     "svelte-check": "^4.7.8",
     "typescript": "~5.9",
     "vite": "^8.4.0",
     "vitest": "^5.1.2",
     "wrangler": "^4.169.0"
+  },
+  "dependencies": {
+    "@fontsource-variable/literata": "^5.3.0",
+    "@fontsource-variable/schibsted-grotesk": "^5.3.0",
+    "d3-geo": "^3.1.2",
+    "modern-screenshot": "^4.7.0",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
   }
 }

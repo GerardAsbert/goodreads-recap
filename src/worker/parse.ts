@@ -2,7 +2,7 @@
 // Pure string handling, no DOM, so it runs both in the Worker and in Node tests.
 // Every field is optional: if Goodreads changes one column, the others keep working.
 
-import type { Book, ReadingSession } from "../shared/types";
+import type { Book, ReadingSession, ShelfInfo } from "../shared/types";
 
 const MONTHS: Record<string, string> = {
   jan: "01", feb: "02", mar: "03", apr: "04", may: "05", jun: "06",
@@ -196,6 +196,25 @@ export interface ParsedPage {
   userName: string | null;
   shelfTotal: number | null;
   hasNext: boolean;
+  shelves: ShelfInfo[];
+}
+
+/** The shelf list in the left sidebar: "Want to Read (145)", "preferits (13)"... */
+export function parseShelfList(html: string): ShelfInfo[] {
+  const start = html.indexOf('id="paginatedShelfList"');
+  if (start < 0) return [];
+  const end = html.indexOf("</div>\n  </div>", start);
+  const block = html.slice(start, end > start ? end : start + 20000);
+  const out: ShelfInfo[] = [];
+  const re = /<a title="[^"]*" class="(?:actionLinkLite|selectedShelf)[^"]*" href="[^"]*[?&](?:amp;)?(?:shelf|tag)=([^"&]+)[^"]*">([\s\S]*?)<\/a>/g;
+  for (const m of block.matchAll(re)) {
+    const label = text(m[2]);
+    const count = label.match(/\((\d[\d,]*)\)\s*$/);
+    const slug = decodeURIComponent(decodeEntities(m[1]));
+    if (out.some((s) => s.slug === slug)) continue;
+    out.push({ slug, name: label.replace(/\s*\(\d[\d,]*\)\s*$/, "").trim(), count: count ? num(count[1]) : null });
+  }
+  return out;
 }
 
 export function parseShelfPage(html: string): ParsedPage {
@@ -214,5 +233,5 @@ export function parseShelfPage(html: string): ParsedPage {
   const userName = title.match(/^(.*?)[’']s\s/)?.[1]?.trim() ?? null;
   const shelfTotal = num(title.match(/\(([\d,]+) books?\)/)?.[1]);
   const hasNext = /<a class="next_page"[^>]*rel="next"/.test(html);
-  return { books, rowCount, userName, shelfTotal, hasNext };
+  return { books, rowCount, userName, shelfTotal, hasNext, shelves: parseShelfList(html) };
 }

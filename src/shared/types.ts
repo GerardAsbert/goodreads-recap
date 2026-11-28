@@ -35,14 +35,66 @@ export interface Book {
   review: string | null;
 }
 
-/** One page of a user's "read" shelf, sorted by date read (newest first). */
+/** A shelf listed in the sidebar of a user's shelf page. */
+export interface ShelfInfo {
+  /** Slug used in URLs: "read", "to-read", "did-not-finish", "preferits"... */
+  slug: string;
+  name: string;
+  count: number | null;
+}
+
+/** One page of one of a user's shelves. */
 export interface ShelfPage {
   user: { id: string; name: string | null; profileUrl: string };
+  shelf: string;
   page: number;
-  /** Total books on the read shelf (all years). */
+  /** Total books on this shelf (all years). */
   shelfTotal: number | null;
   books: Book[];
   hasNext: boolean;
+  /** All the user's shelves (only filled on page 1). */
+  shelves: ShelfInfo[];
+}
+
+/** Extra data from a book's own Goodreads page (the edition the user shelved). */
+export interface BookDetails {
+  bookId: string;
+  /** Language of this edition, i.e. the language the user read it in. */
+  language: string | null;
+  originalTitle: string | null;
+  genres: string[];
+  places: { name: string; country: string | null }[];
+  awards: { name: string; category: string | null; year: number | null; won: boolean }[];
+  /** First publication of the work (ms since epoch), more precise than the shelf's "date pub". */
+  firstPublished: number | null;
+  /** Goodreads author ID of the primary author, when the page has it. */
+  authorId: string | null;
+}
+
+export type Gender = "male" | "female" | "non-binary" | "other";
+
+/** Author facts from Wikidata. */
+export interface AuthorInfo {
+  /** Goodreads author ID (or "name:<name>" when we had to match by name). */
+  key: string;
+  wikidataId: string | null;
+  label: string | null;
+  gender: Gender | null;
+  birthYear: number | null;
+  deathYear: number | null;
+  countries: { name: string; iso: string | null }[];
+  /** Languages the author writes in (Wikidata "writing language", then "languages spoken/written"). */
+  languages: string[];
+  /** How the match was made: by Goodreads author ID (reliable) or by name (best effort). */
+  matchedBy: "goodreads-id" | "name" | null;
+}
+
+export interface Profile {
+  id: string;
+  name: string | null;
+  avatar: string | null;
+  /** Reading challenge for the requested year, when the profile shows it. */
+  challenge: { year: number; read: number; goal: number } | null;
 }
 
 export interface ApiError {
