@@ -3,33 +3,32 @@
   import type { RecapData } from "../api";
   import Chapter from "../components/Chapter.svelte";
   import Facts from "../components/Facts.svelte";
-  import { fmtNum } from "../lib/ui.svelte";
+  import Lead from "./Lead.svelte";
+  import { t, num } from "../i18n/index.svelte";
 
   let { recap, data }: { recap: Recap; data: RecapData } = $props();
   const g = $derived(recap.glance);
+  const L = $derived(t().glance);
   const diff = $derived(g.lastYear ? g.books - g.lastYear.books : null);
-  const stack = $derived(g.stackCm >= 100 ? `${(g.stackCm / 100).toFixed(2)} m` : `${Math.round(g.stackCm)} cm`);
+  const stack = $derived(g.stackCm >= 100 ? `${num(g.stackCm / 100, 2)} m` : `${num(Math.round(g.stackCm))} cm`);
+  const comparison = $derived(L.compare(g.stackComparison.kind, g.stackComparison.ratio, L.things[g.stackComparison.thing]));
 </script>
 
-<Chapter n={1} id="glance" title="The year at a glance">
-  {#snippet lead()}
-    You finished <strong>{fmtNum(g.books)} books</strong> and turned <strong>{fmtNum(g.pages)} pages</strong> in {data.year}.
-  {/snippet}
+<Chapter n={1} id="glance" title={t().titles.glance}>
+  {#snippet lead()}<Lead parts={L.lead(g.books, g.pages, data.year)} />{/snippet}
 
   <Facts
     items={[
-      { value: `${fmtNum(g.words / 1_000_000, 1)}M`, label: "words, give or take", sub: "at about 275 words a page" },
-      { value: fmtNum(g.hours), label: "hours of reading", sub: "at 250 words a minute" },
-      { value: stack, label: "tall if you stacked the pages", sub: g.stackComparison },
+      { value: `${num(g.words / 1_000_000, 1)}M`, label: L.words, sub: L.wordsSub },
+      { value: num(g.hours), label: L.hours, sub: L.hoursSub },
+      { value: stack, label: L.stack, sub: comparison },
       ...(g.lastYear
-        ? [{ value: `${diff! >= 0 ? "+" : "−"}${Math.abs(diff!)}`, label: `books compared with ${data.year - 1}`, sub: `${g.lastYear.books} books and ${fmtNum(g.lastYear.pages)} pages that year` }]
+        ? [{ value: `${diff! >= 0 ? "+" : "−"}${num(Math.abs(diff!))}`, label: L.vsLast(data.year - 1), sub: L.vsLastSub(g.lastYear.books, g.lastYear.pages) }]
         : []),
     ]}
   />
 
-
   {#if g.missingPages}
-    <p class="small muted">{g.missingPages} {g.missingPages === 1 ? "book has" : "books have"} no page count on Goodreads and {g.missingPages === 1 ? "isn't" : "aren't"} included in the page totals.</p>
+    <p class="small muted">{L.missingPages(g.missingPages)}</p>
   {/if}
 </Chapter>
-

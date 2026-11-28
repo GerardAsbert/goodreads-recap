@@ -2,6 +2,7 @@
   // You vs the crowd: Goodreads average (x) against your rating (y), with the "agree" diagonal.
   import type { Book } from "../../shared/types";
   import { tooltip, esc } from "../lib/ui.svelte";
+  import { t, num } from "../i18n/index.svelte";
 
   let { points }: { points: { book: Book; diff: number }[] } = $props();
   const W = 560, H = 360, P = { l: 44, r: 16, t: 16, b: 44 };
@@ -12,17 +13,17 @@
   const xTicks = [2.5, 3, 3.5, 4, 4.5, 5];
 </script>
 
-<svg viewBox="0 0 {W} {H}" class="scatter" role="img" aria-label="Your rating against the Goodreads average for {points.length} books">
-  {#each yTicks as t}
-    <line x1={P.l} x2={W - P.r} y1={sy(t)} y2={sy(t)} class="grid" />
-    <text x={P.l - 10} y={sy(t)} class="tick" text-anchor="end" dominant-baseline="middle">{t}★</text>
+<svg viewBox="0 0 {W} {H}" class="scatter" role="img" aria-label={t().critic.vsCrowd}>
+  {#each yTicks as tk}
+    <line x1={P.l} x2={W - P.r} y1={sy(tk)} y2={sy(tk)} class="grid" />
+    <text x={P.l - 10} y={sy(tk)} class="tick" text-anchor="end" dominant-baseline="middle">{tk}★</text>
   {/each}
-  {#each xTicks as t}
-    <text x={sx(t)} y={H - P.b + 18} class="tick" text-anchor="middle">{t}</text>
+  {#each xTicks as tk}
+    <text x={sx(tk)} y={H - P.b + 18} class="tick" text-anchor="middle">{num(tk, tk % 1 ? 1 : 0)}</text>
   {/each}
   <line x1={sx(xMin)} y1={sy(xMin)} x2={sx(xMax)} y2={sy(xMax)} class="diag" />
-  <text x={sx(2.55)} y={sy(2.55) + 18} class="diag-label">same as the crowd</text>
-  <text x={(W + P.l) / 2} y={H - 6} class="axis" text-anchor="middle">Goodreads average</text>
+  <text x={sx(2.55)} y={sy(2.55) + 18} class="diag-label">{t().critic.sameAsCrowd}</text>
+  <text x={(W + P.l) / 2} y={H - 6} class="axis" text-anchor="middle">{t().critic.axis}</text>
   {#each points as p}
     <circle
       cx={sx(p.book.avgRating!)}
@@ -31,14 +32,14 @@
       class:above={p.diff > 0.25}
       class:below={p.diff < -0.25}
      
-      use:tooltip={`<b>${esc(p.book.title)}</b><br>You: ${p.book.rating}★ · Goodreads: ${p.book.avgRating!.toFixed(2)}★`}
+      use:tooltip={`<b>${esc(p.book.title)}</b><br>${t().critic.dotTip(p.book.rating!, p.book.avgRating!)}`}
     />
   {/each}
 </svg>
 <ul class="legend small">
-  <li><span class="dot above"></span>You liked it more</li>
-  <li><span class="dot below"></span>You liked it less</li>
-  <li><span class="dot"></span>Roughly agree</li>
+  <li><span class="dot above"></span>{t().critic.likedMore}</li>
+  <li><span class="dot below"></span>{t().critic.likedLess}</li>
+  <li><span class="dot"></span>{t().critic.agree}</li>
 </ul>
 
 <style>

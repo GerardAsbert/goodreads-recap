@@ -1,12 +1,13 @@
 <script lang="ts">
   // Ranked horizontal bars with the label on the left and the value on the right.
   import { tooltip } from "../lib/ui.svelte";
+  import { num } from "../i18n/index.svelte";
 
   let {
     data,
     color = "var(--c1)",
     max: maxIn,
-    format = (v: number) => v.toLocaleString("en"),
+    format = (v: number) => num(v),
   }: {
     data: { label: string; value: number; tip?: string; color?: string; sub?: string }[];
     color?: string;

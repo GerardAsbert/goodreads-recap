@@ -1,0 +1,437 @@
+// English. This file defines the shape every other language must follow.
+import { num, pct, stars } from "./format";
+
+const pl = (n: number, one: string, many: string) => `${num(n)} ${n === 1 ? one : many}`;
+const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const monthsShort = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "2026-11-24" -> "24 Nov", "2026-11" -> "November 2026" */
+function date(iso: string | null | undefined, withYear = false): string {
+  if (!iso) return "";
+  const [y, m, d] = iso.split("-").map(Number);
+  if (d) return `${d} ${monthsShort[m - 1]}${withYear ? ` ${y}` : ""}`;
+  if (m) return `${months[m - 1]} ${y}`;
+  return String(y);
+}
+
+export const en = {
+  langName: "English",
+  months,
+  monthsShort,
+  /** Monday first */
+  weekdays: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+  weekdaysShort: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+  date,
+  /** Joins a short list: "a, b and c" */
+  list: (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`),
+  /** Goodreads genre names are English; other languages translate the common ones. */
+  genreNames: {} as Record<string, string>,
+
+  common: {
+    books: (n: number) => pl(n, "book", "books"),
+    pages: (n: number) => pl(n, "page", "pages"),
+    authors: (n: number) => pl(n, "author", "authors"),
+    finished: (when: string) => `finished ${when}`,
+    days: (n: number) => pl(n, "day", "days"),
+    language: "Language",
+    year: "Year",
+  },
+
+  app: {
+    brand: "Your year in books",
+    share: "Share",
+    creatingLink: "Creating link…",
+    linkCopied: "Link copied",
+    shared: "Shared",
+    makeOwn: "Make your own",
+    shareNote: (year: number) => `Anyone with this link can see this recap, including your reviews from ${year}:`,
+    shareError: "Couldn't create a link right now. Try again in a minute.",
+    /** Hero title around the year: [before, after]. */
+    hero: (name: string | null): [string, string] => [name ? `${name}’s` : "Your", ""],
+    heroSub: (n: number) => `${pl(n, "book", "books")}, shelved in the order they were finished. Taller and thicker spines are longer books.`,
+    noBooks: (year: number) => `No books have a “date read” in ${year}. Pick another year at the top.`,
+    enrichFailed: "Book details (covers, genres, languages, settings, awards) couldn't be loaded from Goodreads, so a few chapters are thinner than usual. Reloading usually fixes it.",
+    enrichPartial: "Some book details couldn't be loaded, so a few chapters are thinner than usual. Reloading usually fixes it.",
+    contents: "Contents",
+    footer: "Built from a Goodreads library export, book pages on Goodreads, and author facts from Wikidata. Word and hour counts are estimates. Not affiliated with Goodreads.",
+    titleMine: (name: string | null, year: number) => `${name ? `${name}’s` : "My"} ${year} in books`,
+    titleShared: (name: string | null, year: number) => `${name ? `${name}’s` : "A"} ${year} in books`,
+    buildFailed: "Something went wrong while building the recap. Try again in a minute.",
+    sharedFailed: "This recap link doesn't exist or has expired.",
+  },
+
+  home: {
+    title: "Your reading year, chapter by chapter.",
+    intro: "Drop in your Goodreads export and get eleven chapters on what you read: your pace, your ratings against everyone else's, where your authors come from, how old they were when they wrote, which languages you read in, and more.",
+    step1: ["On Goodreads, open ", "Import and export", " (My Books → Tools, in the left column)."],
+    step2: ["Click ", "Export Library", ". After a minute a link appears below the button: download that file."],
+    step3: "Drop it here.",
+    nameLabel: "Your name, for the title (optional)",
+    namePlaceholder: "e.g. Gerard",
+    dropTitle: "Book return",
+    dropText: ["Drop ", " here, or click to choose it."],
+    privacy: "Your file is read in your browser and isn't uploaded. Only book IDs and author names are sent to look up covers, genres and author details. If you share your recap, a copy of it is stored so the link works. Not affiliated with Goodreads.",
+    openLast: "Open my last recap",
+    useOther: "Use a different file",
+    errors: {
+      empty: "The file is empty.",
+      notExport: "This doesn't look like a Goodreads library export. Use the file from My Books → Import and export → Export Library.",
+      noBooks: "No books found in this file.",
+      noYears: "Your export has no books with a “date read”, so there's no year to recap.",
+      unreadable: "Couldn't read that file.",
+    },
+  },
+
+  loading: {
+    books: (done: number, total: number) => (total ? `Opening each book (${done} of ${total})` : "Opening each book"),
+    authors: "Looking up the authors",
+    writing: "Writing your recap",
+    opening: "Opening the recap",
+    note: "The first time takes a little longer; after that, books and authors are cached.",
+  },
+
+  chapter: {
+    n: (n: number) => `Chapter ${n}`,
+    save: "Save image",
+    saving: "Saving…",
+    saveLabel: (n: number) => `Save chapter ${n} as an image`,
+    saveError: "Couldn't create the image. Try again after the page has fully loaded.",
+  },
+
+  titles: {
+    glance: "The year at a glance",
+    rhythm: "Your reading rhythm",
+    critic: "You, the critic",
+    books: "The books themselves",
+    authors: "The people behind the books",
+    languages: "Languages and translation",
+    genres: "Genres, places and prizes",
+    reviews: "In your own words",
+    toRead: "The to-read pile",
+    awards: "Awards night",
+    friends: "You and a friend",
+  },
+
+  shelf: {
+    label: (n: number) => `${pl(n, "book", "books")}, in the order you finished them`,
+    tip: (pages: number | null, rating: number | null, finished: string) =>
+      `${pages ? `${pl(pages, "page", "pages")} · ` : ""}${rating ? `${stars(rating)} · ` : ""}finished ${finished}`,
+  },
+
+  glance: {
+    lead: (books: number, pages: number, year: number) => [`You finished `, pl(books, "book", "books"), ` and turned `, pl(pages, "page", "pages"), ` in ${year}.`],
+    words: "words, give or take",
+    wordsSub: "at about 275 words a page",
+    hours: "hours of reading",
+    hoursSub: "at 250 words a minute",
+    stack: "tall if you stacked the pages",
+    vsLast: (year: number) => `books compared with ${year}`,
+    vsLastSub: (books: number, pages: number) => `${pl(books, "book", "books")} and ${pl(pages, "page", "pages")} that year`,
+    missingPages: (n: number) => `${n === 1 ? "1 book has" : `${num(n)} books have`} no page count on Goodreads and ${n === 1 ? "isn't" : "aren't"} included in the page totals.`,
+    things: {
+      mug: ["a coffee mug", "of a coffee mug"],
+      cat: ["a sleeping cat", "of a sleeping cat"],
+      hydrant: ["a fire hydrant", "of a fire hydrant"],
+      table: ["a kitchen table", "of a kitchen table"],
+      guitar: ["a guitar", "of a guitar"],
+      child: ["a ten-year-old", "of a ten-year-old"],
+      adult: ["a grown adult", "of a grown adult"],
+      doorway: ["a doorway", "of a doorway"],
+      hoop: ["a basketball hoop", "of a basketball hoop"],
+      giraffe: ["a giraffe", "of a giraffe"],
+      house: ["a three-storey house", "of a three-storey house"],
+    } as Record<string, [string, string]>,
+    compare: (kind: "times" | "percent" | "about", ratio: number, thing: [string, string]) =>
+      kind === "times" ? `${num(ratio, 1)} × ${thing[0]}` : kind === "percent" ? `${pct(ratio)} ${thing[1]}` : `about ${thing[0]}`,
+  },
+
+  rhythm: {
+    leadMany: (max: number, months: number) => [`You finished up to ${pl(max, "book", "books")} in a month, in ${num(months)} different months`],
+    leadTop: (names: string, n: number, several: boolean) => [several ? "Your busiest months were " : "Your busiest month was ", names, `, with ${pl(n, "book", "books")}${several ? " each" : ""}`],
+    leadAvg: (days: number) => [", and a book took you ", pl(Math.round(days), "day", "days"), " on average"],
+    leadNone: "No finish dates this year, so there's no rhythm to show yet.",
+    perMonth: "Books finished each month",
+    perMonthNote: "Hover a month to see its pages too.",
+    monthTip: (month: string, n: number, pages: number) => `<b>${month}</b><br>${pl(n, "book", "books")}, ${pl(pages, "page", "pages")}`,
+    timeline: "Every book, from first page to last",
+    timelineNote: (mark: boolean) => `Each line is one book. Circles are books without a start date.${mark ? " The plum line marks your busiest day." : ""}`,
+    calendar: "Every book, in the month you finished it",
+    gap: "Longest break between two books",
+    gapDays: (n: number) => pl(n, "day", "days"),
+    gapText: (before: string, date: string, after: string) => [`After `, before, ` (${date}) until `, after, `.`],
+    open: "Most books open at once",
+    openText: (date: string, titles: string) => `On ${date}: ${titles}.`,
+    fastest: "Fastest read",
+    fastestNote: (ppd: number, days: number) => `${num(ppd)} pages a day, done in ${pl(days, "day", "days")}`,
+    slowest: "Took its time",
+    slowestNote: (days: number) => `${pl(days, "day", "days")} from start to finish`,
+    pace: "Pace, first half vs second half",
+    paceNote: (dir: "up" | "down" | "same") =>
+      `pages a day. You ${dir === "up" ? "sped up" : dir === "down" ? "slowed down" : "kept a steady pace"} as the year went on.`,
+    weekend: "Finished on a weekend",
+    weekendNote: "of your books. Weekends are 29% of the week.",
+    weekday: "Which day you finish books",
+    seasons: "Reading by season",
+    seasonNames: { winter: "Winter", spring: "Spring", summer: "Summer", autumn: "Autumn" } as Record<string, string>,
+    mostly: (genre: string) => `mostly ${genre}`,
+    seasonAvg: (r: number) => `${num(r, 1)}★ average`,
+  },
+
+  critic: {
+    leadGap: (gap: number) => ["Your ratings sit ", `${num(Math.abs(gap), 2)} stars ${gap < 0 ? "below" : "above"}`, " the Goodreads crowd."],
+    leadInLine: ["Your ratings sit ", "right in line with", " the Goodreads crowd."],
+    leadRated: (n: number) => `You rated ${pl(n, "book", "books")} this year.`,
+    leadNone: "You didn't rate any books this year.",
+    avg: "your average rating",
+    crowd: "Goodreads average for the same books",
+    five: (n: number): string => (n === 1 ? "five-star book" : "five-star books"),
+    unrated: "left unrated",
+    howRated: "How you rated",
+    vsCrowd: "You against the crowd",
+    vsCrowdNote: "Each dot is a book. Above the line, you liked it more than Goodreads did.",
+    axis: "Goodreads average",
+    sameAsCrowd: "same as the crowd",
+    likedMore: "You liked it more",
+    likedLess: "You liked it less",
+    agree: "Roughly agree",
+    dotTip: (you: number, gr: number) => `You: ${stars(you)} · Goodreads: ${stars(gr, 2)}`,
+    lovedIt: "You loved it, the crowd didn't",
+    everyoneButYou: "Everyone loved it but you",
+    youVs: (you: number, gr: number) => `You ${stars(you)}, Goodreads ${stars(gr, 2)}`,
+    gem: "Hidden gem",
+    gemNote: (r: number, n: number) => `${stars(r)} from you, only ${pl(n, "rating", "ratings")} on Goodreads`,
+    byMonth: "Your average rating by month",
+    monthTip: (month: string, avg: number, n: number) => `<b>${month}</b><br>${stars(avg, 2)} average over ${pl(n, "book", "books")}`,
+    monthNone: (month: string) => `<b>${month}</b><br>No rated books`,
+    lengthUp: "The longer the book, the more you liked it.",
+    lengthDown: "Shorter books got your better ratings.",
+    lengthNone: "Book length made no real difference to how you rated.",
+  },
+
+  books: {
+    lead: (pages: number | null, age: number | null) =>
+      pages && age != null
+        ? ["Your average book had ", pl(Math.round(pages), "page", "pages"), " and was ", `${num(Math.round(age))} years old`, " when you read it."]
+        : pages
+          ? ["Your average book had ", pl(Math.round(pages), "page", "pages"), "."]
+          : ["Here's what your books looked like."],
+    length: "Length",
+    lengths: { short: "Short", medium: "Medium", long: "Long", brick: "Brick" } as Record<string, string>,
+    lengthDetail: { short: "under 200 pages", medium: "200–399", long: "400–599", brick: "600+" } as Record<string, string>,
+    shortest: "Shortest",
+    longest: "Longest",
+    written: "When they were written",
+    recent: (n: number, y1: number, y2: number) => `${num(n)} came out in ${y1} or ${y2}.`,
+    decade: (d: number) => (d < 0 ? `${-d} BC` : `${d}s`),
+    oldest: "Oldest",
+    newest: "Newest",
+    firstPublished: (y: number) => `first published in ${y}`,
+    mainstream: "Mainstream or niche?",
+    mainstreamNote: "How many people have rated each book on Goodreads.",
+    stripNote: (median: number | null) => `Your typical book: ${median == null ? "–" : num(Math.round(median))} ratings. Left is niche, right is everywhere.`,
+    stripTip: (n: number) => pl(n, "rating", "ratings"),
+    format: "Format",
+    formats: { print: "Print", ebook: "Ebook", audiobook: "Audiobook", other: "Other" } as Record<string, string>,
+    seriesOr: "Series or standalone",
+    inSeries: "Part of a series",
+    standalone: "Standalone",
+    series: "Series you read",
+    seriesNote: (n: number, upTo: number | null) => `${num(n)} this year${upTo ? `, you've read up to book ${upTo}` : ""}`,
+    rereads: "Rereads",
+    readBefore: "read before",
+  },
+
+  authors: {
+    lead: (count: number, newCount: number, history: boolean) => [
+      "You read ",
+      pl(count, "author", "authors"),
+      history ? `, and ` : "",
+      history ? `${num(newCount)}` : "",
+      history ? ` of them ${newCount === 1 ? "was" : "were"} new to you.` : ".",
+    ],
+    wikiFailed: "Author details from Wikidata couldn't be loaded right now, so gender, nationality and age are missing. Reload the page to try again.",
+    mostRead: (name: string) => `books by ${name}, your most read author`,
+    loyal: "of your books came from authors you read more than once this year",
+    aliveDead: "authors alive / no longer alive",
+    gender: "Authors by gender",
+    genderNote: "Counted per author, from Wikidata. Unknown means the author isn't on Wikidata or has no gender listed. Nothing is guessed from names.",
+    genders: { female: "Women", male: "Men", "non-binary": "Non-binary", other: "Other", unknown: "Unknown" } as Record<string, string>,
+    genderRating: (parts: string) => `Your average rating: ${parts}.`,
+    genderRatingPart: (g: string, avg: number) => `${{ female: "women", male: "men", "non-binary": "non-binary authors" }[g] ?? g} ${stars(avg, 2)}`,
+    countries: "Where your authors are from",
+    countriesNote: "Country of citizenship on Wikidata. Hover a country to see who.",
+    notOnMap: (list: string) => `Not on the map: ${list}.`,
+    age: "How old the author was when they wrote the book",
+    ageNote: "Author's age in the year the book was first published. Books published after the author's death are left out.",
+    ageShort: (lo: number) => (lo === 0 ? "under 30" : lo >= 70 ? "70+" : `${lo}s`),
+    ageLong: (lo: number) => (lo === 0 ? "Under 30" : lo >= 70 ? "70 and over" : `In their ${lo}s`),
+    ageInline: (lo: number) => (lo === 0 ? "under 30" : lo >= 70 ? "aged 70 and over" : `in their ${lo}s`),
+    ageTip: (lo: number, n: number, avg: number | null) =>
+      `<b>${lo === 0 ? "Written under 30" : lo >= 70 ? "Written at 70 or older" : `Written in their ${lo}s`}</b><br>${pl(n, "book", "books")}${avg != null ? `<br>you rated them ${stars(avg, 2)} on average` : ""}`,
+    ageRating: "Your average rating by the author's age",
+    rated: (n: number) => `${num(n)} rated`,
+    favouriteAge: (label: string) => ["You rated books by authors ", label, " highest."],
+    ageUp: "The older the author was when they wrote it, the more you tended to like it.",
+    ageDown: "You tended to like books written by younger authors more.",
+    ageNone: "The author's age didn't really change how much you liked a book.",
+    avgAge: (n: number) => ["On average, your authors were ", num(Math.round(n)), " when their book came out."],
+    youngest: "Youngest author",
+    oldest: "Oldest author",
+    wasAge: (name: string, age: number) => `${name} was ${age}`,
+    topAuthors: "Most read authors",
+    found: (k: number, n: number) => `Found ${num(k)} of ${pl(n, "author", "authors")} on Wikidata.`,
+  },
+
+  languages: {
+    lead: (n: number, share: number | null) =>
+      share != null
+        ? ["You read in ", pl(n, "language", "languages"), ", and ", pct(share), " of your books were translations."]
+        : ["You read in ", pl(n, "language", "languages"), "."],
+    leadNone: "The language of each edition couldn't be loaded from Goodreads this time.",
+    readIn: "The language you read in",
+    readInNote: "The language of the edition on your shelf.",
+    originalOr: "Original or translated",
+    originalOrNote: "Estimated by comparing your edition's language with the languages the author writes in (Wikidata).",
+    original: "Read in the original",
+    translated: "Translated",
+    flows: "Where your translations came from",
+    originals: "Original languages of everything you read",
+  },
+
+  genres: {
+    lead: (top1: string, top2: string | null, word: string, score: number | null) => [
+      "Your year leaned ",
+      top1,
+      top2 ? `, then ${top2}. ` : ". ",
+      `A ${word} reader`,
+      score != null ? `, scoring ` : "",
+      score != null ? `${score}/100` : "",
+      score != null ? " for variety." : ".",
+    ],
+    leadNone: "Genres couldn't be loaded from Goodreads this time.",
+    variety: (score: number): string => (score >= 75 ? "very eclectic" : score >= 50 ? "quite varied" : score >= 30 ? "fairly focused" : "very focused"),
+    top: "Top genres",
+    topNote: "Each book counts once for each of its top three Goodreads genres.",
+    byRating: "Your average rating by genre",
+    byMonth: "Genres through the year",
+    heatTip: (genre: string, month: string, n: number) => `<b>${genre}</b> · ${month}<br>${pl(n, "book", "books")}`,
+    places: "Where the stories took you",
+    placesNote: "Settings listed on Goodreads for your books.",
+    placeTip: (name: string, n: number) => `<b>${name}</b><br>${pl(n, "setting", "settings")}`,
+    awards: "Award-winning reads",
+    awardsNote: (won: number, all: number) => `${num(won)} of your books won at least one prize; ${num(all)} were winners or nominees.`,
+    award: (won: boolean, name: string, category: string | null, year: number | null, more: number) =>
+      `${won ? "Won" : "Nominated for"} the ${name}${category ? `, ${category}` : ""}${year ? ` (${year})` : ""}${more ? ` and ${num(more)} more` : ""}`,
+  },
+
+  reviews: {
+    lead: (n: number, words: number) => ["You reviewed ", pl(n, "book", "books"), " and wrote ", pl(words, "word", "words"), " about them."],
+    leadNone: "No reviews this year. The books will forgive you.",
+    share: "of your books got a review",
+    avgWords: "words in an average review",
+    longestWords: "words in your longest review",
+    words: "Words you kept coming back to",
+    wordsNote: "Words that appear in more than one review, bigger means more reviews.",
+    longest: "Your longest review",
+    on: (title: string, rating: number | null) => [`On `, title, `, ${rating ? stars(rating) : "unrated"}`],
+    moreWhenLow: (low: number, high: number) => `You write more when you're disappointed: ${num(low)} words for low-rated books, ${num(high)} for the ones you loved.`,
+    moreWhenHigh: (high: number, low: number) => `You write more about books you love: ${num(high)} words for 4★ and up, ${num(low)} for the rest.`,
+    same: "You write about the same amount whether you loved a book or not.",
+  },
+
+  toRead: {
+    grew: (net: number, added: number, read: number) => ["Your Want to Read shelf ", `grew by ${num(net)}`, `: you added ${pl(added, "book", "books")} and finished ${num(read)}.`],
+    shrank: (read: number, added: number) => ["You ", "shrank your Want to Read pile", `: ${pl(read, "book", "books")} read${added ? `, only ${num(added)} added` : " and none added"}.`],
+    even: (n: number) => ["You added exactly as many books as you read: ", num(n), "."],
+    fallback: "Here's how long books waited for you.",
+    added: (year: number) => `books added to Want to Read in ${year}`,
+    waiting: "still waiting on the shelf",
+    patient: "books you read more than a month after shelving them",
+    wait: "Worth the wait",
+    waitNote: "The time between adding a book to Goodreads and finishing it.",
+    addedOn: (date: string) => `added ${date}`,
+    waited: (days: number) =>
+      `waited ${days >= 730 ? `${Math.floor(days / 365)} years` : days >= 365 ? "over a year" : days >= 60 ? `${Math.round(days / 30)} months` : pl(days, "day", "days")}`,
+    dnf: "Did not finish",
+    dnfNote: "Life's too short.",
+    favourites: (name: string) => `Added to “${name}”`,
+    favouritesNote: "Books from this year that made it onto your favourites shelf.",
+  },
+
+  awards: {
+    lead: (name: string) => ["This year, you were ", name, "."],
+    withABit: "With a bit of:",
+    honours: "The year's honours",
+    personas: {
+      timeTraveller: ["The Time Traveller", "Your books were, on average, decades older than you."],
+      polyglot: ["The Polyglot", "You read across languages like it was nothing."],
+      harshCritic: ["The Harsh Critic", "You rate well below the crowd. Books have to earn it."],
+      generousHeart: ["The Generous Heart", "You rate above the crowd. You find the good in books."],
+      brickLifter: ["The Brick Lifter", "Long books don't scare you."],
+      seriesDevotee: ["The Series Devotee", "Once you start a saga, you keep going."],
+      explorer: ["The Explorer", "Many genres, many countries, never the same trip twice."],
+      indieScout: ["The Indie Scout", "You read what most people haven't found yet."],
+      speedReader: ["The Speed Reader", "You get through books in a couple of days."],
+      marathoner: ["The Marathoner", "A huge year of reading."],
+      loyalFan: ["The Loyal Fan", "When you like an author, you read everything."],
+      steadyReader: ["The Steady Reader", "A balanced, curious year of reading."],
+    } as Record<string, [string, string]>,
+    /** Trait chip: the persona name without its article. */
+    trait: (name: string) => name.replace(/^The /, ""),
+    superlatives: {
+      marathon: ["The Marathon", "Longest book"],
+      sprint: ["The Sprint", "Fastest read"],
+      crowdPleaser: ["The Crowd-Pleaser", "Highest Goodreads average"],
+      underdog: ["The Underdog", "Fewest ratings on Goodreads"],
+      fossil: ["The Fossil", "Oldest book"],
+      plotTwist: ["The Plot Twist", "You liked it way more than everyone"],
+      firstFive: ["First Five Stars", "Your first five-star read of the year"],
+    } as Record<string, [string, string]>,
+    note: (id: string, value: number | string | null, extra?: number) => {
+      const v = typeof value === "number" ? value : 0;
+      switch (id) {
+        case "marathon": return pl(v, "page", "pages");
+        case "sprint": return `${num(v)} pages a day`;
+        case "crowdPleaser": return `${num(v, 2)} average`;
+        case "underdog": return pl(v, "rating", "ratings");
+        case "fossil": return `from ${value}`;
+        case "plotTwist": return `${stars(v)} vs ${stars(extra ?? 0, 2)}`;
+        case "firstFive": return `finished ${date(String(value ?? ""))}`;
+        default: return "";
+      }
+    },
+    thisYear: (year: number, n: number) => [`At this pace, you'll finish ${year} with about `, pl(n, "book", "books"), "."],
+    nextYear: (year: number, n: number, pages: number) => [`A guess for ${year}: about `, pl(n, "book", "books"), ` and ${pl(pages, "page", "pages")}.`],
+  },
+
+  friends: {
+    lead: (me: string | null, them: string | null, score: number, verdict: string) => [`${me ?? "You"} and ${them ?? "your friend"}: `, `${num(score)}% compatible`, `. ${verdict}.`],
+    intro: "Compare your shelf with a friend's: books in common, how much you agree, and what to read next.",
+    you: "You",
+    yourFriend: "Your friend",
+    linkLabel: "Their recap link",
+    compare: "Compare",
+    opening: "Opening…",
+    fileLabel: "Or their Goodreads export",
+    fileButton: "Choose their CSV file",
+    badLink: "Paste the link to your friend's recap, like …/r/abc123xyz9",
+    openFailed: "Couldn't open that recap.",
+    fileFailed: "Couldn't read that file.",
+    verdicts: ["Opposite ends of the library", "Different shelves", "Some common ground", "Very compatible", "Reading soulmates"],
+    common: (shared: number, me: string | null, mine: number, them: string | null, theirs: number) =>
+      [pl(shared, "book", "books"), ` in common. ${me ? `${me} has` : "You have"} read ${num(mine)}, ${them ?? "your friend"} ${num(theirs)}.`],
+    agreement: (n: number, diff: number) => [`On the ${num(n)} you both rated, you're `, `${num(diff, 2)} stars`, " apart on average."],
+    both: "Books you've both read",
+    fight: "Your biggest disagreement",
+    fightLine: (me: string | null, r1: number, them: string | null, r2: number) => `${me ?? "You"} ${stars(r1)}, ${them ?? "your friend"} ${stars(r2)}`,
+    forMe: (them: string | null) => `${them ?? "Your friend"} recommends to you`,
+    forThem: (them: string | null) => `You recommend to ${them ?? "your friend"}`,
+    theirPicks: "Their 4★ and 5★ books you haven't read.",
+    yourPicks: "Your 4★ and 5★ books they haven't read.",
+    gaveMine: (me: string | null, r: number) => `${me ?? "You"} gave it ${stars(r)}`,
+    gaveTheirs: (them: string | null, r: number) => `${them ?? "Your friend"} gave it ${stars(r)}`,
+    ringLabel: (score: number) => `${num(score)}%`,
+  },
+};
+
+export type Dict = typeof en;

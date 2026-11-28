@@ -98,7 +98,8 @@ WHERE {
   OPTIONAL {
     ?item wdt:P27 ?c . ?c rdfs:label ?cl . FILTER(LANG(?cl) = "en")
     OPTIONAL { ?c wdt:P299 ?ciso }
-    BIND(CONCAT(?cl, "@", COALESCE(?ciso, "")) AS ?cinfo)
+    OPTIONAL { ?c wdt:P297 ?ca2 }
+    BIND(CONCAT(?cl, "@", COALESCE(?ciso, ""), "@", COALESCE(?ca2, "")) AS ?cinfo)
   }
   OPTIONAL { ?item wdt:P6886 ?w . ?w rdfs:label ?wl . FILTER(LANG(?wl) = "en") }
   OPTIONAL { ?item wdt:P1412 ?s . ?s rdfs:label ?sl . FILTER(LANG(?sl) = "en") }
@@ -122,8 +123,8 @@ WHERE {
       birthYear: year(r.birth?.value),
       deathYear: year(r.death?.value),
       countries: split(r.countries?.value).map((c) => {
-        const at = c.lastIndexOf("@");
-        return { name: c.slice(0, at), iso: c.slice(at + 1) || null };
+        const [name, iso, alpha2] = c.split("@");
+        return { name, iso: iso || null, alpha2: alpha2 || null };
       }),
       languages: [...new Set([...writing, ...spoken])],
     });

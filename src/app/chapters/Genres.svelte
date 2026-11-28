@@ -7,67 +7,66 @@
   import Heat from "../components/Heat.svelte";
   import WorldMap from "../components/WorldMap.svelte";
   import Cover from "../components/Cover.svelte";
-  import { fmtNum, esc } from "../lib/ui.svelte";
+  import Lead from "./Lead.svelte";
+  import { esc } from "../lib/ui.svelte";
   import { countryIso } from "../lib/countries";
+  import { t, num, stars, genreName, countryName } from "../i18n/index.svelte";
 
-  let { recap, data }: { recap: Recap; data: RecapData } = $props();
+  let { recap }: { recap: Recap; data: RecapData } = $props();
   const g = $derived(recap.genres);
+  const L = $derived(t().genres);
   const settingMap = $derived.by(() => {
-    const m = new Map<string, number>();
+    const m = new Map<string, { n: number; name: string }>();
     for (const [name, n] of g.settingCountries) {
       const iso = countryIso(name);
-      if (iso) m.set(iso, (m.get(iso) ?? 0) + n);
+      if (iso) m.set(iso, { n: (m.get(iso)?.n ?? 0) + n, name });
     }
     return m;
   });
-  const varietyText = $derived(
-    g.variety == null ? "" : g.variety >= 75 ? "very eclectic" : g.variety >= 50 ? "quite varied" : g.variety >= 30 ? "fairly focused" : "very focused"
-  );
+  const settingValues = $derived(new Map([...settingMap].map(([k, v]) => [k, v.n])));
 </script>
 
-<Chapter n={7} id="genres" title="Genres, places and prizes">
+<Chapter n={7} id="genres" title={t().titles.genres}>
   {#snippet lead()}
     {#if g.top.length}
-      Your year leaned <strong>{g.top[0][0]}</strong>{#if g.top[1]}, then {g.top[1][0]}{/if}. A {varietyText} reader{#if g.variety != null}, scoring <strong>{g.variety}/100</strong> for variety{/if}.
-    {:else}
-      Genres couldn't be loaded from Goodreads this time.
-    {/if}
+      <Lead parts={L.lead(genreName(g.top[0][0]), g.top[1] ? genreName(g.top[1][0]) : null, L.variety(g.variety ?? 0), g.variety)} />
+    {:else}{L.leadNone}{/if}
   {/snippet}
 
   {#if g.top.length}
     <div class="two">
-      <Figure title="Top genres" note="Each book counts once for each of its top three Goodreads genres.">
-        <HBars data={g.top.slice(0, 8).map(([name, n]) => ({ label: name, value: n }))} color="var(--c3)" />
+      <Figure title={L.top} note={L.topNote}>
+        <HBars data={g.top.slice(0, 8).map(([name, n]) => ({ label: genreName(name), value: n }))} color="var(--c3)" />
       </Figure>
       {#if g.genreRating.filter((x) => x.avg != null).length >= 2}
-        <Figure title="Your average rating by genre">
+        <Figure title={L.byRating}>
           <HBars
-            data={g.genreRating.filter((x) => x.avg != null).map((x) => ({ label: x.genre, value: x.avg!, color: x.genre === g.favourite?.genre ? "var(--c2)" : "var(--c-none)" }))}
+            data={g.genreRating.filter((x) => x.avg != null).map((x) => ({ label: genreName(x.genre), value: x.avg!, color: x.genre === g.favourite?.genre ? "var(--c2)" : "var(--c-none)" }))}
             max={5}
-            format={(v) => `${v.toFixed(2)}★`}
+            format={(v) => stars(v, 2)}
           />
         </Figure>
       {/if}
     </div>
     {#if g.byMonth.length}
-      <Figure title="Genres through the year">
-        <Heat rows={g.byMonth.map((r) => ({ label: r.genre, values: r.months }))} />
+      <Figure title={L.byMonth}>
+        <Heat rows={g.byMonth.map((r) => ({ label: genreName(r.genre), values: r.months }))} />
       </Figure>
     {/if}
   {/if}
 
   {#if g.placeNames.length}
-    <Figure title="Where the stories took you" note="Settings listed on Goodreads for your books.">
-      {#if settingMap.size}<WorldMap values={settingMap} describe={(_, name, v) => `<b>${esc(name)}</b><br>${v} setting${v === 1 ? "" : "s"}`} />{/if}
+    <Figure title={L.places} note={L.placesNote}>
+      {#if settingMap.size}<WorldMap values={settingValues} describe={(iso, _name, v) => L.placeTip(esc(countryName(settingMap.get(iso)?.name ?? _name)), v)} />{/if}
       <ul class="chips">
-        {#each g.placeNames as [name, n]}<li>{name}{#if n > 1}<span class="muted">&nbsp;×{n}</span>{/if}</li>{/each}
+        {#each g.placeNames as [name, n]}<li>{name}{#if n > 1}<span class="muted">&nbsp;×{num(n)}</span>{/if}</li>{/each}
         {#each g.fictional.filter((f) => !g.placeNames.some(([p]) => p === f)) as f}<li class="fiction">{f}</li>{/each}
       </ul>
     </Figure>
   {/if}
 
   {#if g.awarded.length}
-    <Figure title="Award-winning reads" note="{g.winners.length} of your books won at least one prize; {g.awarded.length} were winners or nominees.">
+    <Figure title={L.awards} note={L.awardsNote(g.winners.length, g.awarded.length)}>
       <ul class="awards">
         {#each g.awarded.slice(0, 8) as x}
           {@const top = x.awards.find((a) => a.won) ?? x.awards[0]}
@@ -75,7 +74,7 @@
             <Cover book={x.book} width={40} />
             <div>
               <p class="serif t">{x.book.title}</p>
-              <p class="small">{top.won ? "Won" : "Nominated for"} the {top.name}{top.category ? `, ${top.category}` : ""}{top.year ? ` (${top.year})` : ""}{x.awards.length > 1 ? ` and ${x.awards.length - 1} more` : ""}</p>
+              <p class="small">{L.award(top.won, top.name, top.category, top.year, x.awards.length - 1)}</p>
             </div>
           </li>
         {/each}

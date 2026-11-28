@@ -1,9 +1,13 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { buildRecap, loadShared, shareRecap, LoadError, type RecapData } from "./api";
+  import { buildRecap, loadShared, shareRecap, type RecapData, type Stage } from "./api";
   import { readGoodreadsExport, CsvError, type Library } from "./csv";
   import { computeRecap, type Recap } from "./stats";
   import { CLOTH } from "./lib/ui.svelte";
+  import { t, i18n, setLang, LANGS, type Lang } from "./i18n/index.svelte";
+  import { en } from "./i18n/en";
+  import { ca } from "./i18n/ca";
+  import { es } from "./i18n/es";
   import Tooltip from "./components/Tooltip.svelte";
   import Shelf from "./components/Shelf.svelte";
   import Glance from "./chapters/Glance.svelte";
@@ -24,14 +28,14 @@
   let library = $state.raw<Library | null>(null);
   let name = $state("");
   let year = $state(thisYear);
-  let fileError = $state("");
+  let fileError = $state<"" | "empty" | "notExport" | "noBooks" | "noYears" | "unreadable">("");
   let dragging = $state(false);
   let saved = $state(false);
 
   let loading = $state(false);
-  let stage = $state("");
+  let stage = $state<Stage | { key: "opening" } | null>(null);
   let fraction = $state(0);
-  let error = $state("");
+  let error = $state<"" | "buildFailed" | "sharedFailed">("");
   let data = $state.raw<RecapData | null>(null);
   let recap = $state.raw<Recap | null>(null);
   let shared = $state(false);
@@ -41,18 +45,31 @@
   let copied = $state(false);
 
   const CHAPTERS = [
-    ["glance", "The year at a glance"],
-    ["rhythm", "Your reading rhythm"],
-    ["critic", "You, the critic"],
-    ["books", "The books themselves"],
-    ["authors", "The people behind the books"],
-    ["languages", "Languages and translation"],
-    ["genres", "Genres, places and prizes"],
-    ["reviews", "In your own words"],
-    ["to-read", "The to-read pile"],
-    ["awards", "Awards night"],
-    ["friends", "You and a friend"],
-  ];
+    ["glance", "glance"],
+    ["rhythm", "rhythm"],
+    ["critic", "critic"],
+    ["books", "books"],
+    ["authors", "authors"],
+    ["languages", "languages"],
+    ["genres", "genres"],
+    ["reviews", "reviews"],
+    ["to-read", "toRead"],
+    ["awards", "awards"],
+    ["friends", "friends"],
+  ] as const;
+  const LANG_NAMES: Record<Lang, string> = { en: en.langName, ca: ca.langName, es: es.langName };
+
+  const stageText = $derived(
+    !stage ? "" : stage.key === "books" ? t().loading.books(stage.done, stage.total) : stage.key === "authors" ? t().loading.authors : stage.key === "writing" ? t().loading.writing : t().loading.opening
+  );
+  function setTitle() {
+    if (data) document.title = shared ? t().app.titleShared(data.user.name, data.year) : t().app.titleMine(data.user.name, data.year);
+    else document.title = t().app.brand;
+  }
+  function changeLang(l: Lang) {
+    setLang(l);
+    setTitle();
+  }
 
   function remember(lib: Library, n: string) {
     try {
@@ -83,7 +100,7 @@
     try {
       const lib = readGoodreadsExport(await file.text());
       if (!lib.years.length) {
-        fileError = "Your export has no books with a “date read”, so there's no year to recap.";
+        fileError = "noYears";
         return;
       }
       library = lib;
@@ -92,7 +109,7 @@
       history.pushState(null, "", "/recap");
       await show();
     } catch (e) {
-      fileError = e instanceof CsvError ? e.message : "Couldn't read that file.";
+      fileError = e instanceof CsvError ? e.code : "unreadable";
     }
   }
 
@@ -112,9 +129,9 @@
       });
       recap = computeRecap(d);
       data = d;
-      document.title = `${d.user.name ? d.user.name + "’s" : "My"} ${year} in books`;
-    } catch (e) {
-      error = e instanceof LoadError ? e.message : "Something went wrong while building the recap. Try again in a minute.";
+      setTitle();
+    } catch {
+      error = "buildFailed";
     } finally {
       loading = false;
     }
@@ -122,7 +139,7 @@
 
   async function showShared(id: string) {
     loading = true;
-    stage = "Opening the recap";
+    stage = { key: "opening" };
     fraction = 0.5;
     error = "";
     try {
@@ -130,9 +147,9 @@
       recap = computeRecap(d);
       data = d;
       shared = true;
-      document.title = `${d.user.name ? d.user.name + "’s" : "A"} ${d.year} in books`;
-    } catch (e) {
-      error = e instanceof LoadError ? e.message : "Couldn't open this recap.";
+      setTitle();
+    } catch {
+      error = "sharedFailed";
     } finally {
       loading = false;
     }
@@ -168,7 +185,7 @@
       recap = null;
       shared = false;
       error = "";
-      document.title = "Your year in books";
+      setTitle();
     }
   }
 
@@ -201,33 +218,42 @@
 
 <Tooltip />
 
+{#snippet langPicker(id: string)}
+  <label class="visually-hidden" for={id}>{t().common.language}</label>
+  <select {id} class="lang" value={i18n.lang} onchange={(e) => changeLang((e.currentTarget as HTMLSelectElement).value as Lang)}>
+    {#each LANGS as l}<option value={l}>{LANG_NAMES[l]}</option>{/each}
+  </select>
+{/snippet}
+
+{#key i18n.lang}
 {#if !data && !loading}
+  <div class="home-lang">{@render langPicker("lang-home")}</div>
   <main class="home">
     <div class="home-shelf" aria-hidden="true">
       {#each Array.from({ length: 22 }) as _, i}
         <span style:background={CLOTH[(i * 7) % CLOTH.length]} style:height="{90 + ((i * 37) % 70)}px" style:width="{16 + ((i * 13) % 18)}px"></span>
       {/each}
     </div>
-    <h1 class="serif">Your reading year, chapter by chapter.</h1>
-    <p class="intro">Drop in your Goodreads export and get eleven chapters on what you read: your pace, your ratings against everyone else's, where your authors come from, how old they were when they wrote, which languages you read in, and more.</p>
+    <h1 class="serif">{t().home.title}</h1>
+    <p class="intro">{t().home.intro}</p>
 
-    {#if error}<p class="error">{error}</p>{/if}
+    {#if error}<p class="error">{t().app[error]}</p>{/if}
 
     {#if saved && library}
       <div class="again">
-        <button class="btn" onclick={() => { history.pushState(null, "", "/recap"); onRoute(); }}>Open my last recap</button>
-        <button class="btn ghost" onclick={forget}>Use a different file</button>
+        <button class="btn" onclick={() => { history.pushState(null, "", "/recap"); onRoute(); }}>{t().home.openLast}</button>
+        <button class="btn ghost" onclick={forget}>{t().home.useOther}</button>
       </div>
     {:else}
       <ol class="steps">
-        <li>On Goodreads, open <a href="https://www.goodreads.com/review/import" target="_blank" rel="noopener">Import and export</a> (My Books → Tools, in the left column).</li>
-        <li>Click <strong>Export Library</strong>. After a minute a link appears below the button: download that file.</li>
-        <li>Drop it here.</li>
+        <li>{t().home.step1[0]}<a href="https://www.goodreads.com/review/import" target="_blank" rel="noopener">{t().home.step1[1]}</a>{t().home.step1[2]}</li>
+        <li>{t().home.step2[0]}<strong>{t().home.step2[1]}</strong>{t().home.step2[2]}</li>
+        <li>{t().home.step3}</li>
       </ol>
 
       <label class="name">
-        <span>Your name, for the title (optional)</span>
-        <input bind:value={name} placeholder="e.g. Gerard" autocomplete="given-name" />
+        <span>{t().home.nameLabel}</span>
+        <input bind:value={name} placeholder={t().home.namePlaceholder} autocomplete="given-name" />
       </label>
 
       <label
@@ -239,13 +265,13 @@
       >
         <input type="file" accept=".csv,text/csv" class="visually-hidden" onchange={(e) => handleFile((e.currentTarget as HTMLInputElement).files?.[0])} />
         <span class="slot" aria-hidden="true"></span>
-        <span class="serif dropTitle">Book return</span>
-        <span>Drop <code>goodreads_library_export.csv</code> here, or click to choose it.</span>
+        <span class="serif dropTitle">{t().home.dropTitle}</span>
+        <span>{t().home.dropText[0]}<code>goodreads_library_export.csv</code>{t().home.dropText[1]}</span>
       </label>
-      {#if fileError}<p class="error">{fileError}</p>{/if}
+      {#if fileError}<p class="error">{t().home.errors[fileError]}</p>{/if}
     {/if}
 
-    <p class="small muted fine">Your file is read in your browser and isn't uploaded. Only book IDs and author names are sent to look up covers, genres and author details. If you share your recap, a copy of it is stored so the link works. Not affiliated with Goodreads.</p>
+    <p class="small muted fine">{t().home.privacy}</p>
   </main>
 {/if}
 
@@ -256,24 +282,25 @@
         <span class:on={i < Math.round(fraction * 24)} style:--c={CLOTH[(i * 7) % CLOTH.length]} style:height="{70 + ((i * 37) % 55)}px"></span>
       {/each}
     </div>
-    <p class="serif stage">{stage}…</p>
-    <p class="small muted">The first time takes a little longer; after that, books and authors are cached.</p>
+    <p class="serif stage">{stageText}…</p>
+    <p class="small muted">{t().loading.note}</p>
   </main>
 {/if}
 
 {#if data && recap}
   <header class="bar">
-    <a href="/" class="brand serif" onclick={(e) => { e.preventDefault(); goHome(); }}>Your year in books</a>
+    <a href="/" class="brand serif" onclick={(e) => { e.preventDefault(); goHome(); }}>{t().app.brand}</a>
     <div class="bar-actions">
+      {@render langPicker("lang-bar")}
       {#if shared}
-        <a class="btn ghost" href="/">Make your own</a>
+        <a class="btn ghost" href="/">{t().app.makeOwn}</a>
       {:else if library}
-        <label class="visually-hidden" for="year-switch">Year</label>
+        <label class="visually-hidden" for="year-switch">{t().common.year}</label>
         <select id="year-switch" value={data.year} onchange={(e) => changeYear(Number((e.currentTarget as HTMLSelectElement).value))}>
           {#each library.years as y}<option value={y}>{y}</option>{/each}
         </select>
         <button class="btn" onclick={share} disabled={shareState === "working"}>
-          {shareState === "working" ? "Creating link…" : shareState === "done" ? (copied ? "Link copied" : "Shared") : "Share"}
+          {shareState === "working" ? t().app.creatingLink : shareState === "done" ? (copied ? t().app.linkCopied : t().app.shared) : t().app.share}
         </button>
       {/if}
     </div>
@@ -281,35 +308,34 @@
 
   <main class="recap">
     {#if shareState === "done"}
-      <p class="notice share-note">Anyone with this link can see this recap, including your reviews from {data.year}: <a href={shareUrl}>{shareUrl}</a></p>
+      <p class="notice share-note">{t().app.shareNote(data.year)} <a href={shareUrl}>{shareUrl}</a></p>
     {:else if shareState === "error"}
-      <p class="notice">Couldn't create a link right now. Try again in a minute.</p>
+      <p class="notice">{t().app.shareError}</p>
     {/if}
 
     <section class="hero">
       <h1 class="serif">
-        <span class="who">{data.user.name ? `${data.user.name}’s` : "Your"}</span>
+        <span class="who">{t().app.hero(data.user.name)[0]}</span>
         <span class="year num">{data.year}</span>
+        {#if t().app.hero(data.user.name)[1]}<span class="who">{t().app.hero(data.user.name)[1]}</span>{/if}
       </h1>
-      <p class="hero-sub">{data.books.length} {data.books.length === 1 ? "book" : "books"}, shelved in the order they were finished. Taller and thicker spines are longer books.</p>
+      <p class="hero-sub">{t().app.heroSub(data.books.length)}</p>
       {#if data.books.length}
         <Shelf books={data.books} year={data.year} />
       {:else}
-        <p class="error">No books have a “date read” in {data.year}. Pick another year at the top.</p>
+        <p class="error">{t().app.noBooks(data.year)}</p>
       {/if}
     </section>
 
     {#if data.enrichment.books !== "ok"}
-      <p class="notice">
-        {data.enrichment.books === "failed" ? "Book details (covers, genres, languages, settings, awards) couldn't be loaded from Goodreads" : "Some book details couldn't be loaded"}, so a few chapters are thinner than usual. Reloading usually fixes it.
-      </p>
+      <p class="notice">{data.enrichment.books === "failed" ? t().app.enrichFailed : t().app.enrichPartial}</p>
     {/if}
 
     <nav class="contents" aria-label="Contents">
-      <p class="serif ctitle">Contents</p>
+      <p class="serif ctitle">{t().app.contents}</p>
       <ol>
-        {#each CHAPTERS as [id, title], i}
-          <li><a href="#{id}"><span class="cn num">{i + 1}</span><span class="ct">{title}</span></a></li>
+        {#each CHAPTERS as [id, key], i}
+          <li><a href="#{id}"><span class="cn num">{i + 1}</span><span class="ct">{t().titles[key]}</span></a></li>
         {/each}
       </ol>
     </nav>
@@ -329,10 +355,11 @@
     <Friends {data} />
 
     <footer>
-      <p>Built from a Goodreads library export, book pages on Goodreads, and author facts from <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a>. Word and hour counts are estimates. Not affiliated with Goodreads.</p>
+      <p>{t().app.footer}</p>
     </footer>
   </main>
 {/if}
+{/key}
 
 <style>
   /* Home */
@@ -380,9 +407,15 @@
   .bar { position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.7rem max(1.25rem, (100vw - 1080px) / 2); background: rgb(244 246 250 / 0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule); }
   .brand { font-weight: 700; font-style: italic; color: var(--ink); text-decoration: none; font-size: 1.05rem; white-space: nowrap; }
   .bar-actions { display: flex; gap: 0.5rem; align-items: center; }
-  .bar select { padding: 0.45rem 0.8rem; border-radius: 999px; border: 1.5px solid var(--rule); background: var(--white); }
+  .bar select, .lang { padding: 0.45rem 0.8rem; border-radius: 999px; border: 1.5px solid var(--rule); background: var(--white); }
+  .home-lang { position: absolute; top: 1rem; right: max(1.25rem, (100vw - 1080px) / 2); }
+  @media (max-width: 560px) {
+    .bar { flex-wrap: wrap; row-gap: 0.45rem; padding-block: 0.55rem; }
+    .bar-actions { gap: 0.35rem; width: 100%; }
+    .bar-actions .btn { margin-left: auto; }
+  }
   .bar .btn { padding: 0.45rem 0.9rem; font-size: 0.9rem; white-space: nowrap; }
-  @media (max-width: 420px) { .brand { font-size: 0.92rem; } .bar { padding-inline: 1rem; } }
+  @media (max-width: 420px) { .brand { font-size: 0.95rem; } .bar { padding-inline: 1rem; } }
 
   .recap { width: var(--page); margin: 0 auto; }
   .hero { padding: clamp(2.5rem, 7vw, 5rem) 0 3.5rem; }

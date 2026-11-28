@@ -9,99 +9,91 @@
   import WorldMap from "../components/WorldMap.svelte";
   import BookLine from "../components/BookLine.svelte";
   import Facts from "../components/Facts.svelte";
-  import { fmtNum, pct, esc } from "../lib/ui.svelte";
+  import Lead from "./Lead.svelte";
+  import { esc } from "../lib/ui.svelte";
+  import { t, num, pct, stars, countryName, joinParts } from "../i18n/index.svelte";
 
   let { recap, data }: { recap: Recap; data: RecapData } = $props();
   const a = $derived(recap.authors);
+  const L = $derived(t().authors);
   const g = $derived(a.genderCounts);
+  const country = (c: { name: string; alpha2: string | null }) => countryName(c.name, c.alpha2);
   const mapValues = $derived(new Map(a.countries.filter((c) => c.iso).map((c) => [c.iso!, c.authors.length])));
   const byIso = $derived(new Map(a.countries.filter((c) => c.iso).map((c) => [c.iso!, c])));
   const unmapped = $derived(a.countries.filter((c) => !c.iso));
-  const ageText = $derived.by(() => {
-    if (a.ageCorr == null) return null;
-    if (a.ageCorr > 0.2) return "The older the author was when they wrote it, the more you tended to like it.";
-    if (a.ageCorr < -0.2) return "You tended to like books written by younger authors more.";
-    return "The author's age didn't really change how much you liked a book.";
-  });
+  const ageText = $derived(a.ageCorr == null ? null : a.ageCorr > 0.2 ? L.ageUp : a.ageCorr < -0.2 ? L.ageDown : L.ageNone);
   const wikiFailed = $derived(data.enrichment.authors === "failed");
+  const ratedGenders = $derived(a.genderRating.filter((x) => x.avg != null));
 </script>
 
-<Chapter n={5} id="authors" title="The people behind the books">
-  {#snippet lead()}
-    You read <strong>{a.count} {a.count === 1 ? "author" : "authors"}</strong>{#if a.hasHistory}, and <strong>{a.newAuthors}</strong> of them {a.newAuthors === 1 ? "was" : "were"} new to you{/if}.
-  {/snippet}
+<Chapter n={5} id="authors" title={t().titles.authors}>
+  {#snippet lead()}<Lead parts={L.lead(a.count, a.newAuthors, a.hasHistory)} />{/snippet}
 
-  {#if wikiFailed}
-    <p class="muted">Author details from Wikidata couldn't be loaded right now, so gender, nationality and age are missing. Reload the page to try again.</p>
-  {/if}
+  {#if wikiFailed}<p class="muted">{L.wikiFailed}</p>{/if}
 
   <Facts items={[
-    ...(a.mostRead ? [{ value: String(a.mostRead.books.length), label: `books by ${a.mostRead.name}, your most read author` }] : []),
-    { value: pct(a.loyalShare), label: "of your books came from authors you read more than once this year" },
-    ...(a.alive + a.dead > 0 ? [{ value: `${a.alive} / ${a.dead}`, label: "authors alive / no longer alive" }] : []),
+    ...(a.mostRead ? [{ value: num(a.mostRead.books.length), label: L.mostRead(a.mostRead.name) }] : []),
+    { value: pct(a.loyalShare), label: L.loyal },
+    ...(a.alive + a.dead > 0 ? [{ value: `${num(a.alive)} / ${num(a.dead)}`, label: L.aliveDead }] : []),
   ]} />
 
   {#if !wikiFailed}
-    <Figure title="Authors by gender" note="Counted per author, from Wikidata. Unknown means the author isn't on Wikidata or has no gender listed. Nothing is guessed from names.">
+    <Figure title={L.gender} note={L.genderNote}>
       <Split parts={[
-        { label: "Women", value: g.female, color: "var(--c2)" },
-        { label: "Men", value: g.male, color: "var(--c1)" },
-        { label: "Non-binary", value: g["non-binary"], color: "var(--c3)" },
-        { label: "Other", value: g.other, color: "var(--c4)" },
-        { label: "Unknown", value: g.unknown, color: "var(--c-none)", pattern: true },
+        { label: L.genders.female, value: g.female, color: "var(--c2)" },
+        { label: L.genders.male, value: g.male, color: "var(--c1)" },
+        { label: L.genders["non-binary"], value: g["non-binary"], color: "var(--c3)" },
+        { label: L.genders.other, value: g.other, color: "var(--c4)" },
+        { label: L.genders.unknown, value: g.unknown, color: "var(--c-none)", pattern: true },
       ]} />
-      {#if a.genderRating.filter((x) => x.avg != null).length >= 2}
-        <p class="small muted after">
-          Your average rating:
-          {#each a.genderRating.filter((x) => x.avg != null) as x, i}{i ? "; " : ""}{x.gender === "female" ? "women" : x.gender === "male" ? "men" : "non-binary authors"} {fmtNum(x.avg, 2)}★{/each}.
-        </p>
+      {#if ratedGenders.length >= 2}
+        <p class="small muted after">{L.genderRating(ratedGenders.map((x) => L.genderRatingPart(x.gender, x.avg!)).join("; "))}</p>
       {/if}
     </Figure>
 
     {#if a.countries.length}
-      <Figure title="Where your authors are from" note="Country of citizenship on Wikidata. Hover a country to see who.">
-        <WorldMap values={mapValues} describe={(iso, name, v) => `<b>${esc(name)}</b><br>${byIso.get(iso)?.authors.map(esc).join("<br>") ?? v}`} />
+      <Figure title={L.countries} note={L.countriesNote}>
+        <WorldMap values={mapValues} describe={(iso, _name, v) => { const c = byIso.get(iso); return c ? `<b>${esc(country(c))}</b><br>${c.authors.map(esc).join("<br>")}` : String(v); }} />
       </Figure>
       <div class="two">
-        <HBars data={a.countries.slice(0, 8).map((c) => ({ label: c.name, value: c.authors.length, tip: c.authors.map(esc).join("<br>") }))} />
-        {#if unmapped.length}<p class="small muted">Not on the map: {unmapped.map((c) => `${c.name} (${c.authors.join(", ")})`).join("; ")}.</p>{/if}
+        <HBars data={a.countries.slice(0, 8).map((c) => ({ label: country(c), value: c.authors.length, tip: c.authors.map(esc).join("<br>") }))} />
+        {#if unmapped.length}<p class="small muted">{L.notOnMap(unmapped.map((c) => `${country(c)} (${c.authors.join(", ")})`).join("; "))}</p>{/if}
       </div>
     {/if}
 
     {#if a.ages.length >= 3}
-      <Figure title="How old the author was when they wrote the book" note="Author's age in the year the book was first published. Books published after the author's death are left out.">
-        <Bars data={a.ageBuckets.map((b) => ({ label: b.label, value: b.count }))} unit="books" height={130} color="var(--c3)"
-          tipFor={(d, i) => `<b>Written in their ${esc(a.ageBuckets[i].label)}</b><br>${d.value} book${d.value === 1 ? "" : "s"}${a.ageBuckets[i].avgRating ? `<br>you rated them ${a.ageBuckets[i].avgRating!.toFixed(2)}★ on average` : ""}`} />
+      <Figure title={L.age} note={L.ageNote}>
+        <Bars data={a.ageBuckets.map((b) => ({ label: L.ageShort(b.lo), value: b.count }))} height={130} color="var(--c3)"
+          tipFor={(d, i) => L.ageTip(a.ageBuckets[i].lo, d.value, a.ageBuckets[i].avgRating)} />
       </Figure>
       <div class="two">
         <div>
-          <p class="k">Your average rating by the author's age</p>
+          <p class="k">{L.ageRating}</p>
           <HBars
-            data={a.ageBuckets.filter((b) => b.avgRating != null).map((b) => ({ label: b.label === "under 30" ? "Under 30" : b.label === "70+" ? "70 and over" : `In their ${b.label}`, value: b.avgRating!, sub: `${b.rated} rated`, color: b.label === a.favouriteAge?.label ? "var(--c2)" : "var(--c-none)" }))}
+            data={a.ageBuckets.filter((b) => b.avgRating != null).map((b) => ({ label: L.ageLong(b.lo), value: b.avgRating!, sub: L.rated(b.rated), color: b.lo === a.favouriteAge?.lo ? "var(--c2)" : "var(--c-none)" }))}
             max={5}
-            format={(v) => `${v.toFixed(2)}★`}
+            format={(v) => stars(v, 2)}
           />
           <p class="small">
-            {#if a.favouriteAge}You rated books by authors <strong>{a.favouriteAge.label === "under 30" ? "under 30" : a.favouriteAge.label === "70+" ? "aged 70 and over" : `in their ${a.favouriteAge.label}`}</strong> highest.{/if}
-            {ageText ?? ""}
+            {#if a.favouriteAge}<Lead parts={joinParts(L.favouriteAge(L.ageInline(a.favouriteAge.lo)), [" "])} />{/if}{ageText ?? ""}
           </p>
         </div>
         <div class="stack">
-          {#if a.avgAge}<p class="small muted">On average, your authors were <strong class="ink">{fmtNum(a.avgAge)}</strong> when their book came out.</p>{/if}
-          {#if a.youngest}<BookLine book={a.youngest.book} label="Youngest author">{a.youngest.book.author} was {a.youngest.age}</BookLine>{/if}
-          {#if a.oldest}<BookLine book={a.oldest.book} label="Oldest author">{a.oldest.book.author} was {a.oldest.age}</BookLine>{/if}
+          {#if a.avgAge}<p class="small muted"><Lead parts={L.avgAge(a.avgAge)} /></p>{/if}
+          {#if a.youngest}<BookLine book={a.youngest.book} label={L.youngest}>{L.wasAge(a.youngest.book.author, a.youngest.age)}</BookLine>{/if}
+          {#if a.oldest}<BookLine book={a.oldest.book} label={L.oldest}>{L.wasAge(a.oldest.book.author, a.oldest.age)}</BookLine>{/if}
         </div>
       </div>
     {/if}
   {/if}
 
-  {#if a.top.length > 1}
-    <Figure title="Most read authors">
-      <HBars data={a.top.filter((t) => t.books.length > 1).slice(0, 6).map((t) => ({ label: t.name, value: t.books.length, tip: t.books.map((b) => esc(b.title)).join("<br>") }))} color="var(--c4)" />
+  {#if a.top.filter((x) => x.books.length > 1).length}
+    <Figure title={L.topAuthors}>
+      <HBars data={a.top.filter((x) => x.books.length > 1).slice(0, 6).map((x) => ({ label: x.name, value: x.books.length, tip: x.books.map((b) => esc(b.title)).join("<br>") }))} color="var(--c4)" />
     </Figure>
   {/if}
 
-  <p class="small muted">Found {a.known} of {a.count} authors on Wikidata.</p>
+  <p class="small muted">{L.found(a.known, a.count)}</p>
 </Chapter>
 
 <style>
@@ -109,5 +101,4 @@
   .stack { display: grid; gap: 1.25rem; }
   .k { font-size: 0.85rem; color: var(--ink-2); margin: 0 0 0.75rem; }
   .after { margin: 0.75rem 0 0; }
-  .ink { color: var(--ink); }
 </style>

@@ -39,7 +39,12 @@ export function parseCsv(text: string): string[][] {
   return rows.filter((r) => r.some((f) => f.trim() !== ""));
 }
 
-export class CsvError extends Error {}
+/** `code` picks the translated message shown to the reader. */
+export class CsvError extends Error {
+  constructor(public code: "empty" | "notExport" | "noBooks") {
+    super(code);
+  }
+}
 
 export interface Library {
   /** Every book in the export, on any shelf. */
@@ -74,13 +79,13 @@ const SHELF_NAMES: Record<string, string> = {
 
 export function readGoodreadsExport(text: string): Library {
   const rows = parseCsv(text);
-  if (rows.length === 0) throw new CsvError("The file is empty.");
+  if (rows.length === 0) throw new CsvError("empty");
   const header = rows[0].map((h) => h.trim());
   const col = (name: string) => header.indexOf(name);
   const required = ["Book Id", "Title", "Author", "Exclusive Shelf"];
   const missing = required.filter((r) => col(r) < 0);
   if (missing.length) {
-    throw new CsvError("This doesn't look like a Goodreads library export. Use the file from My Books → Import and export → Export Library.");
+    throw new CsvError("notExport");
   }
   const get = (r: string[], name: string) => {
     const i = col(name);
@@ -126,7 +131,7 @@ export function readGoodreadsExport(text: string): Library {
       review: reviewHtml.trim() ? htmlToText(reviewHtml) || null : null,
     });
   }
-  if (books.length === 0) throw new CsvError("No books found in this file.");
+  if (books.length === 0) throw new CsvError("noBooks");
 
   const counts = new Map<string, number>();
   for (const b of books) for (const s of b.shelves) counts.set(s, (counts.get(s) ?? 0) + 1);

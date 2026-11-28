@@ -3,7 +3,8 @@
   // Spine height and thickness follow the page count; the cloth colour is decorative.
   import type { Book } from "../../shared/types";
   import { clothFor, tooltip, esc } from "../lib/ui.svelte";
-  import { finishedOn, fmtDate } from "../stats/util";
+  import { finishedOn } from "../stats/util";
+  import { t } from "../i18n/index.svelte";
 
   let { books, year }: { books: Book[]; year: number } = $props();
   let width = $state(0);
@@ -17,7 +18,7 @@
     };
   };
   const rows = $derived.by(() => {
-    const out: { book: Book; w: number; h: number }[][] = [[]];
+    const out: { book: Book; w: number; h: number; idx: number }[][] = [[]];
     let used = 0;
     const avail = Math.max(width - 12, 260);
     const total = ordered.reduce((s, b) => s + spine(b).w + 2, 0);
@@ -28,7 +29,7 @@
         out.push([]);
         used = 0;
       }
-      out.at(-1)!.push({ book: b, ...s });
+      out.at(-1)!.push({ book: b, ...s, idx: out.flat().length });
       used += s.w + 2;
     }
     // Widen the spines a little so each shelf looks full (never more than 1.6×).
@@ -39,13 +40,13 @@
     });
   });
   const tipFor = (b: Book) =>
-    `<b>${esc(b.title)}</b><br>${esc(b.author)}<br><span class="dim">${b.pages ? b.pages + " pages · " : ""}${b.rating ? b.rating + "★ · " : ""}finished ${fmtDate(finishedOn(b, year))}</span>`;
+    `<b>${esc(b.title)}</b><br>${esc(b.author)}<br><span class="dim">${t().shelf.tip(b.pages, b.rating, t().date(finishedOn(b, year)))}</span>`;
 </script>
 
-<div class="shelf" bind:clientWidth={width} role="group" aria-label="{books.length} books, in the order you finished them">
-  {#each rows as row, r}
+<div class="shelf" bind:clientWidth={width} role="group" aria-label={t().shelf.label(books.length)}>
+  {#each width > 0 ? rows : [] as row}
     <div class="row">
-      {#each row as s, i}
+      {#each row as s (s.book.reviewId)}
         <a
 
           class="spine"
@@ -55,7 +56,7 @@
           style:width="{s.w}px"
           style:height="{s.h}px"
           style:--cloth={clothFor(s.book.bookId)}
-          style:--delay="{(r * 14 + i) * 28}ms"
+          style:--delay="{s.idx * Math.min(28, 900 / Math.max(ordered.length, 1))}ms"
           aria-label="{s.book.title} by {s.book.author}"
           use:tooltip={tipFor(s.book)}
         >

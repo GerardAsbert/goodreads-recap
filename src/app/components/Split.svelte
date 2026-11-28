@@ -1,6 +1,7 @@
 <script lang="ts">
   // One proportional bar split into parts, with a legend that names every part.
   import { tooltip, esc } from "../lib/ui.svelte";
+  import { num, pct } from "../i18n/index.svelte";
 
   let { parts, height = 34 }: { parts: { label: string; value: number; color: string; pattern?: boolean }[]; height?: number } = $props();
   const total = $derived(parts.reduce((s, p) => s + p.value, 0));
@@ -15,13 +16,13 @@
         class:pattern={p.pattern}
         style:flex-grow={p.value}
         style:--col={p.color}
-        use:tooltip={`<b>${esc(p.label)}</b><br>${p.value} · ${Math.round((p.value / total) * 100)}%`}
+        use:tooltip={`<b>${esc(p.label)}</b><br>${num(p.value)} · ${pct(p.value / total)}`}
       ></span>
     {/each}
   </div>
   <ul class="legend">
     {#each shown as p}
-      <li><span class="key" class:pattern={p.pattern} style:--col={p.color}></span>{p.label} <b class="num">{Math.round((p.value / total) * 100)}%</b> <span class="muted num">({p.value})</span></li>
+      <li><span class="key" class:pattern={p.pattern} style:--col={p.color}></span>{p.label} <b class="num">{pct(p.value / total)}</b> <span class="muted num">({num(p.value)})</span></li>
     {/each}
   </ul>
 {/if}

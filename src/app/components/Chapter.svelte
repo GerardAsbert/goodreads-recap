@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { t } from "../i18n/index.svelte";
 
   let {
     n,
@@ -34,7 +35,7 @@
         setTimeout(() => URL.revokeObjectURL(a.href), 2000);
       }
     } catch (e) {
-      if ((e as Error)?.name !== "AbortError") alert("Couldn't create the image. Try again after the page has fully loaded.");
+      if ((e as Error)?.name !== "AbortError") alert(t().chapter.saveError);
     } finally {
       saving = false;
     }
@@ -43,11 +44,11 @@
 
 <section class="chapter" {id} bind:this={el} aria-labelledby="{id}-title">
   <header>
-    <p class="number serif">Chapter {n}</p>
+    <p class="number serif">{t().chapter.n(n)}</p>
     <h2 id="{id}-title" class="serif">{title}</h2>
-    <button class="save no-capture" onclick={saveImage} disabled={saving} aria-label="Save chapter {n} as an image">
+    <button class="save no-capture" onclick={saveImage} disabled={saving} aria-label={t().chapter.saveLabel(n)}>
       <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 14v2.5h12V14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      {saving ? "Saving…" : "Save image"}
+      {saving ? t().chapter.saving : t().chapter.save}
     </button>
   </header>
   {#if lead}<div class="lead serif">{@render lead()}</div>{/if}
@@ -60,7 +61,7 @@
     position: relative;
     padding: clamp(3rem, 8vw, 6rem) 0 clamp(2.5rem, 6vw, 4rem);
     border-top: 1.5px solid var(--ink);
-    scroll-margin-top: 3.5rem;
+    scroll-margin-top: 6rem;
   }
   header {
     display: grid;

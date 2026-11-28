@@ -63,5 +63,6 @@ describe("readGoodreadsExport", () => {
 
   it("rejects other files", () => {
     expect(() => readGoodreadsExport("name,email\nx,y")).toThrow(CsvError);
+    try { readGoodreadsExport("name,email\nx,y"); } catch (e) { expect((e as CsvError).code).toBe("notExport"); }
   });
 });

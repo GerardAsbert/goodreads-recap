@@ -7,56 +7,48 @@
   import Cover from "../components/Cover.svelte";
   import Stamp from "../components/Stamp.svelte";
   import BookLine from "../components/BookLine.svelte";
-  import { fmtDateYear } from "../stats/util";
+  import Lead from "./Lead.svelte";
+  import { t, num } from "../i18n/index.svelte";
 
   let { recap, data }: { recap: Recap; data: RecapData } = $props();
-  const t = $derived(recap.toRead);
-  const waitText = (d: number) => (d >= 730 ? `${Math.floor(d / 365)} years` : d >= 365 ? "over a year" : d >= 60 ? `${Math.round(d / 30)} months` : `${d} days`);
+  const r = $derived(recap.toRead);
+  const L = $derived(t().toRead);
+  const leadParts = $derived(
+    r.net == null ? [L.fallback] : r.net > 0 ? L.grew(r.net, r.added ?? 0, r.read) : r.net < 0 ? L.shrank(r.read, r.added ?? 0) : L.even(r.read)
+  );
 </script>
 
-<Chapter n={9} id="to-read" title="The to-read pile">
-  {#snippet lead()}
-    {#if t.net != null}
-      {#if t.net > 0}
-        Your Want to Read shelf <strong>grew by {t.net}</strong>: you added {t.added} books and finished {t.read}.
-      {:else if t.net < 0}
-        You <strong>shrank your Want to Read pile</strong>: {t.read} books read{t.added ? `, only ${t.added} added` : " and none added"}.
-      {:else}
-        You added exactly as many books as you read: <strong>{t.read}</strong>.
-      {/if}
-    {:else}
-      Here's how long books waited for you.
-    {/if}
-  {/snippet}
+<Chapter n={9} id="to-read" title={t().titles.toRead}>
+  {#snippet lead()}<Lead parts={leadParts} />{/snippet}
 
   <Facts items={[
-    ...(t.added != null ? [{ value: String(t.added), label: `books added to Want to Read in ${data.year}` }] : []),
-    ...(t.toReadTotal != null ? [{ value: String(t.toReadTotal), label: "still waiting on the shelf" }] : []),
-    { value: String(t.patient), label: "books you read more than a month after shelving them" },
+    ...(r.added != null ? [{ value: num(r.added), label: L.added(data.year) }] : []),
+    ...(r.toReadTotal != null ? [{ value: num(r.toReadTotal), label: L.waiting }] : []),
+    { value: num(r.patient), label: L.patient },
   ]} />
 
-  {#if t.waits.length}
-    <Figure title="Worth the wait" note="The time between adding a book to Goodreads and finishing it.">
+  {#if r.waits.length}
+    <Figure title={L.wait} note={L.waitNote}>
       <ul class="waits">
-        {#each t.waits as w, i}
+        {#each r.waits as w, i}
           <li>
-            <BookLine book={w.book}>added {fmtDateYear(w.book.dateAdded)}</BookLine>
-            <Stamp tilt={i % 2 ? 3 : -3}>waited {waitText(w.days)}</Stamp>
+            <BookLine book={w.book}>{L.addedOn(t().date(w.book.dateAdded, true))}</BookLine>
+            <Stamp tilt={i % 2 ? 3 : -3}>{L.waited(w.days)}</Stamp>
           </li>
         {/each}
       </ul>
     </Figure>
   {/if}
 
-  {#if t.dnf && t.dnf.length}
-    <Figure title="Did not finish" note="Life's too short.">
-      <div class="covers">{#each t.dnf as b}<Cover book={b} width={56} />{/each}</div>
+  {#if r.dnf && r.dnf.length}
+    <Figure title={L.dnf} note={L.dnfNote}>
+      <div class="covers">{#each r.dnf as b}<Cover book={b} width={56} />{/each}</div>
     </Figure>
   {/if}
 
-  {#if t.favShelf && t.favourites.length}
-    <Figure title="Added to “{t.favShelf.name}”" note="Books from this year that made it onto your favourites shelf.">
-      <div class="covers">{#each t.favourites as b}<Cover book={b} width={72} />{/each}</div>
+  {#if r.favShelf && r.favourites.length}
+    <Figure title={L.favourites(r.favShelf.name)} note={L.favouritesNote}>
+      <div class="covers">{#each r.favourites as b}<Cover book={b} width={72} />{/each}</div>
     </Figure>
   {/if}
 </Chapter>

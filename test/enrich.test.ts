@@ -47,8 +47,8 @@ describe("lookupAuthors", () => {
         { key: { value: "name:H.G. Wells" }, item: { value: "http://www.wikidata.org/entity/Q999" }, sl: { value: "2" } },
       ];
       else bindings = [
-        { item: { value: "http://www.wikidata.org/entity/Q1" }, label: { value: "Matt Dinniman" }, gender: { value: "http://www.wikidata.org/entity/Q6581097" }, birth: { value: "1975-01-01T00:00:00Z" }, countries: { value: "United States@840" }, wlangs: { value: "English" }, slangs: { value: "English" } },
-        { item: { value: "http://www.wikidata.org/entity/Q42511" }, label: { value: "H. G. Wells" }, gender: { value: "http://www.wikidata.org/entity/Q6581097" }, birth: { value: "1866-09-21T00:00:00Z" }, death: { value: "1946-08-13T00:00:00Z" }, countries: { value: "United Kingdom@826" }, wlangs: { value: "" }, slangs: { value: "English" } },
+        { item: { value: "http://www.wikidata.org/entity/Q1" }, label: { value: "Matt Dinniman" }, gender: { value: "http://www.wikidata.org/entity/Q6581097" }, birth: { value: "1975-01-01T00:00:00Z" }, countries: { value: "United States@840@US" }, wlangs: { value: "English" }, slangs: { value: "English" } },
+        { item: { value: "http://www.wikidata.org/entity/Q42511" }, label: { value: "H. G. Wells" }, gender: { value: "http://www.wikidata.org/entity/Q6581097" }, birth: { value: "1866-09-21T00:00:00Z" }, death: { value: "1946-08-13T00:00:00Z" }, countries: { value: "United Kingdom@826@GB" }, wlangs: { value: "" }, slangs: { value: "English" } },
       ];
       return new Response(JSON.stringify({ results: { bindings } }));
     };
@@ -57,7 +57,7 @@ describe("lookupAuthors", () => {
       fake as any
     );
     expect(queries).toHaveLength(3);
-    expect(out[0]).toMatchObject({ key: "999015", matchedBy: "goodreads-id", gender: "male", birthYear: 1975, countries: [{ name: "United States", iso: "840" }] });
+    expect(out[0]).toMatchObject({ key: "999015", matchedBy: "goodreads-id", gender: "male", birthYear: 1975, countries: [{ name: "United States", iso: "840", alpha2: "US" }] });
     expect(out[1]).toMatchObject({ key: "name:H.G. Wells", matchedBy: "name", wikidataId: "Q42511", birthYear: 1866, deathYear: 1946, languages: ["English"] });
     expect(out[2]).toMatchObject({ key: "5", matchedBy: null, gender: null });
   });

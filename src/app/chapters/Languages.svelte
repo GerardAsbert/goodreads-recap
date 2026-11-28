@@ -5,45 +5,41 @@
   import Figure from "../components/Figure.svelte";
   import HBars from "../components/HBars.svelte";
   import Split from "../components/Split.svelte";
-  import { pct } from "../lib/ui.svelte";
+  import Lead from "./Lead.svelte";
+  import { t, num, languageName } from "../i18n/index.svelte";
 
-  let { recap, data }: { recap: Recap; data: RecapData } = $props();
+  let { recap }: { recap: Recap; data: RecapData } = $props();
   const l = $derived(recap.languages);
+  const L = $derived(t().languages);
   const share = $derived(l.known ? l.translated / l.known : null);
   const maxFlow = $derived(Math.max(1, ...l.flows.map((f) => f.count)));
 </script>
 
-<Chapter n={6} id="languages" title="Languages and translation">
-  {#snippet lead()}
-    {#if l.readIn.length}
-      You read in <strong>{l.readIn.length} {l.readIn.length === 1 ? "language" : "languages"}</strong>{#if share != null}, and <strong>{pct(share)}</strong> of your books were translations{/if}.
-    {:else}
-      The language of each edition couldn't be loaded from Goodreads this time.
-    {/if}
-  {/snippet}
+<Chapter n={6} id="languages" title={t().titles.languages}>
+  {#snippet lead()}{#if l.readIn.length}<Lead parts={L.lead(l.readIn.length, share)} />{:else}{L.leadNone}{/if}{/snippet}
 
   {#if l.readIn.length}
     <div class="two">
-      <Figure title="The language you read in" note="The language of the edition on your shelf.">
-        <HBars data={l.readIn.map(([lang, n]) => ({ label: lang, value: n }))} color="var(--c1)" />
+      <Figure title={L.readIn} note={L.readInNote}>
+        <HBars data={l.readIn.map(([lang, n]) => ({ label: languageName(lang), value: n }))} color="var(--c1)" />
       </Figure>
       {#if l.known}
-        <Figure title="Original or translated" note="Estimated by comparing your edition's language with the languages the author writes in (Wikidata).">
-          <Split parts={[{ label: "Read in the original", value: l.inOriginal, color: "var(--c1)" }, { label: "Translated", value: l.translated, color: "var(--c2)" }]} />
+        <Figure title={L.originalOr} note={L.originalOrNote}>
+          <Split parts={[{ label: L.original, value: l.inOriginal, color: "var(--c1)" }, { label: L.translated, value: l.translated, color: "var(--c2)" }]} />
         </Figure>
       {/if}
     </div>
   {/if}
 
   {#if l.flows.length}
-    <Figure title="Where your translations came from">
+    <Figure title={L.flows}>
       <ul class="flows">
         {#each l.flows as f}
           <li>
-            <span class="from">{f.from}</span>
+            <span class="from">{languageName(f.from)}</span>
             <span class="arrow" style:--w="{(f.count / maxFlow) * 100}%" aria-hidden="true"><i></i></span>
-            <span class="to">{f.to}</span>
-            <span class="n num">{f.count}</span>
+            <span class="to">{languageName(f.to)}</span>
+            <span class="n num">{num(f.count)}</span>
           </li>
         {/each}
       </ul>
@@ -51,8 +47,8 @@
   {/if}
 
   {#if l.originals.length > 1}
-    <Figure title="Original languages of everything you read">
-      <HBars data={l.originals.map(([lang, n]) => ({ label: lang, value: n }))} color="var(--c4)" />
+    <Figure title={L.originals}>
+      <HBars data={l.originals.map(([lang, n]) => ({ label: languageName(lang), value: n }))} color="var(--c4)" />
     </Figure>
   {/if}
 </Chapter>

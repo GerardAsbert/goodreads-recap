@@ -5,41 +5,33 @@
   import Figure from "../components/Figure.svelte";
   import Facts from "../components/Facts.svelte";
   import Cover from "../components/Cover.svelte";
-  import { fmtNum, pct } from "../lib/ui.svelte";
+  import Lead from "./Lead.svelte";
+  import { t, num, pct } from "../i18n/index.svelte";
 
   let { recap }: { recap: Recap; data: RecapData } = $props();
   const r = $derived(recap.reviews);
+  const L = $derived(t().reviews);
   const maxW = $derived(Math.max(1, ...r.topWords.map(([, n]) => n)));
   const excerpt = $derived(r.longest ? (r.longest.book.review!.length > 420 ? r.longest.book.review!.slice(0, 420).replace(/\s+\S*$/, "") + "…" : r.longest.book.review!) : "");
   const moodText = $derived(
     r.lowAvg != null && r.highAvg != null
-      ? r.lowAvg > r.highAvg * 1.25
-        ? `You write more when you're disappointed: ${fmtNum(r.lowAvg)} words for low-rated books, ${fmtNum(r.highAvg)} for the ones you loved.`
-        : r.highAvg > r.lowAvg * 1.25
-          ? `You write more about books you love: ${fmtNum(r.highAvg)} words for 4★ and up, ${fmtNum(r.lowAvg)} for the rest.`
-          : "You write about the same amount whether you loved a book or not."
+      ? r.lowAvg > r.highAvg * 1.25 ? L.moreWhenLow(r.lowAvg, r.highAvg) : r.highAvg > r.lowAvg * 1.25 ? L.moreWhenHigh(r.highAvg, r.lowAvg) : L.same
       : null
   );
 </script>
 
-<Chapter n={8} id="reviews" title="In your own words">
-  {#snippet lead()}
-    {#if r.reviewed}
-      You reviewed <strong>{r.reviewed} {r.reviewed === 1 ? "book" : "books"}</strong> and wrote <strong>{fmtNum(r.words)} words</strong> about them.
-    {:else}
-      No reviews this year. The books will forgive you.
-    {/if}
-  {/snippet}
+<Chapter n={8} id="reviews" title={t().titles.reviews}>
+  {#snippet lead()}{#if r.reviewed}<Lead parts={L.lead(r.reviewed, r.words)} />{:else}{L.leadNone}{/if}{/snippet}
 
   {#if r.reviewed}
     <Facts items={[
-      { value: pct(r.share), label: "of your books got a review" },
-      { value: fmtNum(r.avgWords), label: "words in an average review" },
-      ...(r.longest ? [{ value: fmtNum(r.longest.words), label: "words in your longest review" }] : []),
+      { value: pct(r.share), label: L.share },
+      { value: num(r.avgWords), label: L.avgWords },
+      ...(r.longest ? [{ value: num(r.longest.words), label: L.longestWords }] : []),
     ]} />
 
     {#if r.topWords.length >= 5}
-      <Figure title="Words you kept coming back to" note="Words that appear in more than one review, bigger means more reviews.">
+      <Figure title={L.words} note={L.wordsNote}>
         <p class="cloud serif">
           {#each r.topWords as [w, n]}
             <span style:font-size="{0.95 + (n / maxW) * 1.6}rem" style:font-weight={400 + Math.round((n / maxW) * 350)}>{w}</span>
@@ -49,12 +41,13 @@
     {/if}
 
     {#if r.longest}
-      <Figure title="Your longest review">
+      {@const on = L.on(r.longest.book.title, r.longest.book.rating)}
+      <Figure title={L.longest}>
         <blockquote>
           <Cover book={r.longest.book} width={70} />
           <div>
             <p class="serif quote">{excerpt}</p>
-            <p class="small muted">On <em>{r.longest.book.title}</em>, {r.longest.book.rating ? `${r.longest.book.rating}★` : "unrated"}</p>
+            <p class="small muted">{on[0]}<em>{on[1]}</em>{on[2]}</p>
           </div>
         </blockquote>
       </Figure>

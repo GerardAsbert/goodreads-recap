@@ -2,6 +2,7 @@
   // Books placed by how many Goodreads ratings they have (log scale), stacked when they collide.
   import type { Book } from "../../shared/types";
   import { tooltip, esc } from "../lib/ui.svelte";
+  import { t } from "../i18n/index.svelte";
 
   let { points, median }: { points: { book: Book; n: number }[]; median: number | null } = $props();
   const W = 640, R = 6, P = 20;
@@ -30,7 +31,7 @@
   const fmt = (n: number) => (n >= 1e6 ? `${n / 1e6}M` : n >= 1e3 ? `${n / 1e3}k` : String(n));
 </script>
 
-<svg viewBox="0 0 {W} {H}" class="strip" role="img" aria-label="Number of Goodreads ratings per book, log scale">
+<svg viewBox="0 0 {W} {H}" class="strip" role="img" aria-label={t().books.mainstreamNote}>
   {#each ticks.filter((t) => Math.log10(t) >= lmin && Math.log10(t) <= lmax) as t}
     <line x1={sx(t)} x2={sx(t)} y1="0" y2={H - 26} class="grid" />
     <text x={sx(t)} y={H - 8} text-anchor="middle" class="tick">{fmt(t)}</text>
@@ -40,10 +41,10 @@
   {/if}
   {#each placed as p}
     <circle cx={p.x} cy={H - 26 - R - 2 - p.r * (2 * R + 2)} r={R}
-      use:tooltip={`<b>${esc(p.book.title)}</b><br>${p.n.toLocaleString("en")} ratings`} />
+      use:tooltip={`<b>${esc(p.book.title)}</b><br>${t().books.stripTip(p.n)}`} />
   {/each}
 </svg>
-<p class="small muted"><span class="mline"></span>Your typical book: {median ? Math.round(median).toLocaleString("en") : "–"} ratings. Left is niche, right is everywhere.</p>
+<p class="small muted"><span class="mline"></span>{t().books.stripNote(median)}</p>
 
 <style>
   .strip { width: 100%; height: auto; overflow: visible; }

@@ -22,7 +22,7 @@ const MAX_BOOKS_PER_CALL = 4;
 const MAX_AUTHORS_PER_CALL = 60;
 const MAX_SHARE_BYTES = 4_000_000;
 const DAY = 86400;
-const CACHE_VERSION = "v2";
+const CACHE_VERSION = "v3";
 
 const BROWSER_HEADERS = {
   "User-Agent":

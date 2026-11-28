@@ -7,7 +7,7 @@ import type { RecapData } from "../api";
 import { authorKey } from "../api";
 import { finishedYears, readInYear } from "../../shared/year";
 import {
-  MONTHS, WEEKDAYS, countBy, fmtDate, days, finishedOn, formatGroup, fullDate, looseDate, maxBy, mean, median,
+  MONTHS, WEEKDAYS, countBy, days, finishedOn, formatGroup, fullDate, looseDate, maxBy, mean, median,
   minBy, pearson, pubYear, readingDays, sessionInYear, sum, topEntries, workKey, type Formats,
 } from "./util";
 import { STOPWORDS } from "./stopwords";
@@ -21,7 +21,6 @@ export interface BookRef {
   note?: string;
 }
 
-const ref = (book: Book | null, value?: number, note?: string): BookRef | null => (book ? { book, value, note } : null);
 
 // ───────────────────────────── 1. At a glance ─────────────────────────────
 
@@ -45,26 +44,27 @@ export function glance(data: RecapData) {
   };
 }
 
-const STACK_THINGS: [number, string][] = [
-  [8, "a coffee mug"],
-  [25, "a sleeping cat"],
-  [45, "a fire hydrant"],
-  [75, "a kitchen table"],
-  [100, "a guitar"],
-  [140, "a ten-year-old"],
-  [175, "a grown adult"],
-  [210, "a doorway"],
-  [300, "a basketball hoop"],
-  [550, "a giraffe"],
-  [1000, "a three-storey house"],
-];
-function stackComparison(cm: number): string {
-  let best = STACK_THINGS[0];
-  for (const t of STACK_THINGS) if (Math.abs(Math.log(t[0] / cm)) < Math.abs(Math.log(best[0] / cm))) best = t;
-  const ratio = cm / best[0];
-  if (ratio > 1.4) return `${ratio.toFixed(1).replace(/\.0$/, "")} × ${best[1]}`;
-  if (ratio < 0.7) return `${Math.round(ratio * 100)}% of ${best[1]}`;
-  return `about ${best[1]}`;
+export const STACK_THINGS = [
+  ["mug", 8],
+  ["cat", 25],
+  ["hydrant", 45],
+  ["table", 75],
+  ["guitar", 100],
+  ["child", 140],
+  ["adult", 175],
+  ["doorway", 210],
+  ["hoop", 300],
+  ["giraffe", 550],
+  ["house", 1000],
+] as const;
+export type StackThing = (typeof STACK_THINGS)[number][0];
+
+/** The everyday object closest in height to the page stack, and how many of it. */
+function stackComparison(cm: number): { thing: StackThing; ratio: number; kind: "times" | "percent" | "about" } {
+  let best: (typeof STACK_THINGS)[number] = STACK_THINGS[0];
+  for (const t of STACK_THINGS) if (Math.abs(Math.log(t[1] / cm)) < Math.abs(Math.log(best[1] / cm))) best = t;
+  const ratio = cm / best[1];
+  return { thing: best[0], ratio, kind: ratio > 1.4 ? "times" : ratio < 0.7 ? "percent" : "about" };
 }
 
 // ───────────────────────────── 2. Rhythm ─────────────────────────────
@@ -157,18 +157,19 @@ export function rhythm(data: RecapData) {
 }
 
 export const SEASONS = [
-  { name: "Winter", months: [11, 0, 1] },
-  { name: "Spring", months: [2, 3, 4] },
-  { name: "Summer", months: [5, 6, 7] },
-  { name: "Autumn", months: [8, 9, 10] },
-];
+  { key: "winter", months: [11, 0, 1] },
+  { key: "spring", months: [2, 3, 4] },
+  { key: "summer", months: [5, 6, 7] },
+  { key: "autumn", months: [8, 9, 10] },
+] as const;
 
 export function seasons(data: RecapData) {
   return SEASONS.map((s) => {
-    const bs = data.books.filter((b) => s.months.includes(looseDate(finishedOn(b, data.year))?.getUTCMonth() ?? -1));
+    const months: readonly number[] = s.months;
+    const bs = data.books.filter((b) => months.includes(looseDate(finishedOn(b, data.year))?.getUTCMonth() ?? -1));
     const genre = topEntries(countBy(bs, (b) => data.details[b.bookId]?.genres[0]), 1)[0]?.[0] ?? null;
     return {
-      name: s.name,
+      key: s.key,
       books: bs.length,
       avgPages: mean(bs.filter((b) => b.pages).map((b) => b.pages!)),
       avgRating: mean(bs.filter((b) => b.rating).map((b) => b.rating!)),
@@ -225,11 +226,11 @@ export function critic(data: RecapData) {
 // ───────────────────────────── 4. The books ─────────────────────────────
 
 export const LENGTHS = [
-  { label: "Short", detail: "under 200 pages", max: 199 },
-  { label: "Medium", detail: "200–399", max: 399 },
-  { label: "Long", detail: "400–599", max: 599 },
-  { label: "Brick", detail: "600+", max: Infinity },
-];
+  { key: "short", max: 199 },
+  { key: "medium", max: 399 },
+  { key: "long", max: 599 },
+  { key: "brick", max: Infinity },
+] as const;
 
 export function theBooks(data: RecapData) {
   const { books, year, readAll } = data;
@@ -262,7 +263,7 @@ export function theBooks(data: RecapData) {
   };
 
   const formats = countBy(books, (b) => formatGroup(b.format));
-  const formatList = (["Print", "Ebook", "Audiobook", "Other"] as Formats[])
+  const formatList = (["print", "ebook", "audiobook", "other"] as Formats[])
     .map((f) => ({ label: f, count: formats.get(f) ?? 0 }))
     .filter((f) => f.count > 0);
 
@@ -354,12 +355,23 @@ const HISTORICAL_ISO: Record<string, string> = {
   "Grand Duchy of Finland": "246",
 };
 
-export function authorCountry(a: AuthorInfo | null): { name: string; iso: string | null } | null {
+/** ISO numeric -> alpha-2 for the modern countries historical states are drawn on. */
+const HISTORICAL_ALPHA2: Record<string, string> = {
+  "380": "IT", "643": "RU", "276": "DE", "826": "GB", "616": "PL", "040": "AT", "203": "CZ", "688": "RS", "792": "TR",
+  "250": "FR", "724": "ES", "528": "NL", "392": "JP", "156": "CN", "620": "PT", "372": "IE", "348": "HU", "642": "RO",
+  "300": "GR", "208": "DK", "752": "SE", "246": "FI",
+};
+
+export function authorCountry(a: AuthorInfo | null): { name: string; iso: string | null; alpha2: string | null } | null {
   if (!a || a.countries.length === 0) return null;
   const withIso = a.countries.find((c) => c.iso);
-  if (withIso) return { name: withIso.name, iso: withIso.iso!.padStart(3, "0") };
+  if (withIso) return { name: withIso.name, iso: withIso.iso!.padStart(3, "0"), alpha2: withIso.alpha2 ?? null };
   const hist = a.countries.find((c) => HISTORICAL_ISO[c.name]);
-  return hist ? { name: hist.name, iso: HISTORICAL_ISO[hist.name] } : { ...a.countries[0], iso: null };
+  if (hist) {
+    const iso = HISTORICAL_ISO[hist.name];
+    return { name: hist.name, iso, alpha2: HISTORICAL_ALPHA2[iso] ?? null };
+  }
+  return { name: a.countries[0].name, iso: null, alpha2: a.countries[0].alpha2 ?? null };
 }
 
 export function authorsChapter(data: RecapData) {
@@ -387,12 +399,12 @@ export function authorsChapter(data: RecapData) {
   }));
 
   // Countries, counted per author (map shows authors per country).
-  const countryMap = new Map<string, { name: string; iso: string | null; authors: string[] }>();
+  const countryMap = new Map<string, { name: string; iso: string | null; alpha2: string | null; authors: string[] }>();
   for (const u of unique) {
     const c = authorCountry(u.info);
     if (!c) continue;
     const key = c.iso ?? c.name;
-    const e = countryMap.get(key) ?? { name: c.name, iso: c.iso, authors: [] };
+    const e = countryMap.get(key) ?? { name: c.name, iso: c.iso, alpha2: c.alpha2, authors: [] };
     e.authors.push(u.name);
     countryMap.set(key, e);
   }
@@ -422,7 +434,8 @@ export function authorsChapter(data: RecapData) {
     const hi = i === arr.length - 1 ? 200 : arr[i + 1];
     const inB = ages.filter((x) => x.age >= (i === 0 ? 0 : lo) && x.age < hi);
     const rs = inB.filter((x) => x.book.rating).map((x) => x.book.rating!);
-    return { label: i === 0 ? "under 30" : i === arr.length - 1 ? "70+" : `${lo}s`, count: inB.length, avgRating: mean(rs), rated: rs.length };
+    // lo = 0 means "under 30", hi = 200 means "70 and over"
+    return { lo: i === 0 ? 0 : lo, hi, count: inB.length, avgRating: mean(rs), rated: rs.length };
   });
   const rated = ages.filter((x) => x.book.rating);
   const ageCorr = pearson(rated.map((x) => x.age), rated.map((x) => x.book.rating!));
@@ -624,7 +637,10 @@ export function toRead(data: RecapData) {
 
 // ───────────────────────────── 10. Awards & persona ─────────────────────────────
 
-export function superlatives(data: RecapData) {
+export type SuperlativeId = "marathon" | "sprint" | "crowdPleaser" | "underdog" | "fossil" | "plotTwist" | "firstFive";
+
+/** The year's "awards". `value` is the number shown under the book (pages, ratings, year...). */
+export function superlatives(data: RecapData): { id: SuperlativeId; book: Book; value: number | string | null; extra?: number }[] {
   const { books, year } = data;
   const r = rhythm(data);
   const withPages = books.filter((b) => b.pages);
@@ -633,21 +649,29 @@ export function superlatives(data: RecapData) {
   const fiveStar = books
     .filter((b) => (b.rating ?? 0) >= 5)
     .sort((a, b) => (finishedOn(a, year) ?? "").localeCompare(finishedOn(b, year) ?? ""))[0];
-  const list = [
-    { title: "The Marathon", why: "Longest book", item: ref(maxBy(withPages, (b) => b.pages), undefined, `${maxBy(withPages, (b) => b.pages)?.pages} pages`) },
-    { title: "The Sprint", why: "Fastest read", item: r.fastest ? ref(r.fastest.book, undefined, `${Math.round(r.fastest.pagesPerDay)} pages a day`) : null },
-    { title: "The Crowd-Pleaser", why: "Highest Goodreads average", item: ref(maxBy(books, (b) => (b.numRatings ?? 0) > 100 ? b.avgRating : null), undefined, `${maxBy(books, (b) => (b.numRatings ?? 0) > 100 ? b.avgRating : null)?.avgRating?.toFixed(2)} average`) },
-    { title: "The Underdog", why: "Fewest ratings on Goodreads", item: ref(minBy(books, (b) => b.numRatings), undefined, `${minBy(books, (b) => b.numRatings)?.numRatings?.toLocaleString("en")} rating${minBy(books, (b) => b.numRatings)?.numRatings === 1 ? "" : "s"}`) },
-    { title: "The Fossil", why: "Oldest book", item: ref(minBy(dated, (x) => x.y)?.b ?? null, undefined, `from ${minBy(dated, (x) => x.y)?.y}`) },
-    { title: "The Plot Twist", why: "You liked it way more than everyone", item: (() => { const x = maxBy(rated, (b) => b.rating! - b.avgRating!); return x && x.rating! - x.avgRating! > 0.4 ? ref(x, undefined, `${x.rating} vs ${x.avgRating!.toFixed(2)}`) : null; })() },
-    { title: "First Five Stars", why: "Your first five-star read of the year", item: ref(fiveStar ?? null, undefined, `finished ${fmtDate(finishedOn(fiveStar ?? books[0], year))}`) },
+  const longest = maxBy(withPages, (b) => b.pages);
+  const pleaser = maxBy(books, (b) => ((b.numRatings ?? 0) > 100 ? b.avgRating : null));
+  const underdog = minBy(books, (b) => b.numRatings);
+  const fossil = minBy(dated, (x) => x.y);
+  const twist = maxBy(rated, (b) => b.rating! - b.avgRating!);
+  const out: { id: SuperlativeId; book: Book | null | undefined; value: number | string | null; extra?: number }[] = [
+    { id: "marathon", book: longest, value: longest?.pages ?? null },
+    { id: "sprint", book: r.fastest?.book, value: r.fastest ? Math.round(r.fastest.pagesPerDay) : null },
+    { id: "crowdPleaser", book: pleaser, value: pleaser?.avgRating ?? null },
+    { id: "underdog", book: underdog, value: underdog?.numRatings ?? null },
+    { id: "fossil", book: fossil?.b, value: fossil?.y ?? null },
+    { id: "plotTwist", book: twist && twist.rating! - twist.avgRating! > 0.4 ? twist : null, value: twist?.rating ?? null, extra: twist?.avgRating ?? undefined },
+    { id: "firstFive", book: fiveStar, value: fiveStar ? finishedOn(fiveStar, year) : null },
   ];
-  return list.filter((s) => s.item);
+  return out.filter((s): s is { id: SuperlativeId; book: Book; value: number | string | null; extra?: number } => !!s.book);
 }
 
+export type PersonaId =
+  | "timeTraveller" | "polyglot" | "harshCritic" | "generousHeart" | "brickLifter" | "seriesDevotee"
+  | "explorer" | "indieScout" | "speedReader" | "marathoner" | "loyalFan" | "steadyReader";
+
 export interface Persona {
-  name: string;
-  description: string;
+  id: PersonaId;
   score: number;
 }
 
@@ -662,20 +686,20 @@ export function persona(data: RecapData): { main: Persona; traits: Persona[] } {
   const n = Math.max(data.books.length, 1);
 
   const candidates: Persona[] = [
-    { name: "The Time Traveller", description: "Your books were, on average, decades older than you.", score: ((b.avgAge ?? 0) - 25) / 40 },
-    { name: "The Polyglot", description: "You read across languages like it was nothing.", score: (l.readIn.length - 1) / 2 + (l.translated / n) * 0.5 },
-    { name: "The Harsh Critic", description: "You rate well below the crowd. Books have to earn it.", score: -(c.gap ?? 0) / 0.45 },
-    { name: "The Generous Heart", description: "You rate above the crowd. You find the good in books.", score: (c.gap ?? 0) / 0.35 },
-    { name: "The Brick Lifter", description: "Long books don't scare you.", score: ((b.avgPages ?? 0) - 330) / 130 },
-    { name: "The Series Devotee", description: "Once you start a saga, you keep going.", score: (b.inSeries / n - 0.25) / 0.35 },
-    { name: "The Explorer", description: "Many genres, many countries, never the same trip twice.", score: ((ge.variety ?? 0) - 45) / 35 + (a.countries.length - 4) / 8 },
-    { name: "The Indie Scout", description: "You read what most people haven't found yet.", score: (Math.log10(20_000) - Math.log10(b.popularity.median ?? 20_000)) / 1.2 },
-    { name: "The Speed Reader", description: "You get through books in a couple of days.", score: (5 - (r.avgDays ?? 5)) / 3 },
-    { name: "The Marathoner", description: "A huge year of reading.", score: (g.books - 40) / 40 },
-    { name: "The Loyal Fan", description: "When you like an author, you read everything.", score: (a.loyalShare - 0.25) / 0.3 },
+    { id: "timeTraveller", score: ((b.avgAge ?? 0) - 25) / 40 },
+    { id: "polyglot", score: (l.readIn.length - 1) / 2 + (l.translated / n) * 0.5 },
+    { id: "harshCritic", score: -(c.gap ?? 0) / 0.45 },
+    { id: "generousHeart", score: (c.gap ?? 0) / 0.35 },
+    { id: "brickLifter", score: ((b.avgPages ?? 0) - 330) / 130 },
+    { id: "seriesDevotee", score: (b.inSeries / n - 0.25) / 0.35 },
+    { id: "explorer", score: ((ge.variety ?? 0) - 45) / 35 + (a.countries.length - 4) / 8 },
+    { id: "indieScout", score: (Math.log10(20_000) - Math.log10(b.popularity.median ?? 20_000)) / 1.2 },
+    { id: "speedReader", score: (5 - (r.avgDays ?? 5)) / 3 },
+    { id: "marathoner", score: (g.books - 40) / 40 },
+    { id: "loyalFan", score: (a.loyalShare - 0.25) / 0.3 },
   ];
   const sorted = candidates.sort((x, y) => y.score - x.score);
-  const main = sorted[0].score > 0 ? sorted[0] : { name: "The Steady Reader", description: "A balanced, curious year of reading.", score: 0 };
+  const main: Persona = sorted[0].score > 0 ? sorted[0] : { id: "steadyReader", score: 0 };
   return { main, traits: sorted.filter((p) => p !== main && p.score > 0.3).slice(0, 3) };
 }
 

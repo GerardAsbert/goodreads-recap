@@ -76,7 +76,8 @@ export interface AuthorInfo {
   gender: Gender | null;
   birthYear: number | null;
   deathYear: number | null;
-  countries: { name: string; iso: string | null }[];
+  /** iso = ISO 3166-1 numeric ("724"), alpha2 = "ES". */
+  countries: { name: string; iso: string | null; alpha2?: string | null }[];
   /** Languages the author writes in (Wikidata "writing language", then "languages spoken/written"). */
   languages: string[];
   /** How the match was made: by Goodreads author ID (reliable) or by name (best effort). */

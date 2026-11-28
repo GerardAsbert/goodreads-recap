@@ -4,30 +4,32 @@
   import Chapter from "../components/Chapter.svelte";
   import Figure from "../components/Figure.svelte";
   import CatalogCard from "../components/CatalogCard.svelte";
+  import Lead from "./Lead.svelte";
+  import { t } from "../i18n/index.svelte";
 
   let { recap, data }: { recap: Recap; data: RecapData } = $props();
   const p = $derived(recap.persona);
   const pred = $derived(recap.prediction);
+  const L = $derived(t().awards);
+  const main = $derived(L.personas[p.main.id]);
 </script>
 
-<Chapter n={10} id="awards" title="Awards night">
-  {#snippet lead()}
-    This year, you were <strong>{p.main.name}</strong>.
-  {/snippet}
+<Chapter n={10} id="awards" title={t().titles.awards}>
+  {#snippet lead()}<Lead parts={L.lead(main[0])} />{/snippet}
 
   <div class="persona">
-    <p class="pname serif">{p.main.name}</p>
-    <p class="pdesc">{p.main.description}</p>
+    <p class="pname serif">{main[0]}</p>
+    <p class="pdesc">{main[1]}</p>
     {#if p.traits.length}
-      <p class="also small">With a bit of: {#each p.traits as tr, i}<span class="trait">{tr.name.replace(/^The /, "")}</span>{i < p.traits.length - 1 ? " " : ""}{/each}</p>
+      <p class="also small">{L.withABit} {#each p.traits as tr}<span class="trait">{L.trait(L.personas[tr.id][0])}</span>{" "}{/each}</p>
     {/if}
   </div>
 
   {#if recap.superlatives.length}
-    <Figure title="The year's honours">
+    <Figure title={L.honours}>
       <div class="cards">
         {#each recap.superlatives as s}
-          <CatalogCard title={s.title} why={s.why} book={s.item!.book} note={s.item!.note} />
+          <CatalogCard title={L.superlatives[s.id][0]} why={L.superlatives[s.id][1]} book={s.book} note={L.note(s.id, s.value, s.extra)} />
         {/each}
       </div>
     </Figure>
@@ -35,11 +37,7 @@
 
   {#if pred}
     <p class="prediction serif">
-      {#if pred.kind === "this-year"}
-        At this pace, you'll finish {data.year} with about <strong>{pred.books} books</strong>.
-      {:else}
-        A guess for {data.year + 1}: about <strong>{pred.books} books</strong> and {pred.pages.toLocaleString("en")} pages.
-      {/if}
+      <Lead parts={pred.kind === "this-year" ? L.thisYear(data.year, pred.books) : L.nextYear(data.year + 1, pred.books, pred.pages)} />
     </p>
   {/if}
 </Chapter>

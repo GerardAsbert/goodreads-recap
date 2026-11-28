@@ -6,6 +6,8 @@ Why a CSV and not just a username: Goodreads now sends signed-out visitors to th
 
 Not affiliated with Goodreads.
 
+The site is available in English, Catalan and Spanish (menu at the top; it starts in the browser's language). Texts live in `src/app/i18n/` (`en.ts` defines every string; `ca.ts` and `es.ts` must have the same keys, which the type checker and a test enforce). Country and language names come from the browser (`Intl.DisplayNames`), and common Goodreads genres are translated in each dictionary.
+
 ## The chapters
 
 1. **The year at a glance**: books, pages, words, hours, the height of your page stack, last year, reading challenge

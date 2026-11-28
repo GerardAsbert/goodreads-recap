@@ -118,30 +118,14 @@ export function pubYear(b: Book, firstPublished?: number | null): number | null 
   return b.publishedYear;
 }
 
-export function plural(n: number, one: string, many = `${one}s`): string {
-  return `${n.toLocaleString("en")} ${n === 1 ? one : many}`;
-}
 
-export function fmtDate(iso: string | null | undefined): string {
-  if (!iso) return "";
-  const [y, m, d] = iso.split("-").map(Number);
-  if (d) return `${d} ${MONTHS[m - 1]}`;
-  if (m) return `${MONTHS_LONG[m - 1]} ${y}`;
-  return String(y);
-}
 
-export type Formats = "Print" | "Ebook" | "Audiobook" | "Other";
+export type Formats = "print" | "ebook" | "audiobook" | "other";
 export function formatGroup(f: string | null): Formats | null {
   if (!f) return null;
-  if (/audio|audible|mp3/i.test(f)) return "Audiobook";
-  if (/kindle|ebook|e-book|nook|digital/i.test(f)) return "Ebook";
-  if (/paperback|hardcover|mass market|board|library binding|leather|spiral|bolsillo|tapa/i.test(f)) return "Print";
-  return "Other";
+  if (/audio|audible|mp3/i.test(f)) return "audiobook";
+  if (/kindle|ebook|e-book|nook|digital/i.test(f)) return "ebook";
+  if (/paperback|hardcover|mass market|board|library binding|leather|spiral|bolsillo|tapa/i.test(f)) return "print";
+  return "other";
 }
 
-/** "2019-03-04" -> "4 Mar 2019" (with year, for dates outside the recap year). */
-export function fmtDateYear(iso: string | null | undefined): string {
-  if (!iso) return "";
-  const [y, m, d] = iso.split("-").map(Number);
-  return [d || null, m ? MONTHS[m - 1] : null, y].filter(Boolean).join(" ");
-}

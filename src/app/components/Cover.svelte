@@ -15,10 +15,10 @@
   class="cover"
   style:width="{width}px"
   style:--cloth={clothFor(book.bookId)}
-  aria-label={link ? `${book.title} on Goodreads` : undefined}
+  aria-label={link ? `${book.title} — Goodreads` : undefined}
 >
   {#if src && !failed}
-    <img {src} alt="Cover of {book.title}" loading="lazy" onerror={() => (failed = true)} />
+    <img {src} alt={book.title} loading="lazy" onerror={() => (failed = true)} />
   {:else}
     <span class="fallback serif">{book.title}</span>
   {/if}

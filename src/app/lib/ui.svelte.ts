@@ -57,7 +57,3 @@ export function clothFor(id: string): string {
   return CLOTH[h % CLOTH.length];
 }
 
-export const fmtNum = (n: number | null | undefined, digits = 0) =>
-  n == null ? "–" : n.toLocaleString("en", { maximumFractionDigits: digits, minimumFractionDigits: digits });
-
-export const pct = (x: number | null | undefined) => (x == null ? "–" : `${Math.round(x * 100)}%`);

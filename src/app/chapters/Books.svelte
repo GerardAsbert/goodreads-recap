@@ -9,71 +9,65 @@
   import Strip from "../components/Strip.svelte";
   import BookLine from "../components/BookLine.svelte";
   import Cover from "../components/Cover.svelte";
-  import { fmtNum } from "../lib/ui.svelte";
+  import Lead from "./Lead.svelte";
+  import { t } from "../i18n/index.svelte";
 
   let { recap, data }: { recap: Recap; data: RecapData } = $props();
   const b = $derived(recap.books);
-  const fmtColors: Record<string, string> = { Print: "var(--c1)", Ebook: "var(--c3)", Audiobook: "var(--c4)", Other: "var(--c-none)" };
-  const decadeLabel = (d: number) => (d < 0 ? `${-d} BC` : `${d}s`);
+  const L = $derived(t().books);
+  const fmtColors: Record<string, string> = { print: "var(--c1)", ebook: "var(--c3)", audiobook: "var(--c4)", other: "var(--c-none)" };
 </script>
 
-<Chapter n={4} id="books" title="The books themselves">
-  {#snippet lead()}
-    {#if b.avgPages && b.avgAge != null}
-      Your average book had <strong>{fmtNum(b.avgPages)} pages</strong> and was <strong>{fmtNum(b.avgAge)} years old</strong> when you read it.
-    {:else if b.avgPages}
-      Your average book had <strong>{fmtNum(b.avgPages)} pages</strong>.
-    {:else}
-      Here's what your books looked like.
-    {/if}
-  {/snippet}
+<Chapter n={4} id="books" title={t().titles.books}>
+  {#snippet lead()}<Lead parts={L.lead(b.avgPages, b.avgAge)} />{/snippet}
 
   <div class="two">
-    <Figure title="Length">
-      <HBars data={b.lengths.map((l) => ({ label: l.label, sub: l.detail, value: l.count }))} color="var(--c1)" />
+    <Figure title={L.length}>
+      <HBars data={b.lengths.map((l) => ({ label: L.lengths[l.key], sub: L.lengthDetail[l.key], value: l.count }))} color="var(--c1)" />
     </Figure>
     <div class="stack">
-      {#if b.shortest}<BookLine book={b.shortest} label="Shortest">{b.shortest.pages} pages</BookLine>{/if}
-      {#if b.longest}<BookLine book={b.longest} label="Longest">{b.longest.pages} pages</BookLine>{/if}
+      {#if b.shortest}<BookLine book={b.shortest} label={L.shortest}>{t().common.pages(b.shortest.pages!)}</BookLine>{/if}
+      {#if b.longest}<BookLine book={b.longest} label={L.longest}>{t().common.pages(b.longest.pages!)}</BookLine>{/if}
     </div>
   </div>
 
   {#if b.decades.length}
-    <Figure title="When they were written" note={b.releasedThisYear ? `${b.releasedThisYear} came out in ${data.year - 1} or ${data.year}.` : undefined}>
-      <Bars data={b.decades.map((d) => ({ label: decadeLabel(d.decade), value: d.count }))} unit="books" height={140} color="var(--c4)" labelEvery={b.decades.length > 14 ? 2 : 1} />
+    <Figure title={L.written} note={b.releasedThisYear ? L.recent(b.releasedThisYear, data.year - 1, data.year) : undefined}>
+      <Bars data={b.decades.map((d) => ({ label: L.decade(d.decade), value: d.count }))} height={140} color="var(--c4)" labelEvery={b.decades.length > 14 ? 2 : 1}
+        tipFor={(d) => `<b>${d.label}</b><br>${t().common.books(d.value)}`} />
     </Figure>
     <div class="two">
-      {#if b.oldest}<BookLine book={b.oldest.book} label="Oldest">first published in {b.oldest.year}</BookLine>{/if}
-      {#if b.newest}<BookLine book={b.newest.book} label="Newest">first published in {b.newest.year}</BookLine>{/if}
+      {#if b.oldest}<BookLine book={b.oldest.book} label={L.oldest}>{L.firstPublished(b.oldest.year)}</BookLine>{/if}
+      {#if b.newest}<BookLine book={b.newest.book} label={L.newest}>{L.firstPublished(b.newest.year)}</BookLine>{/if}
     </div>
   {/if}
 
   {#if b.popularity.points.length >= 3}
-    <Figure title="Mainstream or niche?" note="How many people have rated each book on Goodreads.">
+    <Figure title={L.mainstream} note={L.mainstreamNote}>
       <Strip points={b.popularity.points} median={b.popularity.median} />
     </Figure>
   {/if}
 
   <div class="two">
     {#if b.formats.length}
-      <Figure title="Format">
-        <Split parts={b.formats.map((f) => ({ label: f.label, value: f.count, color: fmtColors[f.label] }))} />
+      <Figure title={L.format}>
+        <Split parts={b.formats.map((f) => ({ label: L.formats[f.label], value: f.count, color: fmtColors[f.label] }))} />
       </Figure>
     {/if}
-    <Figure title="Series or standalone">
-      <Split parts={[{ label: "Part of a series", value: b.inSeries, color: "var(--c2)" }, { label: "Standalone", value: b.standalone, color: "var(--c1)" }]} />
+    <Figure title={L.seriesOr}>
+      <Split parts={[{ label: L.inSeries, value: b.inSeries, color: "var(--c2)" }, { label: L.standalone, value: b.standalone, color: "var(--c1)" }]} />
     </Figure>
   </div>
 
   {#if b.series.length}
-    <Figure title="Series you read">
+    <Figure title={L.series}>
       <ul class="series">
         {#each b.series.slice(0, 6) as s}
           <li>
             <div class="covers">{#each s.thisYear.slice(0, 6) as bk}<Cover book={bk} width={34} />{/each}</div>
             <div>
               <p class="serif sname">{s.name}</p>
-              <p class="small muted">{s.thisYear.length} this year{s.highest ? `, you've read up to book ${s.highest}` : ""}</p>
+              <p class="small muted">{L.seriesNote(s.thisYear.length, s.highest)}</p>
             </div>
           </li>
         {/each}
@@ -82,8 +76,8 @@
   {/if}
 
   {#if b.rereads.length}
-    <Figure title="Rereads">
-      <div class="two">{#each b.rereads as bk}<BookLine book={bk}>read before</BookLine>{/each}</div>
+    <Figure title={L.rereads}>
+      <div class="two">{#each b.rereads as bk}<BookLine book={bk}>{L.readBefore}</BookLine>{/each}</div>
     </Figure>
   {/if}
 </Chapter>

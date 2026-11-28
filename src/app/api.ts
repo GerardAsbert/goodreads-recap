@@ -31,7 +31,8 @@ export class LoadError extends Error {
   }
 }
 
-export type Progress = (stage: string, fraction: number) => void;
+export type Stage = { key: "books"; done: number; total: number } | { key: "authors" } | { key: "writing" };
+export type Progress = (stage: Stage, fraction: number) => void;
 
 /** Authors are keyed by normalized name, so books from any year line up. */
 export const authorKey = (b: Pick<Book, "author">) =>
@@ -77,7 +78,7 @@ export async function buildRecap(library: Library, year: number, name: string | 
   const ids = [...new Set(inYear.map((b) => b.bookId))];
   const chunks = Array.from({ length: Math.ceil(ids.length / 4) }, (_, i) => ids.slice(i * 4, i * 4 + 4));
   let failedBooks = 0;
-  onProgress("Opening each book", 0.05);
+  onProgress({ key: "books", done: 0, total: ids.length }, 0.05);
   await pool(
     chunks.map((chunk) => async () => {
       try {
@@ -92,7 +93,7 @@ export async function buildRecap(library: Library, year: number, name: string | 
       }
     }),
     3,
-    (n) => onProgress(`Opening each book (${Math.min(n * 4, ids.length)} of ${ids.length})`, 0.05 + 0.75 * (n / Math.max(chunks.length, 1)))
+    (n) => onProgress({ key: "books", done: Math.min(n * 4, ids.length), total: ids.length }, 0.05 + 0.75 * (n / Math.max(chunks.length, 1)))
   );
 
   // Fill in what the export doesn't have: cover, author ID, number of ratings.
@@ -111,7 +112,7 @@ export async function buildRecap(library: Library, year: number, name: string | 
   const byId = new Map(books.map((b) => [b.bookId, b]));
   const readAllEnriched = readAll.map((b) => byId.get(b.bookId) ?? b);
 
-  onProgress("Looking up the authors", 0.85);
+  onProgress({ key: "authors" }, 0.85);
   const authorList = new Map<string, { goodreadsId: string | null; name: string }>();
   for (const b of books) authorList.set(authorKey(b), { goodreadsId: b.authorId, name: b.author });
   const authors: Record<string, AuthorInfo | null> = {};
@@ -132,7 +133,7 @@ export async function buildRecap(library: Library, year: number, name: string | 
     }
   }
 
-  onProgress("Writing your recap", 1);
+  onProgress({ key: "writing" }, 1);
   return {
     user: { name },
     year,

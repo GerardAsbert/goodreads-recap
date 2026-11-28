@@ -1,6 +1,7 @@
 <script lang="ts">
   // Vertical bars (one series). Values on hover; the highest bar is labelled directly.
   import { tooltip, esc } from "../lib/ui.svelte";
+  import { num } from "../i18n/index.svelte";
 
   let {
     data,
@@ -24,9 +25,9 @@
 
 <div class="bars" style:--h="{height}px" role="img" aria-label={data.map((d) => `${d.label}: ${d.value}${unit ? " " + unit : ""}`).join(", ")}>
   {#each data as d, i}
-    <div class="col" use:tooltip={tipFor ? tipFor(d, i) : `<b>${esc(d.label)}</b><br>${d.value.toLocaleString("en")} ${esc(unit)}`}>
+    <div class="col" use:tooltip={tipFor ? tipFor(d, i) : `<b>${esc(d.label)}</b><br>${num(d.value, d.value % 1 ? 2 : 0)} ${esc(unit)}`}>
       <div class="track">
-        {#if i === top && d.value > 0}<span class="val num" style:bottom="{(d.value / max) * 100}%">{d.value.toLocaleString("en")}</span>{/if}
+        {#if i === top && d.value > 0}<span class="val num" style:bottom="{(d.value / max) * 100}%">{num(d.value, d.value % 1 ? 2 : 0)}</span>{/if}
         <div class="bar" style:height="{(d.value / max) * 100}%" style:background={color}></div>
       </div>
       <span class="lab" class:hide={i % labelEvery !== 0}>{d.label}</span>

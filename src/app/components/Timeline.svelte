@@ -1,7 +1,7 @@
 <script lang="ts">
   // Every book as a bar from the day you started to the day you finished.
   import type { Span } from "../stats";
-  import { MONTHS, fmtDate } from "../stats/util";
+  import { t } from "../i18n/index.svelte";
   import { tooltip, esc } from "../lib/ui.svelte";
 
   let { spans, year, mark }: { spans: Span[]; year: number; mark?: Date | null } = $props();
@@ -12,12 +12,12 @@
   const iso = (d: Date) => d.toISOString().slice(0, 10);
 </script>
 
-<div class="timeline" role="img" aria-label="Reading timeline: {spans.length} books from start to finish date">
+<div class="timeline" role="img" aria-label={t().rhythm.timeline}>
   <div class="months" aria-hidden="true">
-    {#each MONTHS as m, i}<span style:left="{(i / 12) * 100}%">{m}</span>{/each}
+    {#each t().monthsShort as m, i}<span style:left="{(i / 12) * 100}%">{m}</span>{/each}
   </div>
   <div class="rows" style:--n={spans.length}>
-    {#each MONTHS as _, i}<span class="grid" style:left="{(i / 12) * 100}%"></span>{/each}
+    {#each t().monthsShort as _, i}<span class="grid" style:left="{(i / 12) * 100}%"></span>{/each}
     {#if mark}<span class="mark" style:left="{x(mark)}%"></span>{/if}
     {#each spans as s, i}
       {@const days = Math.round((s.end.getTime() - s.start.getTime()) / 86400000) + 1}
@@ -27,7 +27,7 @@
         style:top="calc({i} * var(--row))"
         style:left="{x(s.start)}%"
         style:width={s.approximate ? "var(--row)" : `max(var(--row), ${x(s.end) - x(s.start) + 100 / 365}%)`}
-        use:tooltip={`<b>${esc(s.book.title)}</b><br><span class="dim">${s.approximate ? "finished " + fmtDate(iso(s.end)) : `${fmtDate(iso(s.start))} → ${fmtDate(iso(s.end))} · ${days} day${days === 1 ? "" : "s"}`}</span>`}
+        use:tooltip={`<b>${esc(s.book.title)}</b><br><span class="dim">${s.approximate ? t().common.finished(t().date(iso(s.end))) : `${t().date(iso(s.start))} → ${t().date(iso(s.end))} · ${t().common.days(days)}`}</span>`}
       ></span>
     {/each}
   </div>

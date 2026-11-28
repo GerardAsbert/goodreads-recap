@@ -8,43 +8,38 @@
   import CoverCalendar from "../components/CoverCalendar.svelte";
   import BookLine from "../components/BookLine.svelte";
   import Stamp from "../components/Stamp.svelte";
-  import { fmtNum, pct, esc } from "../lib/ui.svelte";
-  import { MONTHS_LONG, MONTHS, fmtDate } from "../stats/util";
+  import Lead from "./Lead.svelte";
+  import { esc } from "../lib/ui.svelte";
+  import { t, num, pct, genreName, joinParts } from "../i18n/index.svelte";
 
   let { recap, data }: { recap: Recap; data: RecapData } = $props();
   const r = $derived(recap.rhythm);
+  const L = $derived(t().rhythm);
   // Without start dates (the Goodreads export has none), show covers by month instead of a timeline.
   const calendar = $derived(!r.spans.some((s) => !s.approximate));
-  const top = $derived(r.busiest ? r.perMonth.filter((m) => m.books === r.busiest!.books) : []);
-  const busiestName = $derived(top.map((m) => MONTHS_LONG[MONTHS.indexOf(m.label)]).join(" and "));
+  const topIdx = $derived(r.busiest ? r.perMonth.map((m, i) => (m.books === r.busiest!.books ? i : -1)).filter((i) => i >= 0) : []);
+  const leadParts = $derived.by(() => {
+    if (!r.busiest) return [L.leadNone];
+    const first = topIdx.length > 2 ? L.leadMany(r.busiest.books, topIdx.length) : L.leadTop(t().list(topIdx.map((i) => t().months[i])), r.busiest.books, topIdx.length > 1);
+    return joinParts(first, r.avgDays ? L.leadAvg(r.avgDays) : [], ["."]);
+  });
   const iso = (d: Date) => d.toISOString().slice(0, 10);
+  const yearFinish = (b: (typeof data.books)[number]) => b.sessions.find((s) => s.finished?.startsWith(String(data.year)))?.finished;
+  const gapParts = $derived(r.gap ? L.gapText(r.gap.before.title, t().date(yearFinish(r.gap.before)), r.gap.after.title) : []);
 </script>
 
-<Chapter n={2} id="rhythm" title="Your reading rhythm">
-  {#snippet lead()}
-    {#if r.busiest}
-      {#if top.length > 2}You finished up to {r.busiest.books} books in a month, in {top.length} different months{:else}Your busiest {top.length > 1 ? "months were" : "month was"} <strong>{busiestName}</strong>, with {r.busiest.books} {r.busiest.books === 1 ? "book" : "books"}{top.length > 1 ? " each" : ""}{/if}{#if r.avgDays}, and a book took you <strong>{fmtNum(r.avgDays, 0)} days</strong> on average{/if}.
-    {:else}
-      No finish dates this year, so there's no rhythm to show yet.
-    {/if}
-  {/snippet}
+<Chapter n={2} id="rhythm" title={t().titles.rhythm}>
+  {#snippet lead()}<Lead parts={leadParts} />{/snippet}
 
   {#if !calendar}
-  <Figure title="Books finished each month" note="Hover a month to see its pages too.">
-    <Bars
-      data={r.perMonth.map((m) => ({ label: m.label, value: m.books }))}
-      unit="books"
-      tipFor={(d, i) => `<b>${MONTHS_LONG[i]}</b><br>${d.value} book${d.value === 1 ? "" : "s"}, ${fmtNum(r.perMonth[i].pages)} pages`}
-    />
-  </Figure>
-  {/if}
-
-  {#if !calendar}
-    <Figure title="Every book, from first page to last" note="Each line is one book. Circles are books without a start date.{r.juggle ? ' The plum line marks your busiest day.' : ''}">
+    <Figure title={L.perMonth} note={L.perMonthNote}>
+      <Bars data={r.perMonth.map((m, i) => ({ label: t().monthsShort[i], value: m.books }))} tipFor={(d, i) => L.monthTip(t().months[i], d.value, r.perMonth[i].pages)} />
+    </Figure>
+    <Figure title={L.timeline} note={L.timelineNote(!!r.juggle)}>
       <Timeline spans={r.spans} year={data.year} mark={r.juggle?.date ?? null} />
     </Figure>
   {:else if data.books.length}
-    <Figure title="Every book, in the month you finished it">
+    <Figure title={L.calendar}>
       <CoverCalendar books={data.books} year={data.year} />
     </Figure>
   {/if}
@@ -52,61 +47,61 @@
   <div class="grid">
     {#if r.gap && r.gap.days > 1}
       <div class="item">
-        <p class="k">Longest break between two books</p>
-        <p class="stamp-line"><Stamp>{r.gap.days} days</Stamp></p>
-        <p class="small muted">After <em>{r.gap.before.title}</em> ({fmtDate(r.gap.before.sessions.find((s) => s.finished?.startsWith(String(data.year)))?.finished)}) until <em>{r.gap.after.title}</em>.</p>
+        <p class="k">{L.gap}</p>
+        <p class="stamp-line"><Stamp>{L.gapDays(r.gap.days)}</Stamp></p>
+        <p class="small muted">{gapParts[0]}<em>{gapParts[1]}</em>{gapParts[2]}<em>{gapParts[3]}</em>{gapParts[4]}</p>
       </div>
     {/if}
     {#if r.juggle}
       <div class="item">
-        <p class="k">Most books open at once</p>
-        <p class="big serif num">{r.juggle.count}</p>
-        <p class="small muted">On {fmtDate(iso(r.juggle.date!))}: {r.juggle.books.map((b) => b.title).join(", ")}.</p>
+        <p class="k">{L.open}</p>
+        <p class="big serif num">{num(r.juggle.count)}</p>
+        <p class="small muted">{L.openText(t().date(iso(r.juggle.date!)), r.juggle.books.map((b) => b.title).join(", "))}</p>
       </div>
     {/if}
     {#if r.fastest}
       <div class="item">
-        <p class="k">Fastest read</p>
-        <BookLine book={r.fastest.book}>{fmtNum(r.fastest.pagesPerDay)} pages a day, done in {r.fastest.days} {r.fastest.days === 1 ? "day" : "days"}</BookLine>
+        <p class="k">{L.fastest}</p>
+        <BookLine book={r.fastest.book}>{L.fastestNote(r.fastest.pagesPerDay, r.fastest.days)}</BookLine>
       </div>
     {/if}
     {#if r.slowest && r.slowest.days > 1}
       <div class="item">
-        <p class="k">Took its time</p>
-        <BookLine book={r.slowest.book}>{r.slowest.days} days from start to finish</BookLine>
+        <p class="k">{L.slowest}</p>
+        <BookLine book={r.slowest.book}>{L.slowestNote(r.slowest.days)}</BookLine>
       </div>
     {/if}
     {#if r.pace}
       <div class="item">
-        <p class="k">Pace, first half vs second half</p>
-        <p class="big serif num">{fmtNum(r.pace.firstHalf)} → {fmtNum(r.pace.secondHalf)}</p>
-        <p class="small muted">pages a day. You {r.pace.secondHalf > r.pace.firstHalf * 1.1 ? "sped up" : r.pace.secondHalf < r.pace.firstHalf * 0.9 ? "slowed down" : "kept a steady pace"} as the year went on.</p>
+        <p class="k">{L.pace}</p>
+        <p class="big serif num">{num(r.pace.firstHalf)} → {num(r.pace.secondHalf)}</p>
+        <p class="small muted">{L.paceNote(r.pace.secondHalf > r.pace.firstHalf * 1.1 ? "up" : r.pace.secondHalf < r.pace.firstHalf * 0.9 ? "down" : "same")}</p>
       </div>
     {/if}
     {#if r.weekendShare != null}
       <div class="item">
-        <p class="k">Finished on a weekend</p>
+        <p class="k">{L.weekend}</p>
         <p class="big serif num">{pct(r.weekendShare)}</p>
-        <p class="small muted">of your books. Weekends are 29% of the week.</p>
+        <p class="small muted">{L.weekendNote}</p>
       </div>
     {/if}
   </div>
 
   {#if r.weekendShare != null}
-    <Figure title="Which day you finish books">
-      <Bars data={r.weekday.map((w) => ({ label: w.label.slice(0, 3), value: w.books }))} height={110} color="var(--c4)" unit="books"
-        tipFor={(d, i) => `<b>${esc(r.weekday[i].label)}</b><br>${d.value} book${d.value === 1 ? "" : "s"}`} />
+    <Figure title={L.weekday}>
+      <Bars data={r.weekday.map((w, i) => ({ label: t().weekdaysShort[i], value: w.books }))} height={110} color="var(--c4)"
+        tipFor={(d, i) => `<b>${esc(t().weekdays[i])}</b><br>${t().common.books(d.value)}`} />
     </Figure>
   {/if}
 
-  <Figure title="Reading by season">
+  <Figure title={L.seasons}>
     <div class="seasons">
       {#each recap.seasons as s}
         <div class="season" class:empty={!s.books}>
-          <p class="sname serif">{s.name}</p>
-          <p class="num">{s.books} {s.books === 1 ? "book" : "books"}</p>
-          {#if s.genre}<p class="small muted">mostly {s.genre}</p>{/if}
-          {#if s.avgRating}<p class="small muted">{fmtNum(s.avgRating, 1)}★ average</p>{/if}
+          <p class="sname serif">{L.seasonNames[s.key]}</p>
+          <p class="num">{t().common.books(s.books)}</p>
+          {#if s.genre}<p class="small muted">{L.mostly(genreName(s.genre))}</p>{/if}
+          {#if s.avgRating}<p class="small muted">{L.seasonAvg(s.avgRating)}</p>{/if}
         </div>
       {/each}
     </div>

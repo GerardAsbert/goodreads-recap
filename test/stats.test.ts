@@ -71,7 +71,7 @@ describe("stats", () => {
     expect(a.genderCounts).toMatchObject({ female: 1, male: 2 });
     expect(a.countries.map((c) => [c.iso, c.authors.length])).toEqual([["724", 2], ["380", 1]]);
     expect(a.ages.map((x) => x.age).sort()).toEqual([26, 70]); // the posthumous book is left out
-    expect(a.ageBuckets.find((b) => b.label === "70+")?.avgRating).toBe(5);
+    expect(a.ageBuckets.find((b) => b.lo === 70)?.avgRating).toBe(5);
   });
 
   it("detects translations from the author's languages", () => {
