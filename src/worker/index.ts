@@ -343,6 +343,20 @@ export default {
           return await handleDebug(url);
         case "/api/probe":
           return await handleProbe(url);
+        case "/api/raw-yib": {
+          // Temporary: raw HTML of the Year in Books page, as a download, to design its parser.
+          const id = readUser(url);
+          const year = Number(url.searchParams.get("year")) || new Date().getUTCFullYear();
+          if (!id) return fail(400, "bad_input", NO_USER);
+          const res = await goodreads(`/user/year_in_books/${year}/${id}`, 0);
+          return new Response(await res.text(), {
+            status: res.status,
+            headers: {
+              "Content-Type": "text/plain; charset=utf-8",
+              "Content-Disposition": `attachment; filename="year-in-books-${year}-${id}.html"`,
+            },
+          });
+        }
         default:
           return fail(404, "not_found", "Unknown API route.");
       }
