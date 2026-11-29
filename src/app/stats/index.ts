@@ -55,8 +55,7 @@ export function glance(data: RecapData) {
   const years = data.all ? perYear(data) : [];
   const busiest = years.length ? years.reduce((a, b) => (b.books > a.books ? b : a)) : null;
   const lastYearPages = sum(lastYear.map((b) => b.pages ?? 0));
-  // A printed page is ~0.1 mm of paper per leaf, i.e. 0.05 mm per page.
-  const stackCm = pages * 0.005;
+  const stackCm = stackHeight(books);
   return {
     books: books.length,
     pages,
@@ -71,6 +70,20 @@ export function glance(data: RecapData) {
     busiestYear: busiest,
     undated: data.all ? books.filter((b) => finishedYears(b).length === 0).length : 0,
   };
+}
+
+/** Paper per page (a leaf of book paper is ~0.13 mm and holds two pages) and covers per book, in cm. */
+const CM_PER_PAGE = 0.0065;
+const HARDCOVER_CM = 0.5;
+const SOFTCOVER_CM = 0.1;
+
+/**
+ * How tall the books would be stacked on top of each other, covers included. Books with no page
+ * count on Goodreads count as a typical book from the same list, so they don't vanish from the pile.
+ */
+export function stackHeight(books: Book[]): number {
+  const typical = median(books.map((b) => b.pages).filter((p): p is number => !!p)) ?? 300;
+  return sum(books.map((b) => (b.pages || typical) * CM_PER_PAGE + (/hardcover|tapa dura|library binding|leather/i.test(b.format ?? "") ? HARDCOVER_CM : SOFTCOVER_CM)));
 }
 
 export const STACK_THINGS = [

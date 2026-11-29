@@ -163,7 +163,7 @@ export const ca: Dict = {
     wordsSub: "a unes 275 paraules per pàgina",
     hours: "hores de lectura",
     hoursSub: "a 250 paraules per minut",
-    stack: "d'alçada si apilessis les pàgines",
+    stack: "d'alçada si apilessis els llibres",
     vsLast: (year) => `llibres respecte del ${year}`,
     vsLastSub: (books, pages) => `${pl(books, "llibre", "llibres")} i ${pl(pages, "pàgina", "pàgines")} aquell any`,
     missingPages: (n) => `${n === 1 ? "1 llibre no té" : `${num(n)} llibres no tenen`} el nombre de pàgines a Goodreads i no ${n === 1 ? "compta" : "compten"} en el total.`,

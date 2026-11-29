@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { AuthorInfo, Book, BookDetails } from "../src/shared/types";
 import type { RecapData } from "../src/app/api";
 import { placeCountry } from "../src/app/lib/countries";
-import { genres, authorsChapter, bookLanguages, compare, critic, glance, perYear, prediction, rhythm, theBooks, toRead } from "../src/app/stats";
+import { genres, stackHeight, authorsChapter, bookLanguages, compare, critic, glance, perYear, prediction, rhythm, theBooks, toRead } from "../src/app/stats";
 
 let n = 0;
 function book(p: Partial<Book> & { finished?: string; started?: string }): Book {
@@ -169,5 +169,15 @@ describe("stats", () => {
     expect(r.longestWait?.book.title).toBe("Ulysses");
     expect(r.longestWait!.days).toBeGreaterThan(365 * 7);
     expect(toRead(data([])).longestWait).toBeNull();
+  });
+
+  it("stacks books at a realistic height, covers included", () => {
+    // A 300-page paperback is about 2 cm thick, a 500-page hardcover nearly 4 cm.
+    expect(stackHeight([book({ pages: 300 })])).toBeCloseTo(2.05, 2);
+    expect(stackHeight([book({ pages: 500, format: "Hardcover" })])).toBeCloseTo(3.75, 2);
+    // 69 typical paperbacks make a pile about as tall as a person.
+    expect(stackHeight(Array.from({ length: 69 }, () => book({ pages: 300 })))).toBeGreaterThan(140);
+    // A book with no page count counts as a typical one.
+    expect(stackHeight([book({ pages: 200 }), book({ pages: 0 })])).toBeCloseTo(2 * (200 * 0.0065 + 0.1), 2);
   });
 });

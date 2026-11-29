@@ -163,7 +163,7 @@ export const es: Dict = {
     wordsSub: "a unas 275 palabras por página",
     hours: "horas de lectura",
     hoursSub: "a 250 palabras por minuto",
-    stack: "de altura si apilaras las páginas",
+    stack: "de altura si apilaras los libros",
     vsLast: (year) => `libros respecto a ${year}`,
     vsLastSub: (books, pages) => `${pl(books, "libro", "libros")} y ${pl(pages, "página", "páginas")} aquel año`,
     missingPages: (n) => `${n === 1 ? "1 libro no tiene" : `${num(n)} libros no tienen`} el número de páginas en Goodreads y no ${n === 1 ? "cuenta" : "cuentan"} en el total.`,

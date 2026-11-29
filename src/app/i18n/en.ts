@@ -147,7 +147,7 @@ export const en = {
     wordsSub: "at about 275 words a page",
     hours: "hours of reading",
     hoursSub: "at 250 words a minute",
-    stack: "tall if you stacked the pages",
+    stack: "tall if you stacked the books",
     vsLast: (year: number) => `books compared with ${year}`,
     vsLastSub: (books: number, pages: number) => `${pl(books, "book", "books")} and ${pl(pages, "page", "pages")} that year`,
     missingPages: (n: number) => `${n === 1 ? "1 book has" : `${num(n)} books have`} no page count on Goodreads and ${n === 1 ? "isn't" : "aren't"} included in the page totals.`,
