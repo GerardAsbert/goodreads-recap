@@ -97,6 +97,14 @@ describe("worker", () => {
     expect((await call("/api/debug?book=1")).status).toBe(404);
   });
 
+  it("redirects pages on the old workers.dev address to the site's domain", async () => {
+    const res = await worker.fetch(new Request("https://goodreads-recap.someone.workers.dev/r/abc123def0?x=1"), { ASSETS: assets } as any);
+    expect(res.status).toBe(301);
+    expect(res.headers.get("Location")).toBe("https://yearinbooks.app/r/abc123def0?x=1");
+    const api = await worker.fetch(new Request("https://goodreads-recap.someone.workers.dev/api/share/nosuchlink"), { CACHE: memoryKV() } as any);
+    expect(api.status).toBe(404);
+  });
+
   it("fills in link-preview tags for the home page and shared recaps", async () => {
     const env = { CACHE: memoryKV(), ASSETS: assets };
     const home = await (await call("/", env)).text();

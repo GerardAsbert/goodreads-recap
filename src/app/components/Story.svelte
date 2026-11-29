@@ -162,7 +162,7 @@
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="card theme-{current}" class:capturing bind:this={card} onpointerdown={down} onpointerup={up} aria-live="polite">
       <div class="inner">
-      <p class="brand serif">{data.all ? t().all.option : data.year} · {t().app.brand}</p>
+      <p class="brand serif"><span>{data.all ? t().all.option : data.year} · {t().app.brand}</span>{#if current !== "outro"}<span class="site">{host}</span>{/if}</p>
 
       {#if current === "intro"}
         <div class="body intro">
@@ -322,7 +322,9 @@
   .theme-intro::before { width: 52cqw; height: 52cqw; top: 14cqw; inset-inline-end: -12cqw; }
   .theme-persona::before { width: 60cqw; height: 60cqw; bottom: -18cqw; inset-inline-end: -18cqw; }
 
-  .brand { margin: 0; font-size: 3.6cqw; font-style: italic; font-weight: 600; color: var(--soft); }
+  .brand { margin: 0; display: flex; justify-content: space-between; gap: 3cqw; font-size: 3.6cqw; font-style: italic; font-weight: 600; color: var(--soft); }
+  /* The site's address on every card except the last, which shows it large. */
+  .brand .site { font-style: normal; font-weight: 700; color: var(--fg); }
   .body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 2cqw; min-height: 0; }
   .body p { margin: 0; }
   .hero { margin: 0; font-size: 12.5cqw; line-height: 0.95; font-weight: 700; letter-spacing: -0.01em; text-transform: uppercase; }

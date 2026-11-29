@@ -81,7 +81,7 @@ npm run dev       # local dev server (Worker + page)
 npm run build     # production build into dist/
 ```
 
-Cloudflare's GitHub integration runs `npm run build` and `npx wrangler deploy` on every push to `main`. The `CACHE` KV namespace in `wrangler.jsonc` has no id on purpose: Wrangler creates it on the first deploy.
+Cloudflare's GitHub integration runs `npm run build` and `npx wrangler deploy` on every push to `main`. The `CACHE` KV namespace in `wrangler.jsonc` has no id on purpose: Wrangler creates it on the first deploy. The site lives at **yearinbooks.app** (a Custom Domain in `routes`). The old workers.dev address stays on so earlier share links work, and the Worker redirects its pages to the domain (`SITE_HOST` in `src/worker/index.ts`).
 
 ## When something breaks
 

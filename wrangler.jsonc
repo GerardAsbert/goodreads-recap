@@ -18,5 +18,9 @@
   // Long-lived cache for book pages and author facts, and storage for shared
   // recaps. Created automatically on the first deploy (no id needed).
   "kv_namespaces": [{ "binding": "CACHE" }],
+  // The site's own domain. The workers.dev address stays on so links shared before the domain
+  // existed keep working; the Worker redirects its pages to the domain.
+  "routes": [{ "pattern": "yearinbooks.app", "custom_domain": true }],
+  "workers_dev": true,
   "observability": { "enabled": true }
 }

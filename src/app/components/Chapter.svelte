@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Snippet } from "svelte";
+  import { tick, type Snippet } from "svelte";
   import { t } from "../i18n/index.svelte";
 
   let {
@@ -13,15 +13,27 @@
 
   let el: HTMLElement;
   let saving = $state(false);
+  let capturing = $state(false);
+  const host = typeof location !== "undefined" ? location.host : "";
 
   async function saveImage() {
     saving = true;
+    // Shows the site's name and address at the foot of the saved image, so a shared picture
+    // says where it came from.
+    capturing = true;
+    await tick();
     try {
       const { domToBlob } = await import("modern-screenshot");
+      // The image gets its own margins; widen it by the same amount so nothing is cut off.
+      const [top, side, bottom] = [56, 56, 40];
+      const cs = getComputedStyle(el);
+      const inner = el.offsetHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - parseFloat(cs.borderTopWidth);
       const blob = await domToBlob(el, {
         scale: 2,
+        width: el.offsetWidth + side * 2,
+        height: Math.ceil(inner) + top + bottom,
         backgroundColor: getComputedStyle(document.documentElement).getPropertyValue("--paper").trim() || "#fff",
-        style: { padding: "56px 56px 40px", borderTop: "none" },
+        style: { padding: `${top}px ${side}px ${bottom}px`, borderTop: "none" },
         filter: (node) => !(node instanceof Element && node.classList.contains("no-capture")),
       });
       const file = new File([blob], `${shareName}-${id}.png`, { type: "image/png" });
@@ -38,11 +50,12 @@
       if ((e as Error)?.name !== "AbortError") alert(t().chapter.saveError);
     } finally {
       saving = false;
+      capturing = false;
     }
   }
 </script>
 
-<section class="chapter" {id} bind:this={el} aria-labelledby="{id}-title">
+<section class="chapter" class:capturing {id} bind:this={el} aria-labelledby="{id}-title">
   <header>
     <p class="number serif">{t().chapter.n(n)}</p>
     <h2 id="{id}-title" class="serif">{title}</h2>
@@ -53,10 +66,23 @@
   </header>
   {#if lead}<div class="lead serif">{@render lead()}</div>{/if}
   <div class="body">{@render children()}</div>
-  <p class="signature" aria-hidden="true"></p>
+  <p class="signature" aria-hidden="true"><span>{t().app.brand}</span><span class="site">{host}</span></p>
 </section>
 
 <style>
+  .signature { display: none; }
+  .capturing .signature {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 2.5rem 0 0;
+    padding-top: 0.9rem;
+    border-top: 3px solid var(--ink);
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-style: italic;
+  }
+  .signature .site { font-style: normal; font-weight: 700; }
   .chapter {
     position: relative;
     padding: clamp(3rem, 8vw, 6rem) 0 clamp(2.5rem, 6vw, 4rem);
