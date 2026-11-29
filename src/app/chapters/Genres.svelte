@@ -9,6 +9,7 @@
   import Cover from "../components/Cover.svelte";
   import Lead from "./Lead.svelte";
   import { esc } from "../lib/ui.svelte";
+  import { booksTip } from "../lib/tips";
   import { t, num, stars, genreName, countryName } from "../i18n/index.svelte";
 
   let { recap }: { recap: Recap; data: RecapData } = $props();
@@ -34,7 +35,7 @@
   {#if g.top.length}
     <div class="two">
       <Figure title={L.top} note={L.topNote}>
-        <HBars data={g.top.slice(0, 8).map(([name, n]) => ({ label: genreName(name), value: n }))} color="var(--c3)" />
+        <HBars data={g.top.slice(0, 8).map(([name, n]) => ({ label: genreName(name), value: n, tip: booksTip(genreName(name), g.genreBooks[name]) }))} color="var(--c3)" />
       </Figure>
       {#if g.genreRating.filter((x) => x.avg != null).length >= 2}
         <Figure title={L.byRating}>

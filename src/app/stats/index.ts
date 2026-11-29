@@ -542,6 +542,7 @@ export function languages(data: RecapData) {
     return { from, to, count: n };
   });
   const originals = topEntries(countBy(rows, (r) => r.original));
+  const originalBooks = Object.fromEntries(originals.map(([lang]) => [lang, rows.filter((r) => r.original === lang).map((r) => r.book)]));
   return {
     readIn,
     known: known.length,
@@ -549,6 +550,7 @@ export function languages(data: RecapData) {
     inOriginal: known.length - translated.length,
     flows,
     originals,
+    originalBooks,
     rows,
   };
 }
@@ -564,6 +566,7 @@ export function genres(data: RecapData) {
   const counts = new Map<string, number>();
   for (const b of withGenres) for (const g of bookGenres(b)) counts.set(g, (counts.get(g) ?? 0) + 1);
   const top = topEntries(counts, 10);
+  const genreBooks = Object.fromEntries(top.map(([g]) => [g, withGenres.filter((b) => bookGenres(b).includes(g))]));
 
   // Variety: normalized entropy of each book's main genre (0 = one genre, 100 = all different).
   const primary = countBy(withGenres, (b) => bookGenres(b)[0]);
@@ -620,6 +623,7 @@ export function genres(data: RecapData) {
   return {
     withGenres: withGenres.length,
     top,
+    genreBooks,
     variety,
     byMonth,
     favourite: favourite && favourite.avg != null ? favourite : null,

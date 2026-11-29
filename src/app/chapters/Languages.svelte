@@ -7,6 +7,7 @@
   import Split from "../components/Split.svelte";
   import Lead from "./Lead.svelte";
   import { t, num, languageName } from "../i18n/index.svelte";
+  import { booksTip } from "../lib/tips";
 
   let { recap }: { recap: Recap; data: RecapData } = $props();
   const l = $derived(recap.languages);
@@ -48,7 +49,7 @@
 
   {#if l.originals.length > 1}
     <Figure title={L.originals}>
-      <HBars data={l.originals.map(([lang, n]) => ({ label: languageName(lang), value: n }))} color="var(--c4)" />
+      <HBars data={l.originals.map(([lang, n]) => ({ label: languageName(lang), value: n, tip: booksTip(languageName(lang), l.originalBooks[lang]) }))} color="var(--c4)" />
     </Figure>
   {/if}
 </Chapter>

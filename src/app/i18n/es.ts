@@ -69,6 +69,7 @@ export const es: Dict = {
   },
 
   common: {
+    andMore: (n) => `y ${num(n)} más`,
     books: (n) => pl(n, "libro", "libros"),
     pages: (n) => pl(n, "página", "páginas"),
     authors: (n) => pl(n, "autor", "autores"),
