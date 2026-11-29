@@ -50,7 +50,8 @@ export function coverSrc(url: string | null): string | null {
 }
 
 /** Bookcloth colours for the decorative shelf. Picked per book, stable across renders. */
-export const CLOTH = ["#2d5db4", "#c9781a", "#0f9a7e", "#8e3fa0", "#a3344b", "#1f3a68", "#d6a640", "#3f6d5c", "#6c4f8f", "#b5582c"];
+/** Bookcloth colours for spines; each design sets --cloth-0 … --cloth-9. */
+export const CLOTH = Array.from({ length: 10 }, (_, i) => `var(--cloth-${i})`);
 export function clothFor(id: string): string {
   let h = 0;
   for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;

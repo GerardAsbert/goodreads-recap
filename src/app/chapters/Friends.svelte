@@ -195,7 +195,7 @@
   .row { display: flex; gap: 0.5rem; }
   #friend-link { flex: 1; min-width: 0; width: 100%; padding: 0.7rem 1rem; border-radius: 999px; border: 1.5px solid var(--rule); background: var(--white); }
   #friend-link:focus { border-color: var(--ink); outline: none; }
-  .error { color: #a1283a; }
+  .error { color: var(--error); }
   .score { display: flex; gap: 1.75rem; align-items: center; flex-wrap: wrap; }
   .score p { margin: 0 0 0.4rem; max-width: 40ch; }
   .ring { fill: none; stroke: var(--stock); stroke-width: 12; }

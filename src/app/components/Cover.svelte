@@ -32,7 +32,7 @@
     border-radius: 2px 4px 4px 2px;
     overflow: hidden;
     background: var(--cloth);
-    box-shadow: inset 3px 0 0 rgb(0 0 0 / 0.18), 0 1px 2px rgb(24 35 63 / 0.25);
+    box-shadow: inset 3px 0 0 rgb(0 0 0 / 0.18), var(--shadow-cover);
     text-decoration: none;
   }
   img { width: 100%; height: 100%; object-fit: cover; }

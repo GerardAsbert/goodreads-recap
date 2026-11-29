@@ -20,7 +20,7 @@
       const { domToBlob } = await import("modern-screenshot");
       const blob = await domToBlob(el, {
         scale: 2,
-        backgroundColor: "#f4f6fa",
+        backgroundColor: getComputedStyle(document.documentElement).getPropertyValue("--paper").trim() || "#fff",
         style: { padding: "56px 56px 40px", borderTop: "none" },
         filter: (node) => !(node instanceof Element && node.classList.contains("no-capture")),
       });

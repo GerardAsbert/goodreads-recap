@@ -17,14 +17,14 @@
     transform: translateY(-100%);
     max-width: 280px;
     padding: 0.55rem 0.7rem;
-    background: var(--ink);
-    color: var(--paper);
+    background: var(--tip-bg);
+    color: var(--tip-fg);
     border-radius: 6px;
     font-size: 0.82rem;
     line-height: 1.35;
     pointer-events: none;
-    box-shadow: 0 6px 18px rgb(24 35 63 / 0.25);
+    box-shadow: var(--shadow-pop);
   }
   .tip :global(b) { font-weight: 650; }
-  .tip :global(.dim) { color: #b8c1d6; }
+  .tip :global(.dim) { color: var(--tip-dim); }
 </style>

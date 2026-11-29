@@ -8,6 +8,8 @@ Not affiliated with Goodreads.
 
 The site is available in 14 languages: English, Catalan, Spanish, Galician, Basque, Portuguese (Brazil), French, Italian, German, Dutch, Polish, Turkish, Indonesian and Arabic (right to left). Pick one from the menu at the top; it starts in the browser's language. Texts live in `src/app/i18n/`: `en.ts` defines every string and every other dictionary must have the same keys (the type checker and a test enforce it). Only English is in the main bundle; the others load the first time they're picked. Month and weekday names, numbers, percentages and plural rules come from the browser (`Intl`), as do country and language names, and common Goodreads genres are translated in each dictionary.
 
+There are four designs, picked from the floating "Design" menu at the bottom of the page: **Library** (the original), **Riso** (risograph print: condensed type, pink and blue inks, off-register shadows), **Nocturne** (dark, lamp-lit, soft italic serif) and **Bauhaus** (primary colours, geometric shapes, hard black rules). The choice is saved in the browser, and `?design=riso` (or `nocturne`, `bauhaus`, `library`) in the URL opens the page in one directly. Every colour, shadow and spine cloth is a CSS variable in `src/app/app.css`; each design overrides them and adds its own touches in `src/app/themes.css` under `:root[data-design="…"]`. The browser only downloads the fonts the chosen design actually uses.
+
 ## The chapters
 
 1. **The year at a glance**: books, pages, words, hours, the height of your page stack, last year, reading challenge
@@ -60,6 +62,7 @@ Cloudflare Worker ──▶ goodreads.com/book/show/<id>  (cover, genres, editio
 | `src/app/stats/` | Turns the data into each chapter's numbers (pure functions, tested) |
 | `src/app/chapters/` | One Svelte component per chapter |
 | `src/app/components/` | Charts (bars, timeline, scatter, map…), the bookshelf, catalogue cards |
+| `src/app/app.css`, `src/app/themes.css` | Design tokens and the four designs; `lib/design.svelte.ts` remembers the chosen one |
 | `test/` | Tests with small sanitized fixtures |
 
 ## Commands

@@ -1,0 +1,420 @@
+/*
+  The four designs. "library" is the default in app.css; the other three override its
+  tokens and restyle a few pieces. Each design is chosen with data-design on <html>.
+
+  riso      A two-colour risograph zine: blue ink and fluorescent pink on white stock,
+            overprinted where they meet, halftone dots, stickers, one chunky grotesque.
+  nocturne  Reading under a lamp at night: deep indigo, warm parchment text, amber light,
+            a soft wonky serif and quiet glows.
+  bauhaus   A 1920s Bauhaus poster: white, black and primaries, a geometric sans, hard
+            edges, and a circle, square or triangle for every chapter.
+
+  Selectors start with :root[data-design=…] so they outrank the components' scoped styles.
+*/
+
+/* ═════════════════════════════ RISO ═════════════════════════════ */
+:root[data-design="riso"] {
+  --paper: #f8f8fa;
+  --stock: #edeffa;
+  --white: #ffffff;
+  --ink: #1e2f86;
+  --ink-2: #4a57a0;
+  --ink-3: #8790c4;
+  --rule: #c9cdea;
+  --pink: #ff48b0;
+  --pink-tint: #ffd3ea;
+
+  /* validated on #ffffff: blue, pink, green, sunflower */
+  --c1: #3255a4;
+  --c2: #ff48b0;
+  --c3: #00936b;
+  --c4: #d68f00;
+  --c-none: #c3c7dd;
+  --seq-0: #e6eaf6; --seq-1: #bcc7e8; --seq-2: #8a9fd6; --seq-3: #5677bd; --seq-4: #3255a4; --seq-5: #213a75;
+
+  --accent: var(--pink);
+  --stamp: var(--pink);
+  --dab: var(--pink);
+
+  --serif: "Bricolage Grotesque Variable", "Noto Naskh Arabic Variable", system-ui, sans-serif;
+  --sans: "Bricolage Grotesque Variable", "Noto Sans Arabic Variable", system-ui, sans-serif;
+  --radius-m: 0px;
+
+  --bar-bg: rgb(248 248 250 / 0.94);
+  --board: var(--ink);
+  --board-shade: 0 8px 0 -2px var(--pink);
+  --spine-shade: inset -3px 0 0 rgb(0 0 0 / 0.12);
+  --tip-bg: var(--pink);
+  --tip-fg: #1b1650;
+  --tip-dim: #4a1d45;
+  --shadow-pop: 5px 5px 0 var(--ink);
+  --shadow-cover: 4px 4px 0 var(--pink-tint);
+  --shadow-card: 6px 6px 0 var(--pink);
+  --card-bg: #ffffff;
+  --card-line: rgb(255 72 176 / 0.16);
+  --hero-bg: var(--pink);
+  --hero-fg: #1b1650;
+  --hero-fg-2: #2b2470;
+  --hero-fg-3: #4a2f7d;
+  --notice-bg: #fff1f8;
+  --note-bg: #eef1ff;
+  --error: #c4127a;
+  --neg: #d4147f;
+  --cloth-0: #3255a4; --cloth-1: #ff48b0; --cloth-2: #00936b; --cloth-3: #d68f00; --cloth-4: #ff6c2f;
+  --cloth-5: #1e2f86; --cloth-6: #765ba7; --cloth-7: #0078bf; --cloth-8: #f15060; --cloth-9: #00a95c;
+
+  font-size: 17px;
+}
+/* Printed on paper: a little grain over everything. */
+:root[data-design="riso"] body {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .18 0 0 0 0 .52 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    var(--paper);
+}
+:root[data-design="riso"] .serif { font-variation-settings: "wdth" 75, "opsz" 96; }
+/* Headlines: heavy, condensed, with the pink plate printed slightly off register. */
+:root[data-design="riso"] .chapter h2,
+:root[data-design="riso"] .home h1,
+:root[data-design="riso"] section.hero .who {
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  line-height: 0.88;
+  text-shadow: 0.06em 0.05em 0 rgb(255 72 176 / 0.65);
+}
+:root[data-design="riso"] .chapter h2 { font-size: clamp(2.6rem, 7.6vw, 5.6rem); }
+@media (max-width: 560px) {
+  :root[data-design="riso"] section.hero .who,
+  :root[data-design="riso"] section.hero .year { font-size: 3.6rem; }
+  :root[data-design="riso"] .home h1 { font-size: 3.4rem; }
+}
+:root[data-design="riso"] section.hero .year {
+  font-style: normal;
+  font-weight: 800;
+  color: transparent;
+  -webkit-text-stroke: 2.5px var(--pink);
+  text-shadow: none;
+}
+:root[data-design="riso"] .chapter { border-top: 0; }
+:root[data-design="riso"] .chapter::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 14px;
+  background: radial-gradient(circle, var(--ink) 1.6px, transparent 1.9px) 0 0 / 8px 8px;
+  opacity: 0.55;
+}
+:root[data-design="riso"] .chapter .number {
+  justify-self: start;
+  display: inline-block;
+  margin-bottom: 0.9rem;
+  padding: 0.25rem 0.75rem;
+  background: var(--pink);
+  color: #1b1650;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 0.95rem;
+  transform: rotate(-2.5deg);
+  font-variation-settings: "wdth" 100;
+}
+:root[data-design="riso"] .chapter .lead { font-weight: 500; font-variation-settings: "wdth" 90; }
+:root[data-design="riso"] .chapter .lead strong {
+  font-weight: 800;
+  background: linear-gradient(transparent 58%, var(--pink-tint) 58%, var(--pink-tint) 92%, transparent 92%);
+}
+:root[data-design="riso"] figcaption .t {
+  align-self: start;
+  font-size: 1.1rem;
+  font-weight: 800;
+  background: linear-gradient(transparent 55%, var(--pink-tint) 55%);
+}
+:root[data-design="riso"] .facts > div { border-inline-start: 0; padding-inline-start: 0; padding-top: 0.6rem; border-top: 5px solid var(--pink); }
+:root[data-design="riso"] .facts dd.serif { font-weight: 800; font-variation-settings: "wdth" 75; }
+:root[data-design="riso"] .bars .bar,
+:root[data-design="riso"] .hbars .bar { border-radius: 0; mix-blend-mode: multiply; }
+:root[data-design="riso"] .bars .track { border-bottom: 3px solid var(--ink); }
+:root[data-design="riso"] .btn {
+  border-radius: 0;
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--pink);
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+:root[data-design="riso"] .btn:hover { background: var(--ink); border-color: var(--ink); color: #fff; transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--pink); }
+:root[data-design="riso"] .btn.ghost { background: #fff; }
+:root[data-design="riso"] .chapter .save { border-radius: 0; border: 2px solid var(--ink); color: var(--ink); background: #fff; }
+:root[data-design="riso"] .bar select,
+:root[data-design="riso"] .lang,
+:root[data-design="riso"] .name input { border-radius: 0; border: 2px solid var(--ink); }
+:root[data-design="riso"] .stamp { border-color: var(--pink); outline-color: var(--pink); background: var(--pink); color: #1b1650; mix-blend-mode: normal; }
+:root[data-design="riso"] .shelf .row { border-bottom-width: 14px; }
+:root[data-design="riso"] .shelf .spine { border-radius: 0; mix-blend-mode: multiply; }
+:root[data-design="riso"] .persona { box-shadow: 8px 8px 0 var(--ink); }
+:root[data-design="riso"] .persona::after { border: 0; background: radial-gradient(circle, rgb(30 47 134 / 0.5) 2px, transparent 2.4px) 0 0 / 10px 10px; border-radius: 50%; opacity: 1; }
+:root[data-design="riso"] .support { box-shadow: none; border: 2px solid var(--ink); background: radial-gradient(circle, rgb(255 72 176 / 0.22) 1.4px, transparent 1.7px) 0 0 / 9px 9px, #fff; }
+:root[data-design="riso"] .drop { border-radius: 0; border: 3px dashed var(--pink); }
+:root[data-design="riso"] .bingo .card, :root[data-design="riso"] #bingo .card { border-radius: 0; box-shadow: 8px 8px 0 var(--pink); }
+:root[data-design="riso"] .contents { border-top: 3px solid var(--ink); }
+:root[data-design="riso"] .contents .ct { font-weight: 700; font-variation-settings: "wdth" 80; }
+:root[data-design="riso"] footer { border-top: 3px solid var(--ink); }
+
+/* ═════════════════════════════ NOCTURNE ═════════════════════════════ */
+:root[data-design="nocturne"] {
+  color-scheme: dark;
+  --paper: #15122a;
+  --stock: #1f1a3b;
+  --white: #221d44;
+  --ink: #f1e9dc;
+  --ink-2: #bdb3cf;
+  --ink-3: #8a82a5;
+  --rule: #352f5c;
+  --lamp: #f0be6e;
+
+  /* validated on #15122a (dark): amber, sky, rose, lilac */
+  --c1: #c98a2e;
+  --c2: #5b9be8;
+  --c3: #d9668c;
+  --c4: #9e86f0;
+  --c-none: #4a4470;
+  --seq-0: #241f42; --seq-1: #4a3c3e; --seq-2: #7a5a34; --seq-3: #a8792f; --seq-4: #d29c45; --seq-5: #f2c879;
+
+  --accent: var(--lamp);
+  --stamp: #f0a3b8;
+  --dab: var(--lamp);
+
+  --serif: "Fraunces Variable", "Noto Naskh Arabic Variable", Georgia, serif;
+  --sans: "Figtree Variable", "Noto Sans Arabic Variable", system-ui, sans-serif;
+  --radius-m: 16px;
+
+  --bar-bg: rgb(21 18 42 / 0.82);
+  --board: #4a3424;
+  --board-shade: 0 14px 30px -10px rgb(240 190 110 / 0.25);
+  --spine-shade: inset 2px 0 0 rgb(255 255 255 / 0.12), inset -3px 0 0 rgb(0 0 0 / 0.3);
+  --tip-bg: #f1e9dc;
+  --tip-fg: #15122a;
+  --tip-dim: #5c5476;
+  --shadow-pop: 0 12px 32px rgb(0 0 0 / 0.5);
+  --shadow-cover: 0 6px 18px rgb(0 0 0 / 0.55);
+  --shadow-card: 0 18px 40px -18px rgb(0 0 0 / 0.7);
+  --card-bg: #221d44;
+  --card-line: rgb(240 190 110 / 0.1);
+  --hero-bg: linear-gradient(150deg, #2b2357, #1a1535 70%);
+  --hero-fg: #f1e9dc;
+  --hero-fg-2: #d6cce4;
+  --hero-fg-3: #9a91b6;
+  --notice-bg: #2a2340;
+  --note-bg: #1f2a3a;
+  --error: #ff8fa6;
+  --neg: #ff8fa6;
+  --cloth-0: #3b3270; --cloth-1: #7a3b5e; --cloth-2: #2f5d62; --cloth-3: #8a6a2f; --cloth-4: #5a4a9a;
+  --cloth-5: #a3574a; --cloth-6: #2e4a7a; --cloth-7: #6b4a2a; --cloth-8: #4f6b45; --cloth-9: #83527f;
+}
+/* A reading lamp in the top corner and a few far-off stars. */
+:root[data-design="nocturne"] body {
+  background:
+    radial-gradient(ellipse 60% 45% at 85% -5%, rgb(240 190 110 / 0.2), transparent 70%),
+    radial-gradient(1px 1px at 12% 18%, rgb(255 255 255 / 0.5), transparent),
+    radial-gradient(1px 1px at 37% 9%, rgb(255 255 255 / 0.35), transparent),
+    radial-gradient(1.5px 1.5px at 63% 22%, rgb(255 255 255 / 0.4), transparent),
+    radial-gradient(1px 1px at 22% 41%, rgb(255 255 255 / 0.3), transparent),
+    var(--paper);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+:root[data-design="nocturne"] .serif { font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 72; }
+:root[data-design="nocturne"] .chapter { border-top: 0; }
+:root[data-design="nocturne"] .chapter::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(240 190 110 / 0.55), transparent);
+}
+:root[data-design="nocturne"] .chapter h2,
+:root[data-design="nocturne"] .home h1,
+:root[data-design="nocturne"] section.hero .who {
+  font-weight: 340;
+  font-style: italic;
+  letter-spacing: -0.015em;
+}
+:root[data-design="nocturne"] .chapter h2 { font-size: clamp(2.5rem, 7vw, 5rem); }
+:root[data-design="nocturne"] section.hero .year { color: var(--lamp); font-weight: 600; font-style: normal; text-shadow: 0 0 40px rgb(240 190 110 / 0.45); }
+:root[data-design="nocturne"] .chapter .number { color: var(--lamp); font-style: normal; font-family: var(--sans); font-size: 0.82rem; font-weight: 600; letter-spacing: 0.08em; }
+:root[data-design="nocturne"] .chapter .lead { font-weight: 300; color: var(--ink-2); }
+:root[data-design="nocturne"] .chapter .lead strong { color: var(--ink); font-weight: 600; }
+:root[data-design="nocturne"] figcaption .t { font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 1.2rem; }
+:root[data-design="nocturne"] .facts > div { border-inline-start-color: rgb(240 190 110 / 0.5); border-inline-start-width: 1px; }
+:root[data-design="nocturne"] .facts dd.serif { font-weight: 400; color: var(--lamp); }
+:root[data-design="nocturne"] .bars .track { border-bottom: 1px solid var(--rule); }
+:root[data-design="nocturne"] .bars .bar { border-radius: 8px 8px 2px 2px; box-shadow: 0 0 18px -4px currentColor; }
+:root[data-design="nocturne"] .hbars .bar { border-radius: 999px; }
+:root[data-design="nocturne"] .btn { background: var(--lamp); border-color: var(--lamp); color: #1b1530; }
+:root[data-design="nocturne"] .btn.ghost { background: transparent; color: var(--ink); border-color: rgb(241 233 220 / 0.35); }
+:root[data-design="nocturne"] .btn:hover { background: #ffd697; border-color: #ffd697; color: #1b1530; }
+:root[data-design="nocturne"] .bar select,
+:root[data-design="nocturne"] .lang,
+:root[data-design="nocturne"] .name input { background: var(--stock); border-color: var(--rule); }
+:root[data-design="nocturne"] .stamp { mix-blend-mode: normal; }
+:root[data-design="nocturne"] .shelf .row { border-bottom-width: 10px; border-radius: 0 0 4px 4px; }
+:root[data-design="nocturne"] .shelf .spine { filter: saturate(0.9); box-shadow: var(--spine-shade), 0 -6px 18px -8px rgb(240 190 110 / 0.35); }
+:root[data-design="nocturne"] .persona { border: 1px solid rgb(240 190 110 / 0.25); }
+:root[data-design="nocturne"] .persona::after { border-color: var(--lamp); opacity: 0.35; box-shadow: 0 0 60px rgb(240 190 110 / 0.35); }
+:root[data-design="nocturne"] .support,
+:root[data-design="nocturne"] .drop { background: var(--stock); box-shadow: inset 0 0 0 1px var(--rule); }
+:root[data-design="nocturne"] .drop { border-color: rgb(240 190 110 / 0.45); }
+:root[data-design="nocturne"] .contents,
+:root[data-design="nocturne"] footer { border-top: 1px solid var(--rule); }
+:root[data-design="nocturne"] #bingo .card { border-color: rgb(240 190 110 / 0.5); box-shadow: 0 30px 60px -30px rgb(240 190 110 / 0.35); background: var(--white); }
+:root[data-design="nocturne"] #bingo .letters { color: var(--lamp); }
+:root[data-design="nocturne"] #bingo .sq { background: var(--stock); }
+:root[data-design="nocturne"] #bingo .filled { background: #2a2452; }
+:root[data-design="nocturne"] .cover img { filter: brightness(0.92); }
+
+/* ═════════════════════════════ BAUHAUS ═════════════════════════════ */
+:root[data-design="bauhaus"] {
+  --paper: #fafaf7;
+  --stock: #eeeee9;
+  --white: #ffffff;
+  --ink: #000000;
+  --ink-2: #3d3d3d;
+  --ink-3: #7a7a7a;
+  --rule: #000000;
+  --red: #e0301e;
+  --blue: #1f4bb4;
+  --yellow: #f5c400;
+
+  /* validated on #fafaf7: blue, red, mustard, green */
+  --c1: #1f4bb4;
+  --c2: #e0301e;
+  --c3: #c99200;
+  --c4: #1d8a5a;
+  --c-none: #c4c4be;
+  --seq-0: #e4e9f6; --seq-1: #b6c4ea; --seq-2: #7f97d6; --seq-3: #4b6cc2; --seq-4: #1f4bb4; --seq-5: #14317a;
+
+  --accent: var(--red);
+  --stamp: var(--red);
+  --dab: var(--blue);
+
+  --serif: "Jost Variable", "Noto Sans Arabic Variable", system-ui, sans-serif;
+  --sans: "Jost Variable", "Noto Sans Arabic Variable", system-ui, sans-serif;
+  --radius-m: 0px;
+
+  --bar-bg: rgb(250 250 247 / 0.96);
+  --board: #000;
+  --board-shade: none;
+  --spine-shade: inset 0 0 0 2px #000;
+  --tip-bg: #000;
+  --tip-fg: #fff;
+  --tip-dim: #c9c9c9;
+  --shadow-pop: 6px 6px 0 var(--yellow);
+  --shadow-cover: 4px 4px 0 #000;
+  --shadow-card: 8px 8px 0 #000;
+  --card-bg: #ffffff;
+  --card-line: rgb(0 0 0 / 0.08);
+  --hero-bg: var(--blue);
+  --hero-fg: #ffffff;
+  --hero-fg-2: #e6ebf8;
+  --hero-fg-3: #b9c6ea;
+  --notice-bg: #fff6cc;
+  --note-bg: #e8edf9;
+  --error: #c42617;
+  --neg: #c42617;
+  --cloth-0: #1f4bb4; --cloth-1: #e0301e; --cloth-2: #111111; --cloth-3: #1d8a5a; --cloth-4: #c99200;
+  --cloth-5: #2d2d8f; --cloth-6: #b5281c; --cloth-7: #0f6b47; --cloth-8: #3d3d3d; --cloth-9: #e06a1a;
+
+  font-size: 17px;
+}
+:root[data-design="bauhaus"] .chapter h2,
+:root[data-design="bauhaus"] .home h1,
+:root[data-design="bauhaus"] section.hero .who {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 0.92;
+}
+:root[data-design="bauhaus"] .chapter h2 { font-size: clamp(2.4rem, 7vw, 5.2rem); }
+:root[data-design="bauhaus"] .chapter { border-top: 6px solid #000; }
+/* Every chapter gets a shape: circle, square, triangle, in turn. */
+:root[data-design="bauhaus"] .chapter .number {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 1rem;
+  color: #000;
+  margin-bottom: 1rem;
+}
+:root[data-design="bauhaus"] .chapter .number::before {
+  content: "";
+  width: 2.6rem;
+  height: 2.6rem;
+  flex: none;
+  background: var(--red);
+  border-radius: 50%;
+}
+:root[data-design="bauhaus"] .chapter:nth-of-type(3n + 2) .number::before { background: var(--blue); border-radius: 0; }
+:root[data-design="bauhaus"] .chapter:nth-of-type(3n) .number::before { background: var(--yellow); border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+:root[data-design="bauhaus"] .chapter .lead { font-weight: 400; }
+:root[data-design="bauhaus"] .chapter .lead strong { font-weight: 700; color: var(--blue); }
+:root[data-design="bauhaus"] section.hero { position: relative; isolation: isolate; }
+:root[data-design="bauhaus"] section.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-inline-end: 0;
+  top: 1.25rem;
+  width: clamp(120px, 22vw, 250px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--yellow);
+}
+:root[data-design="bauhaus"] section.hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-inline-end: clamp(95px, 17.5vw, 200px);
+  top: 0.25rem;
+  width: clamp(34px, 5vw, 60px);
+  aspect-ratio: 1;
+  background: var(--red);
+}
+:root[data-design="bauhaus"] section.hero .year { font-style: normal; font-weight: 300; color: var(--blue); }
+:root[data-design="bauhaus"] figcaption .t { display: flex; align-items: center; gap: 0.55rem; font-weight: 600; text-transform: uppercase; font-size: 0.95rem; letter-spacing: 0.04em; }
+:root[data-design="bauhaus"] figcaption .t::before { content: ""; width: 0.7rem; height: 0.7rem; background: #000; flex: none; }
+:root[data-design="bauhaus"] .facts > div { border-inline-start: 0; padding: 0.8rem 0 0; border-top: 6px solid #000; }
+:root[data-design="bauhaus"] .facts > div:nth-child(4n + 1) { border-top-color: var(--red); }
+:root[data-design="bauhaus"] .facts > div:nth-child(4n + 2) { border-top-color: var(--blue); }
+:root[data-design="bauhaus"] .facts > div:nth-child(4n + 3) { border-top-color: var(--yellow); }
+:root[data-design="bauhaus"] .facts dd.serif { font-weight: 600; }
+:root[data-design="bauhaus"] .bars .bar,
+:root[data-design="bauhaus"] .hbars .bar,
+:root[data-design="bauhaus"] .split .seg { border-radius: 0 !important; }
+:root[data-design="bauhaus"] .bars .track { border-bottom: 4px solid #000; }
+:root[data-design="bauhaus"] .btn { border-radius: 0; border: 3px solid #000; background: #000; color: #fff; font-weight: 600; letter-spacing: 0.02em; }
+:root[data-design="bauhaus"] .btn.ghost { background: #fff; color: #000; }
+:root[data-design="bauhaus"] .btn:hover { background: var(--red); border-color: var(--red); color: #fff; }
+:root[data-design="bauhaus"] .chapter .save { border-radius: 0; border: 2px solid #000; color: #000; }
+:root[data-design="bauhaus"] .bar { border-bottom: 3px solid #000; }
+:root[data-design="bauhaus"] .bar select,
+:root[data-design="bauhaus"] .lang,
+:root[data-design="bauhaus"] .name input { border-radius: 0; border: 2px solid #000; }
+:root[data-design="bauhaus"] .stamp { border-radius: 50%; padding: 0.6em 0.9em; outline: 0; border-width: 3px; mix-blend-mode: normal; }
+:root[data-design="bauhaus"] .shelf .row { border-bottom-width: 16px; }
+:root[data-design="bauhaus"] .shelf .spine { border-radius: 0; }
+:root[data-design="bauhaus"] .shelf .spine::before,
+:root[data-design="bauhaus"] .shelf .spine::after { height: 6px; background: rgb(255 255 255 / 0.85); }
+:root[data-design="bauhaus"] .persona::after { border: 0; background: var(--yellow); opacity: 1; }
+:root[data-design="bauhaus"] .support { box-shadow: none; border: 3px solid #000; background: linear-gradient(90deg, var(--red) 0 12px, #fff 12px); padding-inline-start: 2.6rem; }
+:root[data-design="bauhaus"] .drop { border-radius: 0; border: 3px solid #000; box-shadow: 10px 10px 0 var(--blue); }
+:root[data-design="bauhaus"] .slot { border-radius: 0; background: var(--red); box-shadow: none; }
+:root[data-design="bauhaus"] #bingo .card { border-radius: 0; border-width: 4px; box-shadow: 12px 12px 0 var(--yellow); }
+:root[data-design="bauhaus"] #bingo .sq { border-radius: 0; }
+:root[data-design="bauhaus"] #bingo .dab { border-radius: 0; inset: 18%; top: 14%; width: 64%; background: color-mix(in srgb, var(--blue) 30%, transparent); }
+:root[data-design="bauhaus"] #bingo .line .dab { border-radius: 50%; background: color-mix(in srgb, var(--red) 40%, transparent); }
+:root[data-design="bauhaus"] .contents { border-top: 6px solid #000; }
+:root[data-design="bauhaus"] .contents .cn { color: var(--red); font-weight: 700; }
+:root[data-design="bauhaus"] .contents a { border-bottom: 2px solid #000; }
+:root[data-design="bauhaus"] footer { border-top: 6px solid #000; }
+:root[data-design="bauhaus"] .cover { border-radius: 0; }
+:root[data-design="bauhaus"] .card { border-radius: 0; }

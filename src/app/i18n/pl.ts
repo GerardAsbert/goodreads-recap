@@ -58,6 +58,7 @@ export const pl_: Dict = {
   },
 
   common: {
+    design: "Wygląd",
     andMore: (n) => `i jeszcze ${num(n)}`,
     books,
     pages,

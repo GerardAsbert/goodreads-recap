@@ -100,9 +100,9 @@
     translate: -50% 0;
     margin: var(--off);
     border-radius: 50%;
-    background: radial-gradient(circle, rgb(45 93 180 / 0.22) 60%, rgb(45 93 180 / 0.34) 70%, transparent 71%);
+    background: radial-gradient(circle, color-mix(in srgb, var(--dab) 24%, transparent) 60%, color-mix(in srgb, var(--dab) 38%, transparent) 70%, transparent 71%);
   }
-  .line .dab { background: radial-gradient(circle, rgb(142 63 160 / 0.24) 60%, rgb(142 63 160 / 0.38) 70%, transparent 71%); }
+  .line .dab { background: radial-gradient(circle, color-mix(in srgb, var(--stamp) 26%, transparent) 60%, color-mix(in srgb, var(--stamp) 42%, transparent) 70%, transparent 71%); }
   .line { box-shadow: inset 0 0 0 2px var(--stamp); }
   .free { align-items: center; justify-content: center; flex-direction: column; gap: 0.2rem; text-align: center; }
   .free .lab { color: var(--ink); }
@@ -110,5 +110,5 @@
   .count { position: absolute; top: clamp(3px, 0.8vw, 7px); right: clamp(4px, 1vw, 8px); font-size: clamp(0.55rem, 1.5vw, 0.75rem); font-weight: 700; color: var(--ink-2); }
   .side p { margin: 0 0 0.75rem; max-width: 36ch; }
   .legend { display: flex; align-items: center; gap: 0.5rem; }
-  .key { width: 18px; height: 18px; border-radius: 50%; background: rgb(142 63 160 / 0.45); box-shadow: 0 0 0 2px var(--stamp); }
+  .key { width: 18px; height: 18px; border-radius: 50%; background: color-mix(in srgb, var(--stamp) 45%, transparent); box-shadow: 0 0 0 2px var(--stamp); }
 </style>

@@ -74,8 +74,8 @@
     align-items: flex-end;
     gap: 2px;
     padding: 0 6px;
-    border-bottom: 12px solid var(--ink);
-    box-shadow: 0 6px 0 -3px rgb(24 35 63 / 0.18);
+    border-bottom: 12px solid var(--board);
+    box-shadow: var(--board-shade);
     min-height: 140px;
   }
   .spine {
@@ -89,7 +89,7 @@
     border-radius: 3px 3px 1px 1px;
     color: white;
     text-decoration: none;
-    box-shadow: inset 2px 0 0 rgb(255 255 255 / 0.18), inset -3px 0 0 rgb(0 0 0 / 0.18);
+    box-shadow: var(--spine-shade);
     transform-origin: bottom;
     animation: rise 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
     animation-delay: var(--delay);

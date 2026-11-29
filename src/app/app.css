@@ -4,6 +4,13 @@
 /* Arabic glyphs: only downloaded when Arabic text is on screen (unicode-range). */
 @import "@fontsource-variable/noto-naskh-arabic/index.css";
 @import "@fontsource-variable/noto-sans-arabic/index.css";
+/* Fonts for the other designs: declared here, downloaded only when a design uses them. */
+@import "@fontsource-variable/bricolage-grotesque/standard.css";
+@import "@fontsource-variable/fraunces/full.css";
+@import "@fontsource-variable/fraunces/full-italic.css";
+@import "@fontsource-variable/jost/index.css";
+@import "@fontsource-variable/figtree/index.css";
+@import "./themes.css";
 
 /*
   Design tokens. The look borrows from a library: navy ink on cool paper,
@@ -38,6 +45,31 @@
 
   --serif: "Literata Variable", "Literata", "Noto Naskh Arabic Variable", Georgia, serif;
   --sans: "Schibsted Grotesk Variable", "Schibsted Grotesk", "Noto Sans Arabic Variable", system-ui, sans-serif;
+
+  /* Surfaces and effects the designs restyle */
+  --bar-bg: rgb(244 246 250 / 0.92);
+  --board: var(--ink);
+  --board-shade: 0 6px 0 -3px rgb(24 35 63 / 0.18);
+  --spine-shade: inset 2px 0 0 rgb(255 255 255 / 0.18), inset -3px 0 0 rgb(0 0 0 / 0.18);
+  --tip-bg: var(--ink);
+  --tip-fg: var(--paper);
+  --tip-dim: #b8c1d6;
+  --shadow-pop: 0 6px 18px rgb(24 35 63 / 0.25);
+  --shadow-cover: 0 1px 2px rgb(24 35 63 / 0.25);
+  --shadow-card: 0 10px 24px -14px rgb(24 35 63 / 0.35);
+  --card-bg: #fffdf8;
+  --card-line: rgb(45 93 180 / 0.13);
+  --hero-bg: var(--ink);
+  --hero-fg: var(--paper);
+  --hero-fg-2: #d7deec;
+  --hero-fg-3: #8f9ab6;
+  --notice-bg: #fbf1e3;
+  --note-bg: #e9f4ef;
+  --error: #a1283a;
+  --neg: #a3344b;
+  --dab: var(--c1);
+  --cloth-0: #2d5db4; --cloth-1: #c9781a; --cloth-2: #0f9a7e; --cloth-3: #8e3fa0; --cloth-4: #a3344b;
+  --cloth-5: #1f3a68; --cloth-6: #d6a640; --cloth-7: #3f6d5c; --cloth-8: #6c4f8f; --cloth-9: #b5582c;
 
   --measure: 62ch;
   --page: min(1080px, 100vw - 2.5rem);

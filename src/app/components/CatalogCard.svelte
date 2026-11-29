@@ -26,10 +26,10 @@
     padding: 1.1rem 1.2rem 1.9rem;
     background:
       linear-gradient(var(--c2), var(--c2)) 0 2.6rem / 100% 1.5px no-repeat,
-      repeating-linear-gradient(to bottom, transparent 0 1.45rem, rgb(45 93 180 / 0.13) 1.45rem calc(1.45rem + 1px)) 0 2.7rem / 100% calc(100% - 3.6rem) no-repeat,
-      #fffdf8;
+      repeating-linear-gradient(to bottom, transparent 0 1.45rem, var(--card-line) 1.45rem calc(1.45rem + 1px)) 0 2.7rem / 100% calc(100% - 3.6rem) no-repeat,
+      var(--card-bg);
     border-radius: 4px;
-    box-shadow: 0 1px 0 var(--rule), 0 10px 24px -14px rgb(24 35 63 / 0.35);
+    box-shadow: 0 1px 0 var(--rule), var(--shadow-card);
   }
   .why { margin: 0 0 0.9rem; font-size: 0.8rem; color: var(--ink-2); }
   h3 { margin: 0 0 0.2rem; font-size: 1.35rem; font-weight: 720; font-style: italic; line-height: 1.1; }

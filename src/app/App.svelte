@@ -21,6 +21,7 @@
   import Taste from "./chapters/Taste.svelte";
   import Bingo from "./chapters/Bingo.svelte";
   import Story from "./components/Story.svelte";
+  import DesignPicker from "./components/DesignPicker.svelte";
 
   const STORAGE_KEY = "year-in-books:library:v1";
   const COFFEE_URL = "https://buymeacoffee.com/gerardasbeq";
@@ -402,7 +403,7 @@
   /* Home */
   .home { width: var(--page); margin: 0 auto; padding: clamp(3rem, 10vh, 7rem) 0 4rem; max-width: 900px; }
   .home-shelf { display: flex; align-items: flex-end; gap: 2px; border-bottom: 10px solid var(--ink); padding: 0 4px; margin-bottom: 2.5rem; max-width: 520px; overflow: hidden; }
-  .home-shelf span { flex: none; border-radius: 3px 3px 1px 1px; box-shadow: inset 2px 0 0 rgb(255 255 255 / 0.18), inset -3px 0 0 rgb(0 0 0 / 0.18); }
+  .home-shelf span { flex: none; border-radius: 3px 3px 1px 1px; box-shadow: var(--spine-shade); }
   h1 { margin: 0; }
   .home h1 { font-size: clamp(2.6rem, 7.5vw, 5.4rem); line-height: 0.98; font-weight: 760; letter-spacing: -0.025em; font-variation-settings: "opsz" 72; max-width: 13ch; }
   .intro { font-size: 1.15rem; max-width: 48ch; margin: 1.5rem 0 2rem; color: var(--ink-2); }
@@ -430,7 +431,7 @@
   .dropTitle { font-size: 1.5rem; font-weight: 700; font-style: italic; }
   .drop code { font-size: 0.88em; background: var(--stock); padding: 0.05em 0.35em; border-radius: 4px; }
   .again { display: flex; gap: 0.6rem; flex-wrap: wrap; }
-  .error { color: #a1283a; max-width: 60ch; }
+  .error { color: var(--error); max-width: 60ch; }
   .fine { margin-top: 2rem; max-width: 62ch; }
 
   /* Loading */
@@ -441,7 +442,7 @@
   .stage { font-size: 1.4rem; margin: 1.5rem 0 0.3rem; }
 
   /* Recap */
-  .bar { position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.7rem max(1.25rem, (100vw - 1080px) / 2); background: rgb(244 246 250 / 0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule); }
+  .bar { position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.7rem max(1.25rem, (100vw - 1080px) / 2); background: var(--bar-bg); backdrop-filter: blur(8px); border-bottom: 1px solid var(--rule); }
   .brand { font-weight: 700; font-style: italic; color: var(--ink); text-decoration: none; font-size: 1.05rem; white-space: nowrap; }
   .bar-actions { display: flex; gap: 0.5rem; align-items: center; }
   .bar select, .lang { padding: 0.45rem 0.8rem; border-radius: 999px; border: 1.5px solid var(--rule); background: var(--white); }
@@ -463,8 +464,8 @@
   .year { font-size: clamp(2.4rem, 7vw, 5.5rem); font-weight: 300; font-style: italic; color: var(--c1); }
   .hero-sub { color: var(--ink-2); margin: 1rem 0 2.5rem; max-width: 52ch; }
 
-  .notice { padding: 0.9rem 1.1rem; border-radius: var(--radius-m); background: #fbf1e3; border-inline-start: 4px solid var(--c2); max-width: 62ch; }
-  .share-note { background: #e9f4ef; border-inline-start-color: var(--c3); margin-top: 1.5rem; overflow-wrap: anywhere; }
+  .notice { padding: 0.9rem 1.1rem; border-radius: var(--radius-m); background: var(--notice-bg); border-inline-start: 4px solid var(--c2); max-width: 62ch; }
+  .share-note { background: var(--note-bg); border-inline-start-color: var(--c3); margin-top: 1.5rem; overflow-wrap: anywhere; }
 
   .story-btn { margin-top: 2rem; display: inline-flex; align-items: center; gap: 0.5rem; }
   .taste-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: -1.5rem 0 3rem; color: var(--ink-2); }
@@ -486,3 +487,5 @@
   footer { border-top: 1.5px solid var(--ink); padding: 2rem 0 4rem; color: var(--ink-2); font-size: 0.88rem; }
   footer p { max-width: 70ch; margin: 0; }
 </style>
+
+<DesignPicker />

@@ -49,7 +49,7 @@
 
 <style>
   .loading { min-height: 120px; }
-  .strip { display: flex; height: clamp(90px, 14vw, 130px); border-radius: 6px; overflow: hidden; box-shadow: 0 1px 2px rgb(24 35 63 / 0.25); }
+  .strip { display: flex; height: clamp(90px, 14vw, 130px); border-radius: 6px; overflow: hidden; box-shadow: var(--shadow-cover); }
   .strip span { flex: 1 1 0; min-width: 0; }
   .mostly { font-size: 1.25rem; margin: 1.25rem 0 0.75rem; }
   .swatches { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }

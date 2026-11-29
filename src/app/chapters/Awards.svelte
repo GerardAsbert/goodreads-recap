@@ -47,14 +47,14 @@
     position: relative;
     padding: clamp(1.75rem, 5vw, 3rem);
     border-radius: var(--radius-m);
-    background: var(--ink);
-    color: var(--paper);
+    background: var(--hero-bg);
+    color: var(--hero-fg);
     overflow: hidden;
   }
   .persona::after {
     content: "";
     position: absolute;
-    right: -40px;
+    inset-inline-end: -40px;
     bottom: -60px;
     width: 220px;
     height: 220px;
@@ -63,9 +63,11 @@
     opacity: 0.6;
   }
   .pname { margin: 0; font-size: clamp(2.2rem, 6vw, 4rem); font-weight: 760; font-style: italic; line-height: 1; font-variation-settings: "opsz" 72; }
-  .pdesc { margin: 0.8rem 0 0; font-size: 1.15rem; max-width: 36ch; color: #d7deec; }
-  .also { margin: 1.25rem 0 0; color: #b8c1d6; }
-  .trait { display: inline-block; margin: 0.25rem 0.35rem 0 0; padding: 0.2rem 0.65rem; border-radius: 999px; border: 1.5px solid #6d7896; color: var(--paper); }
+  .pdesc { margin: 0.8rem 0 0; font-size: 1.15rem; max-width: 36ch; color: var(--hero-fg-2); }
+  .also { margin: 1.25rem 0 0; color: var(--hero-fg-3); }
+  .persona > p { position: relative; z-index: 1; }
+  .also { padding-inline-end: min(150px, 30%); }
+  .trait { display: inline-block; margin: 0.25rem 0 0; margin-inline-end: 0.35rem; padding: 0.2rem 0.65rem; border-radius: 999px; border: 1.5px solid var(--hero-fg-3); color: var(--hero-fg); }
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 1.25rem; }
   .prediction { margin: 0; font-size: 1.35rem; max-width: 32ch; }
 </style>

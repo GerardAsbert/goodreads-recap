@@ -111,5 +111,5 @@
   .shifts { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; max-width: 22rem; }
   .shifts li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.45rem 0; border-bottom: 1px dotted var(--rule); }
   .up { color: var(--c3); font-weight: 700; }
-  .down { color: #a3344b; font-weight: 700; }
+  .down { color: var(--neg); font-weight: 700; }
 </style>

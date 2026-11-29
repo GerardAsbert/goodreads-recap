@@ -71,6 +71,7 @@ export const ar: Dict = {
   },
 
   common: {
+    design: "التصميم",
     andMore: (n) => `و${num(n)} غيرها`,
     books,
     pages,
