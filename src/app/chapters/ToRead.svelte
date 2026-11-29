@@ -8,17 +8,25 @@
   import Stamp from "../components/Stamp.svelte";
   import BookLine from "../components/BookLine.svelte";
   import Lead from "./Lead.svelte";
-  import { t, num } from "../i18n/index.svelte";
+  import { t, num, genreName } from "../i18n/index.svelte";
+  import type { NextReason } from "../stats/extras";
 
-  let { recap, data }: { recap: Recap; data: RecapData } = $props();
+  let { recap, data, n }: { recap: Recap; data: RecapData; n: number } = $props();
   const r = $derived(recap.toRead);
   const L = $derived(t().toRead);
+  const N = $derived(t().next);
+  const reasonText = (r: NextReason) =>
+    r.kind === "series" ? N.series(r.series, r.after)
+    : r.kind === "author" ? N.author(r.author, r.avg, r.count)
+    : r.kind === "genre" ? N.genre(genreName(r.genre), r.count, r.avg)
+    : r.kind === "loved" ? N.loved(r.avg)
+    : N.waiting(t().date(r.since, true));
   const leadParts = $derived(
     data.all && r.toReadTotal ? t().all.toReadLead(r.toReadTotal) : r.net == null ? [L.fallback] : r.net > 0 ? L.grew(r.net, r.added ?? 0, r.read) : r.net < 0 ? L.shrank(r.read, r.added ?? 0) : L.even(r.read)
   );
 </script>
 
-<Chapter n={9} id="to-read" title={t().titles.toRead}>
+<Chapter {n} id="to-read" title={t().titles.toRead}>
   {#snippet lead()}<Lead parts={leadParts} />{/snippet}
 
   <Facts items={[
@@ -56,6 +64,24 @@
     </Figure>
   {/if}
 
+  {#if recap.readNext.length}
+    <Figure title={N.title} note={N.note}>
+      <ol class="next">
+        {#each recap.readNext as pick, i}
+          <li>
+            <span class="rank serif num" aria-hidden="true">{i + 1}</span>
+            <Cover book={pick.book} width={60} />
+            <div class="pick">
+              <p class="pick-title serif"><a href={pick.book.url} target="_blank" rel="noopener">{pick.book.title}</a></p>
+              <p class="small muted">{pick.book.author}</p>
+              <ul class="why">{#each pick.reasons as reason}<li>{reasonText(reason)}</li>{/each}</ul>
+            </div>
+          </li>
+        {/each}
+      </ol>
+    </Figure>
+  {/if}
+
   {#if r.dnf && r.dnf.length}
     <Figure title={L.dnf} note={L.dnfNote}>
       <div class="covers">{#each r.dnf as b}<Cover book={b} width={56} />{/each}</div>
@@ -81,5 +107,15 @@
   .nudge-title a:hover { text-decoration: underline; }
   .nudge-hint { font-style: italic; margin-top: 0.35rem !important; }
   @media (max-width: 480px) { .nudge { grid-template-columns: auto minmax(0, 1fr); } .nudge :global(.stamp) { grid-column: 1 / -1; justify-self: start; } }
+  .next { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: 1.4rem 2.5rem; }
+  .next > li { display: grid; grid-template-columns: 1.6rem auto minmax(0, 1fr); gap: 0.9rem; align-items: start; }
+  .rank { font-size: 1.6rem; font-style: italic; font-weight: 300; color: var(--c1); line-height: 1; padding-top: 0.1rem; }
+  .pick p { margin: 0; }
+  .pick-title { font-weight: 650; font-size: 1.08rem; line-height: 1.2; }
+  .pick-title a { color: var(--ink); text-decoration: none; }
+  .pick-title a:hover { text-decoration: underline; }
+  .why { list-style: none; margin: 0.45rem 0 0; padding: 0; display: grid; gap: 0.25rem; font-size: 0.86rem; }
+  .why li { position: relative; padding-left: 1.1rem; }
+  .why li::before { content: ""; position: absolute; left: 0.1rem; top: 0.42em; width: 0.45rem; height: 0.25rem; border-left: 2px solid var(--c3); border-bottom: 2px solid var(--c3); transform: rotate(-45deg); }
   .covers { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 </style>

@@ -9,16 +9,19 @@
   import Strip from "../components/Strip.svelte";
   import BookLine from "../components/BookLine.svelte";
   import Cover from "../components/Cover.svelte";
+  import Palette from "../components/Palette.svelte";
   import Lead from "./Lead.svelte";
+  import { finishedOn } from "../stats/util";
   import { t } from "../i18n/index.svelte";
 
-  let { recap, data }: { recap: Recap; data: RecapData } = $props();
+  let { recap, data, n }: { recap: Recap; data: RecapData; n: number } = $props();
   const b = $derived(recap.books);
   const L = $derived(t().books);
+  const inOrder = $derived([...data.books].sort((a, b) => (finishedOn(a, data.all ? null : data.year) ?? "").localeCompare(finishedOn(b, data.all ? null : data.year) ?? "")));
   const fmtColors: Record<string, string> = { print: "var(--c1)", ebook: "var(--c3)", audiobook: "var(--c4)", other: "var(--c-none)" };
 </script>
 
-<Chapter n={4} id="books" title={t().titles.books}>
+<Chapter {n} id="books" title={t().titles.books}>
   {#snippet lead()}<Lead parts={L.lead(b.avgPages, b.avgAge)} />{/snippet}
 
   <div class="two">
@@ -41,6 +44,8 @@
       {#if b.newest}<BookLine book={b.newest.book} label={L.newest}>{L.firstPublished(b.newest.year)}</BookLine>{/if}
     </div>
   {/if}
+
+  <Palette books={inOrder} />
 
   {#if b.popularity.points.length >= 3}
     <Figure title={L.mainstream} note={L.mainstreamNote}>

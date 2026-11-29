@@ -8,7 +8,7 @@
   import Lead from "./Lead.svelte";
   import { t, num } from "../i18n/index.svelte";
 
-  let { recap, data }: { recap: Recap; data: RecapData } = $props();
+  let { recap, data, n }: { recap: Recap; data: RecapData; n: number } = $props();
   const g = $derived(recap.glance);
   const L = $derived(t().glance);
   const diff = $derived(g.lastYear ? g.books - g.lastYear.books : null);
@@ -19,7 +19,7 @@
   const last = $derived(g.years.at(-1)?.year ?? null);
 </script>
 
-<Chapter n={1} id="glance" title={t().titles.glance}>
+<Chapter {n} id="glance" title={t().titles.glance}>
   {#snippet lead()}<Lead parts={data.all ? A.glanceLead(g.books, g.pages, first) : L.lead(g.books, g.pages, data.year)} />{/snippet}
 
   <Facts

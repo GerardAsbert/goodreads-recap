@@ -8,7 +8,7 @@
   import Lead from "./Lead.svelte";
   import { t, num, pct } from "../i18n/index.svelte";
 
-  let { recap }: { recap: Recap; data: RecapData } = $props();
+  let { recap, n }: { recap: Recap; data: RecapData; n: number } = $props();
   const r = $derived(recap.reviews);
   const L = $derived(t().reviews);
   const maxW = $derived(Math.max(1, ...r.topWords.map(([, n]) => n)));
@@ -20,7 +20,7 @@
   );
 </script>
 
-<Chapter n={8} id="reviews" title={t().titles.reviews}>
+<Chapter {n} id="reviews" title={t().titles.reviews}>
   {#snippet lead()}{#if r.reviewed}<Lead parts={L.lead(r.reviewed, r.words)} />{:else}{L.leadNone}{/if}{/snippet}
 
   {#if r.reviewed}

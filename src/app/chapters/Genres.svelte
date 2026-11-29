@@ -12,7 +12,7 @@
   import { booksTip } from "../lib/tips";
   import { t, num, stars, genreName, countryName } from "../i18n/index.svelte";
 
-  let { recap }: { recap: Recap; data: RecapData } = $props();
+  let { recap, n }: { recap: Recap; data: RecapData; n: number } = $props();
   const g = $derived(recap.genres);
   const L = $derived(t().genres);
   const settings = $derived(new Map(g.settingCountries.map((c) => [c.iso, c])));
@@ -25,7 +25,7 @@
   };
 </script>
 
-<Chapter n={7} id="genres" title={t().titles.genres}>
+<Chapter {n} id="genres" title={t().titles.genres}>
   {#snippet lead()}
     {#if g.top.length}
       <Lead parts={L.lead(genreName(g.top[0][0]), g.top[1] ? genreName(g.top[1][0]) : null, L.variety(g.variety ?? 0), g.variety)} />

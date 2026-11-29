@@ -13,7 +13,7 @@
   import { esc } from "../lib/ui.svelte";
   import { t, num, pct, stars, countryName, joinParts } from "../i18n/index.svelte";
 
-  let { recap, data }: { recap: Recap; data: RecapData } = $props();
+  let { recap, data, n }: { recap: Recap; data: RecapData; n: number } = $props();
   const a = $derived(recap.authors);
   const L = $derived(t().authors);
   const g = $derived(a.genderCounts);
@@ -26,7 +26,7 @@
   const ratedGenders = $derived(a.genderRating.filter((x) => x.avg != null));
 </script>
 
-<Chapter n={5} id="authors" title={t().titles.authors}>
+<Chapter {n} id="authors" title={t().titles.authors}>
   {#snippet lead()}<Lead parts={L.lead(a.count, a.newAuthors, a.hasHistory)} />{/snippet}
 
   {#if wikiFailed}<p class="muted">{L.wikiFailed}</p>{/if}

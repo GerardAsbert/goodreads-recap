@@ -12,7 +12,7 @@
   import { esc } from "../lib/ui.svelte";
   import { t, num, pct, genreName, joinParts } from "../i18n/index.svelte";
 
-  let { recap, data }: { recap: Recap; data: RecapData } = $props();
+  let { recap, data, n }: { recap: Recap; data: RecapData; n: number } = $props();
   const r = $derived(recap.rhythm);
   const L = $derived(t().rhythm);
   // Without start dates (the Goodreads export has none), show covers by month instead of a timeline.
@@ -33,7 +33,7 @@
   const gapParts = $derived(r.gap ? L.gapText(r.gap.before.title, t().date(yearFinish(r.gap.before), data.all), r.gap.after.title) : []);
 </script>
 
-<Chapter n={2} id="rhythm" title={t().titles.rhythm}>
+<Chapter {n} id="rhythm" title={t().titles.rhythm}>
   {#snippet lead()}<Lead parts={leadParts} />{/snippet}
 
   {#if data.all}

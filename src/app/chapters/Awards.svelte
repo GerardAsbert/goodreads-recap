@@ -7,14 +7,14 @@
   import Lead from "./Lead.svelte";
   import { t } from "../i18n/index.svelte";
 
-  let { recap, data }: { recap: Recap; data: RecapData } = $props();
+  let { recap, data, n }: { recap: Recap; data: RecapData; n: number } = $props();
   const p = $derived(recap.persona);
   const pred = $derived(recap.prediction);
   const L = $derived(t().awards);
   const main = $derived(L.personas[p.main.id]);
 </script>
 
-<Chapter n={10} id="awards" title={t().titles.awards}>
+<Chapter {n} id="awards" title={t().titles.awards}>
   {#snippet lead()}<Lead parts={L.lead(main[0])} />{/snippet}
 
   <div class="persona">

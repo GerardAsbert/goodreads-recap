@@ -21,6 +21,9 @@
   import ToRead from "./chapters/ToRead.svelte";
   import Awards from "./chapters/Awards.svelte";
   import Friends from "./chapters/Friends.svelte";
+  import Taste from "./chapters/Taste.svelte";
+  import Bingo from "./chapters/Bingo.svelte";
+  import Story from "./components/Story.svelte";
 
   const STORAGE_KEY = "year-in-books:library:v1";
   const thisYear = new Date().getFullYear();
@@ -55,9 +58,18 @@
     ["genres", "genres"],
     ["reviews", "reviews"],
     ["to-read", "toRead"],
+    ["taste", "taste"],
+    ["bingo", "bingo"],
     ["awards", "awards"],
     ["friends", "friends"],
   ] as const;
+  type ChapterId = (typeof CHAPTERS)[number][0];
+  /** The chapters this recap shows (How your taste changed needs All years), numbered in order. */
+  const visible = $derived(
+    CHAPTERS.filter(([id]) => (id === "taste" ? !!recap?.taste : id === "friends" || !!data?.books.length))
+  );
+  const nOf = (id: ChapterId) => visible.findIndex(([c]) => c === id) + 1;
+  let storyOpen = $state(false);
   const LANG_NAMES: Record<Lang, string> = { en: en.langName, ca: ca.langName, es: es.langName };
 
   const stageText = $derived(
@@ -329,6 +341,10 @@
       <p class="hero-sub">{data.all ? t().all.heroSub(data.books.length) : t().app.heroSub(data.books.length)}</p>
       {#if data.books.length}
         <Shelf books={data.books} year={data.all ? null : data.year} />
+        <button class="btn story-btn" onclick={() => (storyOpen = true)}>
+          <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><rect x="5" y="2.5" width="10" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8" /><path d="M9 7.5v5l3.6-2.5z" fill="currentColor" /></svg>
+          {t().story.open}
+        </button>
       {:else}
         <p class="error">{t().app.noBooks(data.year)}</p>
       {/if}
@@ -341,25 +357,33 @@
     <nav class="contents" aria-label="Contents">
       <p class="serif ctitle">{t().app.contents}</p>
       <ol>
-        {#each CHAPTERS as [id, key], i}
+        {#each visible as [id, key], i}
           <li><a href="#{id}"><span class="cn num">{i + 1}</span><span class="ct">{t().titles[key]}</span></a></li>
         {/each}
       </ol>
     </nav>
 
-    {#if data.books.length}
-      <Glance {recap} {data} />
-      <Rhythm {recap} {data} />
-      <Critic {recap} {data} />
-      <Books {recap} {data} />
-      <Authors {recap} {data} />
-      <Languages {recap} {data} />
-      <Genres {recap} {data} />
-      <Reviews {recap} {data} />
-      <ToRead {recap} {data} />
-      <Awards {recap} {data} />
+    {#if !data.all && !shared && library && library.years.length > 1}
+      <p class="taste-hint">{t().taste.hint} <button class="btn ghost" onclick={() => { changeYear("all"); scrollTo({ top: 0 }); }}>{t().taste.hintButton}</button></p>
     {/if}
-    <Friends {data} />
+
+    {#if data.books.length}
+      <Glance {recap} {data} n={nOf("glance")} />
+      <Rhythm {recap} {data} n={nOf("rhythm")} />
+      <Critic {recap} {data} n={nOf("critic")} />
+      <Books {recap} {data} n={nOf("books")} />
+      <Authors {recap} {data} n={nOf("authors")} />
+      <Languages {recap} {data} n={nOf("languages")} />
+      <Genres {recap} {data} n={nOf("genres")} />
+      <Reviews {recap} {data} n={nOf("reviews")} />
+      <ToRead {recap} {data} n={nOf("to-read")} />
+      {#if recap.taste}<Taste {recap} {data} n={nOf("taste")} />{/if}
+      <Bingo {recap} {data} n={nOf("bingo")} />
+      <Awards {recap} {data} n={nOf("awards")} />
+    {/if}
+    <Friends {data} n={nOf("friends")} />
+
+    {#if storyOpen && data.books.length}<Story {recap} {data} onclose={() => (storyOpen = false)} />{/if}
 
     <footer>
       <p>{t().app.footer}</p>
@@ -434,6 +458,9 @@
   .notice { padding: 0.9rem 1.1rem; border-radius: var(--radius-m); background: #fbf1e3; border-left: 4px solid var(--c2); max-width: 62ch; }
   .share-note { background: #e9f4ef; border-left-color: var(--c3); margin-top: 1.5rem; overflow-wrap: anywhere; }
 
+  .story-btn { margin-top: 2rem; display: inline-flex; align-items: center; gap: 0.5rem; }
+  .taste-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: -1.5rem 0 3rem; color: var(--ink-2); }
+  .taste-hint .btn { padding: 0.4rem 0.9rem; font-size: 0.88rem; }
   .contents { margin: 0 0 1rem; padding: 2rem 0 3rem; border-top: 1.5px solid var(--ink); }
   .ctitle { font-style: italic; font-size: 1.05rem; color: var(--ink-2); margin: 0 0 1rem; }
   .contents ol { list-style: none; padding: 0; margin: 0; columns: 2 300px; column-gap: 3rem; }

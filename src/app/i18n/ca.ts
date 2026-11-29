@@ -3,6 +3,8 @@ import type { Dict } from "./en";
 import { num, pct, stars } from "./format";
 
 const pl = (n: number, one: string, many: string) => `${num(n)} ${n === 1 ? one : many}`;
+/** "de" with elision: d'Anna, de Marc. */
+const de = (name: string) => (/^[aeiouàèéíòóúh]/i.test(name) ? `d'${name}` : `de ${name}`);
 const months = ["gener", "febrer", "març", "abril", "maig", "juny", "juliol", "agost", "setembre", "octubre", "novembre", "desembre"];
 const monthsShort = ["gen.", "febr.", "març", "abr.", "maig", "juny", "jul.", "ag.", "set.", "oct.", "nov.", "des."];
 
@@ -149,6 +151,8 @@ export const ca: Dict = {
     genres: "Gèneres, llocs i premis",
     reviews: "Amb les teves paraules",
     toRead: "La pila de pendents",
+    taste: "Com han canviat els teus gustos",
+    bingo: "Bingo lector",
     awards: "La nit dels premis",
     friends: "Tu i un amic",
   },
@@ -476,5 +480,132 @@ export const ca: Dict = {
     gaveTheirs: (them, r) => `${them ?? "El teu amic"}: ${stars(r)}`,
     ringLabel: (score) => `${num(score)} %`,
   },
-};
+  bingo: {
+    lead: (filled, bingos, blackout) =>
+      blackout
+        ? ["Cartó ple: ", "totes les caselles", " marcades."]
+        : bingos
+          ? ["Has marcat ", `${num(filled)} de 24 caselles`, " i has fet ", bingos === 1 ? "un bingo" : `${num(bingos)} bingos`, "."]
+          : ["Has marcat ", `${num(filled)} de 24 caselles`, ". Encara cap bingo."],
+    note: "El cartó es marca sol amb els llibres que has acabat. Passa per sobre d'una casella per veure quins llibres hi compten.",
+    inLine: "Forma part d'un bingo",
+    notYet: "Encara cap llibre",
+    free: ["Casella lliure", "Has llegit. Això ja compta."],
+    squares: {
+      long: ["Més de 500 pàgines", "Un llibre de més de 500 pàgines"],
+      short: ["Menys de 150 pàgines", "Un llibre de menys de 150 pàgines"],
+      old: ["Abans del 1900", "Publicat per primer cop abans del 1900"],
+      fresh: ["Acabat de sortir", "Llegit l'any que va sortir o l'any següent"],
+      translated: ["Traduït", "Llegit en traducció"],
+      unknownLang: ["Idioma nou", "Escrit originalment en un idioma en què no has llegit res"],
+      woman: ["D'una dona", "Escrit per una dona"],
+      youngAuthor: ["Autor jove", "L'autor tenia menys de 30 anys quan va sortir"],
+      lateAuthor: ["D'una altra època", "L'autor va morir més de 50 anys abans que el llegissis"],
+      seriesLater: ["Ben endins d'una saga", "El llibre 3 o posterior d'una saga"],
+      award: ["Premiat", "Va guanyar un premi literari"],
+      hidden: ["Joia amagada", "Menys de 1.000 valoracions a Goodreads"],
+      everyone: ["L'ha llegit tothom", "Més de 500.000 valoracions a Goodreads"],
+      invented: ["Món inventat", "Passa en un lloc que no existeix"],
+      fiveStars: ["Cinc estrelles", "Un llibre al qual vas posar 5 estrelles"],
+      lowStars: ["No era per a tu", "Un llibre al qual vas posar 2 estrelles o menys"],
+      oneDay: ["En un dia", "Començat i acabat el mateix dia"],
+      slow: ["A foc lent", "Et va costar més d'un mes"],
+      waited: ["Per fi", "Va esperar més d'un any a la prestatgeria"],
+      reread: ["Relectura", "Un llibre que ja havies llegit"],
+      audio: ["Audiollibre", "Escoltat com a audiollibre"],
+      nonfiction: ["No-ficció", "Història, ciència, memòries o assaig"],
+      graphic: ["Novel·la gràfica", "Un còmic, un manga o una novel·la gràfica"],
+      review: ["Ressenyat", "Hi vas escriure una ressenya de 20 paraules o més"],
+    },
+  },
 
+  palette: {
+    title: "El teu any en colors",
+    note: "El color principal de cada coberta, en l'ordre en què vas acabar els llibres.",
+    loading: "Llegint els colors de les cobertes…",
+    mostly: (name) => ["El teu any va ser sobretot ", name, "."],
+    swatchTip: (name, share) => `<b>${name}</b><br>${share} del color de les teves cobertes`,
+    noCovers: (n) => `${n === 1 ? "1 llibre no té" : `${num(n)} llibres no tenen`} coberta a Goodreads.`,
+  },
+
+  colours: {
+    name: (tone, hue) => (tone ? `${hue} ${tone}` : hue),
+    tones: { dark: "fosc", deep: "intens", light: "clar", pale: "pàl·lid", muted: "apagat", bright: "viu" },
+    hues: { red: "vermell", orange: "taronja", yellow: "groc", green: "verd", teal: "turquesa", blue: "blau", purple: "lila", pink: "rosa", brown: "marró", grey: "gris", black: "negre", white: "blanc", cream: "crema" },
+  },
+
+  next: {
+    title: "Què llegir ara",
+    note: "Triats de la teva llista de pendents, segons el que has llegit i t'ha agradat.",
+    series: (series, after) => `El següent de ${series}: n'has llegit fins al núm. ${num(after, after % 1 ? 1 : 0)}`,
+    author: (author, avg, count) => (count === 1 ? `Vas posar ${stars(avg)} a ${author}` : `Poses ${stars(avg, 1)} de mitjana a ${author}`),
+    genre: (genre, count, avg) => (avg ? `${genre}, que valores amb ${stars(avg, 1)} de mitjana` : `${genre}, com ${pl(count, "llibre", "llibres")} que has llegit`),
+    loved: (avg) => `Els lectors de Goodreads li posen ${stars(avg, 2)}`,
+    waiting: (date) => `A la teva llista des del ${date}`,
+  },
+
+  taste: {
+    lead: (first, changes) =>
+      changes.length ? [`Des del ${first}, `, changes[0], changes[1] ? " i " : "", changes[1] ?? "", "."] : [`Des del ${first}, els teus gustos s'han mantingut `, "molt estables", "."],
+    change: {
+      pages: ["els teus llibres s'han allargat", "els teus llibres s'han escurçat"],
+      age: ["has triat llibres més antics", "has triat llibres més nous"],
+      translated: ["llegeixes més traduccions", "llegeixes menys traduccions"],
+      women: ["llegeixes més dones", "llegeixes menys dones"],
+      rating: ["poses més estrelles", "t'has tornat més exigent"],
+    },
+    genres: "Els teus gèneres, any per any",
+    genresNote: "La proporció dels llibres de cada any en cada gènere. Com més fosc, més proporció.",
+    genreTip: (genre, year, n, share) => `<b>${genre}</b> · ${year}<br>${pl(n, "llibre", "llibres")} (${share})`,
+    thenNow: "Abans i ara",
+    thenNowNote: (then, now) => `${then} comparat amb ${now}. La línia mostra tots els anys entremig.`,
+    metric: { pages: "Llargada mitjana", age: "Antiguitat dels llibres quan els vas llegir", translated: "Llegit en traducció", women: "Llibres de dones", rating: "La teva valoració mitjana" },
+    pages: (n) => pl(Math.round(n), "pàgina", "pàgines"),
+    age: (n) => `${num(Math.round(n))} anys`,
+    yearTip: (year, value) => `<b>${year}</b><br>${value}`,
+    rising: "A l'alça",
+    fading: "A la baixa",
+    shift: (delta) => `${delta > 0 ? "+" : "−"}${num(Math.round(Math.abs(delta) * 100))} punts`,
+    shiftNote: "Canvi en la proporció dels teus llibres, d'abans a ara.",
+    range: (a, b) => (a === b ? String(a) : `${a}–${b}`),
+    hint: "Vols veure com han canviat els teus gustos amb els anys?",
+    hintButton: "Obre Tots els anys",
+  },
+
+  blend: {
+    headToHead: "Cara a cara",
+    rows: { books: "Llibres llegits", pages: "Pàgines llegides", avgPages: "Llargada mitjana", avgRating: "Valoració mitjana", fiveStars: "Llibres de cinc estrelles", medianYear: "Any de publicació típic" },
+    buddy: "Llegiu-lo junts",
+    buddyNote: "És a les llistes de pendents de tots dos. Per què no el llegiu alhora?",
+    theirFaves: (them) => `${them ?? "El teu amic"} els va adorar, i són a la teva llista`,
+    myFaves: (them) => `Tu els vas adorar, i són a la llista ${them ? de(them) : "del teu amic"}`,
+    sharedAuthors: "Autors que heu llegit tots dos",
+    authorLine: (me, a, them, b) => `${me ?? "Tu"} ${num(a)}, ${them ?? "el teu amic"} ${num(b)}`,
+  },
+
+  story: {
+    open: "Mira-ho com una història",
+    close: "Tanca la història",
+    prev: "Targeta anterior",
+    next: "Targeta següent",
+    save: "Desa aquesta targeta",
+    saving: "Desant…",
+    shareAll: "Desa totes les targetes",
+    savingAll: (i, n) => `Desant ${num(i)} de ${num(n)}…`,
+    hint: "Toca o llisca per continuar",
+    books: (n) => (n === 1 ? "llibre" : "llibres"),
+    pages: (n) => (n === 1 ? "pàgina" : "pàgines"),
+    hours: "hores de lectura",
+    month: (month, n) => ["El teu mes més lector va ser ", month, `, amb ${pl(n, "llibre", "llibres")}.`],
+    favourites: (n) => (n ? (n === 1 ? "El teu llibre de cinc estrelles" : `Els teus ${num(n)} llibres de cinc estrelles`) : "Els llibres que més t'han agradat"),
+    genres: "Els teus gèneres preferits",
+    variety: (word) => `Ets un lector ${word}`,
+    authors: (countries, women) => ["Autors de ", pl(countries, "país", "països"), ". El ", women, " dels teus llibres són de dones."],
+    languages: (n, translated) => ["Has llegit en ", pl(n, "idioma", "idiomes"), ", i el ", translated, " era traduït."],
+    bingo: (filled, bingos) => [`${num(filled)} de 24 caselles`, bingos ? (bingos === 1 ? "1 bingo" : `${num(bingos)} bingos`) : "encara cap bingo"],
+    persona: "Aquest any has estat",
+    personaAll: "Com a lector, ets",
+    outro: "Fes el teu a",
+    outroSub: "Puja l'exportació de Goodreads i tindràs el teu resum en un minut.",
+  },
+};

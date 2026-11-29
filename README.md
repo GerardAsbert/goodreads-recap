@@ -1,6 +1,6 @@
 # goodreads-recap
 
-A deeper "year in books" recap built from your Goodreads library export. Drop in `goodreads_library_export.csv`, pick a year (or "All years" for everything you have ever read), and get eleven chapters about your reading. Every chapter can be saved as an image, and the whole recap can be shared with a link like `/r/<id>`.
+A deeper "year in books" recap built from your Goodreads library export. Drop in `goodreads_library_export.csv`, pick a year (or "All years" for everything you have ever read), and get a dozen chapters about your reading. Every chapter can be saved as an image, the highlights play as phone-sized story cards (saved as 1080×1920 images), and the whole recap can be shared with a link like `/r/<id>`.
 
 Why a CSV and not just a username: Goodreads now sends signed-out visitors to the sign-in page for every shelf, even on public profiles, so a server can't read anyone's books from a username anymore. The export has everything except start dates.
 
@@ -13,14 +13,16 @@ The site is available in English, Catalan and Spanish (menu at the top; it start
 1. **The year at a glance**: books, pages, words, hours, the height of your page stack, last year, reading challenge
 2. **Your reading rhythm**: every book by the month you finished it, busiest months, longest break, weekday finishes, seasons
 3. **You, the critic**: rating distribution, you vs the Goodreads average, controversial picks, hidden gems, rating by month
-4. **The books themselves**: length, publication decades, mainstream vs niche, format, series, rereads
+4. **The books themselves**: length, publication decades, your year in colour (read from the covers), mainstream vs niche, format, series, rereads
 5. **The people behind the books**: gender, nationalities (map), alive vs dead, **the author's age when the book was written** and how you rate books by age, most read authors
 6. **Languages and translation**: the language you read in, translated vs original, translation flows
 7. **Genres, places and prizes**: top genres, variety score, genres by month, story settings (map), awards
 8. **In your own words**: reviews, word counts, most used words, longest review
-9. **The to-read pile**: added vs read, longest wait, did-not-finish, favourites shelf
-10. **Awards night**: reading persona, superlatives, a prediction
-11. **You and a friend** (paste their recap link or load their export): compatibility score, shared books, disagreements, recommendations both ways
+9. **The to-read pile**: added vs read, longest wait, the book that has waited longest, what to read next, did-not-finish, favourites shelf
+10. **How your taste changed** (All years only): then vs now for length, age of books, translations, women authors and ratings; genres year by year
+11. **Reading bingo**: a 5×5 card that fills itself in from the year's books
+12. **Awards night**: reading persona, superlatives, a prediction
+13. **You and a friend** (paste their recap link or load their export): compatibility score, head to head, shared books, disagreements, buddy reads, favourites on each other's lists, shared authors, recommendations both ways
 
 ## How it works
 

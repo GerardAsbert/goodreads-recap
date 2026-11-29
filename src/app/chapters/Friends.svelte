@@ -3,21 +3,40 @@
   import { loadShared } from "../api";
   import { readGoodreadsExport } from "../csv";
   import { compare } from "../stats";
+  import { blend } from "../stats/extras";
+  import { workKey } from "../stats/util";
   import type { Book } from "../../shared/types";
   import Chapter from "../components/Chapter.svelte";
   import Figure from "../components/Figure.svelte";
   import Cover from "../components/Cover.svelte";
   import BookLine from "../components/BookLine.svelte";
   import Lead from "./Lead.svelte";
-  import { t } from "../i18n/index.svelte";
+  import { t, num, stars } from "../i18n/index.svelte";
 
-  let { data }: { data: RecapData } = $props();
+  let { data, n }: { data: RecapData; n: number } = $props();
 
   let link = $state("");
   let loading = $state(false);
   let error = $state<"badLink" | "openFailed" | "fileFailed" | "">("");
-  let friend = $state.raw<{ name: string | null; books: Book[] } | null>(null);
+  let friend = $state.raw<{ name: string | null; books: Book[]; toRead: Book[] | null } | null>(null);
   const result = $derived(friend ? compare(data.readAll, friend.books) : null);
+  const mix = $derived(friend ? blend({ read: data.readAll, toRead: data.toRead ?? null }, { read: friend.books, toRead: friend.toRead }) : null);
+  const B = $derived(t().blend);
+  // Their recommendations, minus the ones already shown as "on your list".
+  const forMe = $derived(result && mix ? result.forMe.filter((b) => !mix.theirFavesOnMyList?.some((x) => workKey(x) === workKey(b))) : []);
+  const forThem = $derived(result && mix ? result.forThem.filter((b) => !mix.myFavesOnTheirList?.some((x) => workKey(x) === workKey(b))) : []);
+  const tapeRows = $derived(
+    mix
+      ? ([
+          ["books", mix.me.books, mix.them.books, (v: number) => num(v), true],
+          ["pages", mix.me.pages, mix.them.pages, (v: number) => num(v), true],
+          ["avgPages", mix.me.avgPages, mix.them.avgPages, (v: number) => num(Math.round(v)), false],
+          ["avgRating", mix.me.avgRating, mix.them.avgRating, (v: number) => stars(v, 2), false],
+          ["fiveStars", mix.me.fiveStars, mix.them.fiveStars, (v: number) => num(v), true],
+          ["medianYear", mix.me.medianYear, mix.them.medianYear, (v: number) => String(Math.round(v)), false],
+        ] as const).filter((r) => r[1] != null && r[2] != null)
+      : []
+  );
   const L = $derived(t().friends);
   const first = (n: string | null | undefined) => n?.trim().split(" ")[0] || null;
   const me = $derived(first(data.user.name));
@@ -34,7 +53,7 @@
     error = "";
     try {
       const d = await loadShared(id);
-      friend = { name: d.user.name, books: d.readAll };
+      friend = { name: d.user.name, books: d.readAll, toRead: d.toRead ?? null };
     } catch {
       error = "openFailed";
     } finally {
@@ -48,7 +67,7 @@
     error = "";
     try {
       const lib = readGoodreadsExport(await file.text());
-      friend = { name: null, books: lib.books.filter((b) => b.shelf === "read") };
+      friend = { name: null, books: lib.books.filter((b) => b.shelf === "read"), toRead: lib.books.filter((b) => b.shelves.includes("to-read") && b.shelf !== "read") };
     } catch {
       error = "fileFailed";
     }
@@ -57,7 +76,7 @@
   const verdict = (s: number) => L.verdicts[s >= 80 ? 4 : s >= 60 ? 3 : s >= 40 ? 2 : s >= 20 ? 1 : 0];
 </script>
 
-<Chapter n={11} id="friends" title={t().titles.friends}>
+<Chapter {n} id="friends" title={t().titles.friends}>
   {#snippet lead()}
     {#if result}<Lead parts={L.lead(me, them, result.score, verdict(result.score))} />{:else}{L.intro}{/if}
   {/snippet}
@@ -95,6 +114,23 @@
       </div>
     </div>
 
+    {#if mix && tapeRows.length}
+      <Figure title={B.headToHead}>
+        <table class="tape">
+          <thead><tr><th></th><th scope="col">{me ?? L.you}</th><th scope="col">{them ?? L.yourFriend}</th></tr></thead>
+          <tbody>
+            {#each tapeRows as [key, a, b, f, more]}
+              <tr>
+                <th scope="row">{B.rows[key]}</th>
+                <td class="num" class:lead-val={more && a! > b!}>{f(a!)}</td>
+                <td class="num" class:lead-val={more && b! > a!}>{f(b!)}</td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </Figure>
+    {/if}
+
     {#if result.shared.length}
       <Figure title={L.both}>
         <div class="covers">{#each result.shared.slice(0, 24) as s}<Cover book={s.mine} width={50} />{/each}</div>
@@ -107,18 +143,47 @@
       </Figure>
     {/if}
 
+    {#if mix?.buddy?.length}
+      <Figure title={B.buddy} note={B.buddyNote}>
+        <div class="buddy">{#each mix.buddy as b}<BookLine book={b} />{/each}</div>
+      </Figure>
+    {/if}
+
+    {#if mix?.theirFavesOnMyList?.length || mix?.myFavesOnTheirList?.length}
+      <div class="two">
+        {#if mix.theirFavesOnMyList?.length}
+          <Figure title={B.theirFaves(them)}>
+            <div class="list">{#each mix.theirFavesOnMyList as b}<BookLine book={b}>{L.gaveTheirs(them, b.rating!)}</BookLine>{/each}</div>
+          </Figure>
+        {/if}
+        {#if mix.myFavesOnTheirList?.length}
+          <Figure title={B.myFaves(them)}>
+            <div class="list">{#each mix.myFavesOnTheirList as b}<BookLine book={b}>{L.gaveMine(me, b.rating!)}</BookLine>{/each}</div>
+          </Figure>
+        {/if}
+      </div>
+    {/if}
+
     <div class="two">
-      {#if result.forMe.length}
+      {#if forMe.length}
         <Figure title={L.forMe(them)} note={L.theirPicks}>
-          <div class="list">{#each result.forMe as b}<BookLine book={b}>{L.gaveTheirs(them, b.rating!)}</BookLine>{/each}</div>
+          <div class="list">{#each forMe as b}<BookLine book={b}>{L.gaveTheirs(them, b.rating!)}</BookLine>{/each}</div>
         </Figure>
       {/if}
-      {#if result.forThem.length}
+      {#if forThem.length}
         <Figure title={L.forThem(them)} note={L.yourPicks}>
-          <div class="list">{#each result.forThem as b}<BookLine book={b}>{L.gaveMine(me, b.rating!)}</BookLine>{/each}</div>
+          <div class="list">{#each forThem as b}<BookLine book={b}>{L.gaveMine(me, b.rating!)}</BookLine>{/each}</div>
         </Figure>
       {/if}
     </div>
+
+    {#if mix?.sharedAuthors.length}
+      <Figure title={B.sharedAuthors}>
+        <ul class="authors">
+          {#each mix.sharedAuthors as a}<li><span class="aname">{a.name}</span><span class="small muted">{B.authorLine(me, a.mine, them, a.theirs)}</span></li>{/each}
+        </ul>
+      </Figure>
+    {/if}
   {/if}
 </Chapter>
 
@@ -139,5 +204,15 @@
   .covers { display: flex; flex-wrap: wrap; gap: 0.6rem; }
   .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem 3rem; align-items: start; }
   .list { display: grid; gap: 1rem; }
+  .buddy { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 1rem 2.5rem; }
+  .tape { border-collapse: collapse; width: 100%; max-width: 34rem; font-size: 0.95rem; }
+  .tape th, .tape td { padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--rule); text-align: right; }
+  .tape th[scope="row"] { text-align: left; font-weight: 500; color: var(--ink-2); }
+  .tape thead th { font-family: var(--serif); font-size: 1.05rem; color: var(--ink); border-bottom: 1.5px solid var(--ink); }
+  .tape td { font-weight: 550; }
+  .tape td.lead-val { font-weight: 800; color: var(--c1); }
+  .authors { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .authors li { display: grid; padding: 0.45rem 0.85rem; border-radius: 10px; background: var(--stock); }
+  .aname { font-weight: 600; font-size: 0.92rem; }
   @media (max-width: 640px) { .inputs { grid-template-columns: minmax(0, 1fr); } }
 </style>

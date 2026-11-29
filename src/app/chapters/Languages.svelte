@@ -9,14 +9,14 @@
   import { t, num, languageName } from "../i18n/index.svelte";
   import { booksTip } from "../lib/tips";
 
-  let { recap }: { recap: Recap; data: RecapData } = $props();
+  let { recap, n }: { recap: Recap; data: RecapData; n: number } = $props();
   const l = $derived(recap.languages);
   const L = $derived(t().languages);
   const share = $derived(l.known ? l.translated / l.known : null);
   const maxFlow = $derived(Math.max(1, ...l.flows.map((f) => f.count)));
 </script>
 
-<Chapter n={6} id="languages" title={t().titles.languages}>
+<Chapter {n} id="languages" title={t().titles.languages}>
   {#snippet lead()}{#if l.readIn.length}<Lead parts={L.lead(l.readIn.length, share)} />{:else}{L.leadNone}{/if}{/snippet}
 
   {#if l.readIn.length}

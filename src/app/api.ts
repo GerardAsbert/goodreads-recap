@@ -6,6 +6,7 @@
 import type { ApiError, AuthorInfo, Book, BookDetails, ShelfInfo } from "../shared/types";
 import { readInYear } from "../shared/year";
 import type { Library } from "./csv";
+import { readNextCandidates } from "./stats/extras";
 
 export interface RecapData {
   user: { name: string | null };
@@ -20,6 +21,8 @@ export interface RecapData {
   books: Book[];
   /** Books added to Want to Read in `year`. */
   toReadAdded: Book[] | null;
+  /** Everything on the Want to Read shelf (for "what to read next" and the friend blend). Missing in old shared links. */
+  toRead?: Book[];
   /** The book that has been on Want to Read the longest (added by the end of `year`). Missing in old shared links. */
   toReadOldest?: Book | null;
   /** Books on a did-not-finish shelf added in `year` (null if there's no such shelf). */
@@ -80,10 +83,15 @@ export async function buildRecap(library: Library, which: number | "all", name: 
   const added = (b: Book) => all || b.dateAdded?.startsWith(String(year));
   const dnfShelf = library.shelves.find((s) => DNF_SHELF.test(s.slug));
 
-  // Book pages: 4 per request, 3 requests at a time.
+  // Book pages: 4 per request, 3 requests at a time. Also the best "read next" candidates,
+  // whose genres sharpen the ranking (only a dozen, to stay light on the Goodreads cache).
   const details: Record<string, BookDetails | null> = {};
-  const ids = [...new Set(inYear.map((b) => b.bookId))];
+  const toRead = library.books.filter((b) => b.shelves.includes("to-read") && b.shelf !== "read");
+  const candidates = readNextCandidates(toRead, readAll, 12);
+  const ids = [...new Set([...inYear, ...candidates].map((b) => b.bookId))];
   const chunks = Array.from({ length: Math.ceil(ids.length / 4) }, (_, i) => ids.slice(i * 4, i * 4 + 4));
+  // Only the recap's own books count towards "details couldn't be loaded".
+  const yearIds = new Set(inYear.map((b) => b.bookId));
   let failedBooks = 0;
   onProgress({ key: "books", done: 0, total: ids.length }, 0.05);
   await pool(
@@ -92,11 +100,11 @@ export async function buildRecap(library: Library, which: number | "all", name: 
         const res = await getJson<(BookDetails | null)[]>(`/api/books?ids=${chunk.join(",")}`);
         chunk.forEach((id, i) => {
           details[id] = res[i] ?? null;
-          if (!res[i]) failedBooks++;
+          if (!res[i] && yearIds.has(id)) failedBooks++;
         });
       } catch {
         chunk.forEach((id) => (details[id] = null));
-        failedBooks += chunk.length;
+        failedBooks += chunk.filter((id) => yearIds.has(id)).length;
       }
     }),
     3,
@@ -118,6 +126,7 @@ export async function buildRecap(library: Library, which: number | "all", name: 
   const books = inYear.map(enrich);
   const byId = new Map(books.map((b) => [b.bookId, b]));
   const readAllEnriched = readAll.map((b) => byId.get(b.bookId) ?? b);
+  const byIdAll = new Map(candidates.map((b) => [b.bookId, enrich(b)]));
 
   onProgress({ key: "authors" }, 0.85);
   const authorList = new Map<string, { goodreadsId: string | null; name: string }>();
@@ -148,6 +157,7 @@ export async function buildRecap(library: Library, which: number | "all", name: 
     shelves: library.shelves,
     readAll: readAllEnriched,
     books,
+    toRead: toRead.map((b) => byIdAll.get(b.bookId) ?? b),
     toReadAdded: all ? null : library.books.filter((b) => b.shelves.includes("to-read") && added(b)),
     toReadOldest:
       library.books
@@ -157,7 +167,7 @@ export async function buildRecap(library: Library, which: number | "all", name: 
     details,
     authors,
     enrichment: {
-      books: failedBooks === 0 ? "ok" : failedBooks >= ids.length ? "failed" : "partial",
+      books: failedBooks === 0 ? "ok" : failedBooks >= yearIds.size ? "failed" : "partial",
       authors: authorsOk ? "ok" : "failed",
     },
   };
@@ -173,6 +183,7 @@ export async function shareRecap(data: RecapData): Promise<string> {
     readAll: data.readAll.map((b) => (data.all || readInYear(b, data.year) ? b : { ...b, review: null })),
     toReadAdded: data.toReadAdded?.map((b) => ({ ...b, review: null })) ?? null,
     toReadOldest: data.toReadOldest ? { ...data.toReadOldest, review: null } : null,
+    toRead: data.toRead?.map((b) => ({ ...b, review: null })),
     dnf: data.dnf?.map((b) => ({ ...b, review: null })) ?? null,
   };
   const { id } = await getJson<{ id: string }>("/api/share", {

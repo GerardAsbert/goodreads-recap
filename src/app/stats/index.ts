@@ -7,6 +7,7 @@ import type { RecapData } from "../api";
 import { authorKey } from "../api";
 import { finishedYears, readInYear } from "../../shared/year";
 import { isCountryName, placeCountry } from "../lib/countries";
+import { bingo, readNext, tasteChange } from "./extras";
 import {
   MONTHS, WEEKDAYS, countBy, days, finishedOn, formatGroup, fullDate, looseDate, maxBy, mean, median,
   minBy, pearson, pubYear, readingDays, sessionInYear, sum, topEntries, workKey, type Formats,
@@ -557,7 +558,7 @@ export function languages(data: RecapData) {
 
 // ───────────────────────────── 7. Genres, places, awards ─────────────────────────────
 
-const GENERIC_GENRES = new Set(["Fiction", "Audiobook", "Novels", "Literature", "Adult", "Adult Fiction", "Books About Books", "Kindle Unlimited", "Abandoned"]);
+export const GENERIC_GENRES = new Set(["Fiction", "Audiobook", "Novels", "Literature", "Adult", "Adult Fiction", "Books About Books", "Kindle Unlimited", "Abandoned"]);
 
 export function genres(data: RecapData) {
   const { books, details, year } = data;
@@ -835,6 +836,9 @@ export function compare(mine: Book[], theirs: Book[]) {
 
 export function computeRecap(data: RecapData) {
   return {
+    bingo: bingo(data),
+    readNext: readNext(data),
+    taste: tasteChange(data),
     glance: glance(data),
     rhythm: rhythm(data),
     seasons: seasons(data),

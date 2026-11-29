@@ -10,7 +10,7 @@
   import Lead from "./Lead.svelte";
   import { t, num, stars } from "../i18n/index.svelte";
 
-  let { recap, data }: { recap: Recap; data: RecapData } = $props();
+  let { recap, data, n }: { recap: Recap; data: RecapData; n: number } = $props();
   const c = $derived(recap.critic);
   const L = $derived(t().critic);
   const leadParts = $derived(
@@ -19,7 +19,7 @@
   const lengthText = $derived(c.lengthCorr == null ? null : c.lengthCorr > 0.25 ? L.lengthUp : c.lengthCorr < -0.25 ? L.lengthDown : L.lengthNone);
 </script>
 
-<Chapter n={3} id="critic" title={t().titles.critic}>
+<Chapter {n} id="critic" title={t().titles.critic}>
   {#snippet lead()}<Lead parts={leadParts} />{/snippet}
 
   <Facts items={[
