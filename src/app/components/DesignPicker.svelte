@@ -1,5 +1,5 @@
 <script lang="ts">
-  // A small floating menu to switch between the site's four designs.
+  // A small floating menu to switch between the site's designs.
   import { DESIGNS, design, setDesign, type DesignId } from "../lib/design.svelte";
   import { t } from "../i18n/index.svelte";
 </script>

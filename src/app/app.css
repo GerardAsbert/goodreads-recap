@@ -4,12 +4,8 @@
 /* Arabic glyphs: only downloaded when Arabic text is on screen (unicode-range). */
 @import "@fontsource-variable/noto-naskh-arabic/index.css";
 @import "@fontsource-variable/noto-sans-arabic/index.css";
-/* Fonts for the other designs: declared here, downloaded only when a design uses them. */
-@import "@fontsource-variable/bricolage-grotesque/standard.css";
-@import "@fontsource-variable/fraunces/full.css";
-@import "@fontsource-variable/fraunces/full-italic.css";
+/* Font for the Bauhaus design: declared here, downloaded only when that design is on. */
 @import "@fontsource-variable/jost/index.css";
-@import "@fontsource-variable/figtree/index.css";
 @import "./themes.css";
 
 /*

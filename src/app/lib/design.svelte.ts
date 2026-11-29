@@ -1,8 +1,6 @@
-// The site's look. Four designs, picked from a small menu and remembered on this device.
+// The site's look. Two designs, picked from a small menu and remembered on this device.
 export const DESIGNS = [
   { id: "library", name: "Library" },
-  { id: "riso", name: "Riso" },
-  { id: "nocturne", name: "Nocturne" },
   { id: "bauhaus", name: "Bauhaus" },
 ] as const;
 export type DesignId = (typeof DESIGNS)[number]["id"];
