@@ -26,6 +26,7 @@
   import Story from "./components/Story.svelte";
 
   const STORAGE_KEY = "year-in-books:library:v1";
+  const COFFEE_URL = "https://buymeacoffee.com/gerardasbeq";
   const thisYear = new Date().getFullYear();
 
   let library = $state.raw<Library | null>(null);
@@ -290,6 +291,7 @@
     {/if}
 
     <p class="small muted fine">{t().home.privacy}</p>
+    <p class="small"><a class="coffee-link" href={COFFEE_URL} target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9zm12 1h1.5a2.5 2.5 0 0 1 0 5H16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 3.5c-.6.8-.6 1.7 0 2.5M11.5 3.5c-.6.8-.6 1.7 0 2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> {t().support.small}</a></p>
   </main>
 {/if}
 
@@ -385,6 +387,14 @@
 
     {#if storyOpen && data.books.length}<Story {recap} {data} onclose={() => (storyOpen = false)} />{/if}
 
+    <aside class="support" aria-labelledby="support-title">
+      <div>
+        <h2 id="support-title" class="serif">{t().support.title}</h2>
+        <p>{t().support.text}</p>
+      </div>
+      <a class="btn coffee" href={COFFEE_URL} target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9zm12 1h1.5a2.5 2.5 0 0 1 0 5H16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 3.5c-.6.8-.6 1.7 0 2.5M11.5 3.5c-.6.8-.6 1.7 0 2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> {t().support.button}</a>
+    </aside>
+
     <footer>
       <p>{t().app.footer}</p>
     </footer>
@@ -470,6 +480,11 @@
   .cn { min-width: 1.4rem; color: var(--ink-3); font-size: 0.9rem; }
   .ct { font-family: var(--serif); font-size: 1.1rem; }
 
+  .support { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 2.5rem; margin: 0 0 3rem; padding: 1.75rem 2rem; border-radius: var(--radius-m); background: var(--white); box-shadow: inset 0 0 0 1.5px var(--rule); }
+  .support h2 { margin: 0 0 0.35rem; font-size: 1.5rem; font-weight: 700; }
+  .support p { margin: 0; max-width: 52ch; color: var(--ink-2); }
+  .coffee { display: inline-flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
+  .coffee-link { display: inline-flex; align-items: center; gap: 0.4rem; }
   footer { border-top: 1.5px solid var(--ink); padding: 2rem 0 4rem; color: var(--ink-2); font-size: 0.88rem; }
   footer p { max-width: 70ch; margin: 0; }
 </style>

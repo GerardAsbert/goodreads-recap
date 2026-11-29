@@ -79,6 +79,12 @@ export const es: Dict = {
     year: "Año",
   },
 
+  support: {
+    title: "¿Te ha gustado tu resumen?",
+    text: "Tu año en libros es gratis, sin anuncios, y lo hago en mi tiempo libre. Un café ayuda a pagar el servidor y a añadir capítulos nuevos.",
+    button: "Invítame a un café",
+    small: "¿Te gusta? Puedes invitarme a un café",
+  },
   app: {
     brand: "Tu año en libros",
     share: "Compartir",

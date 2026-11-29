@@ -61,6 +61,12 @@ export const en = {
     year: "Year",
   },
 
+  support: {
+    title: "Enjoyed your recap?",
+    text: "Your year in books is free, with no ads, made in my spare time. A coffee helps pay for hosting and keeps new chapters coming.",
+    button: "Buy me a coffee",
+    small: "Like it? You can buy me a coffee",
+  },
   app: {
     brand: "Your year in books",
     share: "Share",

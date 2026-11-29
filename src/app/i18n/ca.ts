@@ -81,6 +81,12 @@ export const ca: Dict = {
     year: "Any",
   },
 
+  support: {
+    title: "T'ha agradat el teu resum?",
+    text: "El teu any en llibres és gratuït, sense anuncis, i el faig en el meu temps lliure. Un cafè ajuda a pagar el servidor i a afegir capítols nous.",
+    button: "Convida'm a un cafè",
+    small: "T'agrada? Pots convidar-me a un cafè",
+  },
   app: {
     brand: "El teu any en llibres",
     share: "Comparteix",

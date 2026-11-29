@@ -259,6 +259,8 @@
     </button>
     </div>
 
+    {#if current === "outro"}<p class="coffee-note"><a href="https://buymeacoffee.com/gerardasbeq" target="_blank" rel="noopener">☕ {t().support.small}</a></p>{/if}
+
     <div class="controls">
       <button class="btn light" onclick={saveOne} disabled={!!saving}>{saving === "one" ? S.saving : S.save}</button>
       <button class="btn ghost light-ghost" onclick={saveAll} disabled={!!saving}>{typeof saving === "object" ? S.savingAll(saving.i, saving.n) : S.shareAll}</button>
@@ -352,6 +354,8 @@
   .minibingo span.free { background: #18233f; }
   .outro { align-items: flex-start; }
   .capturing .hint { visibility: hidden; }
+  .coffee-note { margin: 0; text-align: center; font-size: 0.88rem; }
+  .coffee-note a { color: #f0c76e; }
   .host { font-size: 10cqw; font-weight: 760; color: var(--hl); overflow-wrap: anywhere; line-height: 1.05; }
   @media (prefers-reduced-motion: no-preference) { .card:not(.capturing) .body { animation: in 0.25s ease-out; } }
   @keyframes in { from { opacity: 0; transform: translateY(1.5cqw); } }
