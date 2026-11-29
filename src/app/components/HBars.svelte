@@ -31,9 +31,9 @@
   .hbars { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; max-width: 760px; }
   li { display: grid; grid-template-columns: minmax(7rem, 14rem) 1fr 3.2rem; align-items: center; gap: 0.8rem; }
   .lab { font-size: 0.92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .sub { color: var(--ink-3); margin-left: 0.4em; font-size: 0.82rem; }
+  .sub { color: var(--ink-3); margin-inline-start: 0.4em; font-size: 0.82rem; }
   .track { height: 14px; }
-  .bar { display: block; height: 100%; border-radius: 0 4px 4px 0; min-width: 2px; }
-  .val { text-align: right; font-weight: 650; font-size: 0.92rem; }
+  .bar { display: block; height: 100%; border-start-end-radius: 4px; border-end-end-radius: 4px; min-width: 2px; }
+  .val { text-align: end; font-weight: 650; font-size: 0.92rem; }
   @media (max-width: 560px) { li { grid-template-columns: 8rem 1fr 2.6rem; gap: 0.5rem; } }
 </style>

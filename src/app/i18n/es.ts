@@ -109,7 +109,7 @@ export const es: Dict = {
 
   home: {
     title: "Tu año de lecturas, capítulo a capítulo.",
-    intro: "Suelta aquí tu exportación de Goodreads y tendrás once capítulos sobre lo que has leído: tu ritmo, tus valoraciones frente a las de todo el mundo, de dónde son tus autores, cuántos años tenían cuando escribieron, en qué idiomas lees y mucho más.",
+    intro: "Suelta aquí tu exportación de Goodreads y tendrás una docena de capítulos sobre lo que has leído: tu ritmo, tus valoraciones frente a las de todo el mundo, de dónde son tus autores, cuántos años tenían cuando escribieron, en qué idiomas lees y mucho más.",
     step1: ["En Goodreads, abre ", "Import and export", " (My Books → Tools, en la columna de la izquierda)."],
     step2: ["Haz clic en ", "Export Library", ". Al cabo de un minuto aparece un enlace debajo del botón: descarga ese archivo."],
     step3: "Suéltalo aquí.",

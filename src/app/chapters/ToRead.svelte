@@ -115,7 +115,7 @@
   .pick-title a { color: var(--ink); text-decoration: none; }
   .pick-title a:hover { text-decoration: underline; }
   .why { list-style: none; margin: 0.45rem 0 0; padding: 0; display: grid; gap: 0.25rem; font-size: 0.86rem; }
-  .why li { position: relative; padding-left: 1.1rem; }
-  .why li::before { content: ""; position: absolute; left: 0.1rem; top: 0.42em; width: 0.45rem; height: 0.25rem; border-left: 2px solid var(--c3); border-bottom: 2px solid var(--c3); transform: rotate(-45deg); }
+  .why li { position: relative; padding-inline-start: 1.1rem; }
+  .why li::before { content: ""; position: absolute; inset-inline-start: 0.1rem; top: 0.42em; width: 0.45rem; height: 0.25rem; border-left: 2px solid var(--c3); border-bottom: 2px solid var(--c3); transform: rotate(-45deg); }
   .covers { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 </style>

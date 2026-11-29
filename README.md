@@ -6,7 +6,7 @@ Why a CSV and not just a username: Goodreads now sends signed-out visitors to th
 
 Not affiliated with Goodreads.
 
-The site is available in English, Catalan and Spanish (menu at the top; it starts in the browser's language). Texts live in `src/app/i18n/` (`en.ts` defines every string; `ca.ts` and `es.ts` must have the same keys, which the type checker and a test enforce). Country and language names come from the browser (`Intl.DisplayNames`), and common Goodreads genres are translated in each dictionary.
+The site is available in 14 languages: English, Catalan, Spanish, Galician, Basque, Portuguese (Brazil), French, Italian, German, Dutch, Polish, Turkish, Indonesian and Arabic (right to left). Pick one from the menu at the top; it starts in the browser's language. Texts live in `src/app/i18n/`: `en.ts` defines every string and every other dictionary must have the same keys (the type checker and a test enforce it). Only English is in the main bundle; the others load the first time they're picked. Month and weekday names, numbers, percentages and plural rules come from the browser (`Intl`), as do country and language names, and common Goodreads genres are translated in each dictionary.
 
 ## The chapters
 

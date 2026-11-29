@@ -206,8 +206,8 @@
   .list { display: grid; gap: 1rem; }
   .buddy { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 1rem 2.5rem; }
   .tape { border-collapse: collapse; width: 100%; max-width: 34rem; font-size: 0.95rem; }
-  .tape th, .tape td { padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--rule); text-align: right; }
-  .tape th[scope="row"] { text-align: left; font-weight: 500; color: var(--ink-2); }
+  .tape th, .tape td { padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--rule); text-align: end; }
+  .tape th[scope="row"] { text-align: start; font-weight: 500; color: var(--ink-2); }
   .tape thead th { font-family: var(--serif); font-size: 1.05rem; color: var(--ink); border-bottom: 1.5px solid var(--ink); }
   .tape td { font-weight: 550; }
   .tape td.lead-val { font-weight: 800; color: var(--c1); }

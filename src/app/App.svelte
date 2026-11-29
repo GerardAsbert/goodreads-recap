@@ -4,10 +4,7 @@
   import { readGoodreadsExport, CsvError, type Library } from "./csv";
   import { computeRecap, type Recap } from "./stats";
   import { CLOTH } from "./lib/ui.svelte";
-  import { t, i18n, setLang, LANGS, type Lang } from "./i18n/index.svelte";
-  import { en } from "./i18n/en";
-  import { ca } from "./i18n/ca";
-  import { es } from "./i18n/es";
+  import { t, i18n, setLang, LANGS, LANG_NAMES, type Lang } from "./i18n/index.svelte";
   import Tooltip from "./components/Tooltip.svelte";
   import Shelf from "./components/Shelf.svelte";
   import Glance from "./chapters/Glance.svelte";
@@ -71,7 +68,6 @@
   );
   const nOf = (id: ChapterId) => visible.findIndex(([c]) => c === id) + 1;
   let storyOpen = $state(false);
-  const LANG_NAMES: Record<Lang, string> = { en: en.langName, ca: ca.langName, es: es.langName };
 
   const stageText = $derived(
     !stage ? "" : stage.key === "books" ? t().loading.books(stage.done, stage.total) : stage.key === "authors" ? t().loading.authors : stage.key === "writing" ? t().loading.writing : t().loading.opening
@@ -81,8 +77,8 @@
     else if (data) document.title = shared ? t().app.titleShared(data.user.name, data.year) : t().app.titleMine(data.user.name, data.year);
     else document.title = t().app.brand;
   }
-  function changeLang(l: Lang) {
-    setLang(l);
+  async function changeLang(l: Lang) {
+    await setLang(l);
     setTitle();
   }
 
@@ -410,7 +406,7 @@
   h1 { margin: 0; }
   .home h1 { font-size: clamp(2.6rem, 7.5vw, 5.4rem); line-height: 0.98; font-weight: 760; letter-spacing: -0.025em; font-variation-settings: "opsz" 72; max-width: 13ch; }
   .intro { font-size: 1.15rem; max-width: 48ch; margin: 1.5rem 0 2rem; color: var(--ink-2); }
-  .steps { margin: 0 0 1.75rem; padding-left: 1.3rem; max-width: 56ch; display: grid; gap: 0.45rem; }
+  .steps { margin: 0 0 1.75rem; padding-inline-start: 1.3rem; max-width: 56ch; display: grid; gap: 0.45rem; }
   .steps li::marker { font-family: var(--serif); font-weight: 700; }
   .name { display: grid; gap: 0.35rem; max-width: 22rem; margin-bottom: 1.25rem; font-size: 0.9rem; color: var(--ink-2); }
   .name input { padding: 0.65rem 1rem; border-radius: 999px; border: 1.5px solid var(--rule); background: var(--white); color: var(--ink); }
@@ -453,7 +449,9 @@
   @media (max-width: 560px) {
     .bar { flex-wrap: wrap; row-gap: 0.45rem; padding-block: 0.55rem; }
     .bar-actions { gap: 0.35rem; width: 100%; }
-    .bar-actions .btn { margin-left: auto; }
+    /* A select is as wide as its longest option ("Bahasa Indonesia"); keep both on one line. */
+    .bar-actions select { min-width: 0; flex: 0 1 auto; max-width: 8.5rem; text-overflow: ellipsis; }
+    .bar-actions .btn { margin-inline-start: auto; }
   }
   .bar .btn { padding: 0.45rem 0.9rem; font-size: 0.9rem; white-space: nowrap; }
   @media (max-width: 420px) { .brand { font-size: 0.95rem; } .bar { padding-inline: 1rem; } }
@@ -465,8 +463,8 @@
   .year { font-size: clamp(2.4rem, 7vw, 5.5rem); font-weight: 300; font-style: italic; color: var(--c1); }
   .hero-sub { color: var(--ink-2); margin: 1rem 0 2.5rem; max-width: 52ch; }
 
-  .notice { padding: 0.9rem 1.1rem; border-radius: var(--radius-m); background: #fbf1e3; border-left: 4px solid var(--c2); max-width: 62ch; }
-  .share-note { background: #e9f4ef; border-left-color: var(--c3); margin-top: 1.5rem; overflow-wrap: anywhere; }
+  .notice { padding: 0.9rem 1.1rem; border-radius: var(--radius-m); background: #fbf1e3; border-inline-start: 4px solid var(--c2); max-width: 62ch; }
+  .share-note { background: #e9f4ef; border-inline-start-color: var(--c3); margin-top: 1.5rem; overflow-wrap: anywhere; }
 
   .story-btn { margin-top: 2rem; display: inline-flex; align-items: center; gap: 0.5rem; }
   .taste-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: -1.5rem 0 3rem; color: var(--ink-2); }

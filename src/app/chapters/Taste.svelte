@@ -103,7 +103,7 @@
   .spark circle:hover { fill: var(--c1); }
   .heat { display: grid; gap: 3px; overflow-x: auto; }
   .row { display: grid; grid-template-columns: minmax(6rem, 11rem) repeat(var(--cols), minmax(18px, 52px)); gap: 3px; align-items: center; }
-  .lab { font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 0.5rem; }
+  .lab { font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-inline-end: 0.5rem; }
   .yr { font-size: 0.72rem; color: var(--ink-2); text-align: center; }
   .cell { aspect-ratio: 1.6; border-radius: 3px; }
   .cell.zero { box-shadow: inset 0 0 0 1px var(--rule); }

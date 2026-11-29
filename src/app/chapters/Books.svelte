@@ -93,7 +93,7 @@
   .series { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.2rem 2.5rem; }
   .series li { display: flex; gap: 1rem; align-items: center; }
   .covers { display: flex; }
-  .covers :global(.cover + .cover) { margin-left: -14px; }
+  .covers :global(.cover + .cover) { margin-inline-start: -14px; }
   .sname { margin: 0; font-weight: 650; }
   .series p { margin: 0; }
 </style>

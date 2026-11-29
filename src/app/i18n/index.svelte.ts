@@ -1,14 +1,31 @@
 // Language switch. `t()` returns the dictionary for the current language; the
 // recap re-renders entirely when the language changes (see {#key} in App.svelte).
 import { en, type Dict } from "./en";
-import { ca } from "./ca";
-import { es } from "./es";
-import { current, LANGS, type Lang } from "./state";
+import { current, LANGS, LANG_NAMES, RTL, type Lang } from "./state";
 
-export { LANGS, type Lang };
+export { LANGS, LANG_NAMES, type Lang };
 export { num, pct, stars, languageName, countryName } from "./format";
 
-const DICTS: Record<Lang, Dict> = { en, ca, es };
+// English is always there; the others are loaded the first time they're picked.
+const DICTS: Partial<Record<Lang, Dict>> = { en };
+const LOADERS: Record<Exclude<Lang, "en">, () => Promise<Dict>> = {
+  ca: () => import("./ca").then((m) => m.ca),
+  es: () => import("./es").then((m) => m.es),
+  pt: () => import("./pt").then((m) => m.pt),
+  fr: () => import("./fr").then((m) => m.fr),
+  de: () => import("./de").then((m) => m.de),
+  it: () => import("./it").then((m) => m.it),
+  nl: () => import("./nl").then((m) => m.nl),
+  pl: () => import("./pl").then((m) => m.pl),
+  tr: () => import("./tr").then((m) => m.tr),
+  id: () => import("./id").then((m) => m.id),
+  gl: () => import("./gl").then((m) => m.gl),
+  eu: () => import("./eu").then((m) => m.eu),
+  ar: () => import("./ar").then((m) => m.ar),
+};
+export async function loadLang(lang: Lang): Promise<void> {
+  if (!DICTS[lang]) DICTS[lang] = await LOADERS[lang as Exclude<Lang, "en">]();
+}
 const KEY = "year-in-books:lang";
 
 function initial(): Lang {
@@ -18,21 +35,43 @@ function initial(): Lang {
   } catch {}
   const nav = (typeof navigator !== "undefined" ? navigator.languages ?? [navigator.language] : []).map((l) => l.toLowerCase());
   for (const l of nav) {
-    if (l.startsWith("ca")) return "ca";
-    if (l.startsWith("es") || l.startsWith("gl") || l.startsWith("eu")) return "es";
-    if (l.startsWith("en")) return "en";
+    const base = l.split("-")[0] as Lang;
+    if ((LANGS as string[]).includes(base)) return base;
+    if (base === ("va" as Lang)) return "ca";
   }
   return "en";
 }
 
-export const i18n = $state({ lang: initial() });
-current.lang = i18n.lang;
-if (typeof document !== "undefined") document.documentElement.lang = i18n.lang;
+/** Starts as English; main.ts loads the reader's language before the app mounts. */
+export const i18n = $state({ lang: "en" as Lang });
 
-export function setLang(lang: Lang) {
+function apply(lang: Lang) {
   current.lang = lang;
   i18n.lang = lang;
-  document.documentElement.lang = lang;
+  if (typeof document !== "undefined") {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = RTL.has(lang) ? "rtl" : "ltr";
+  }
+}
+
+/** Loads the language picked before (or the browser's), falling back to English. */
+export async function initLang(): Promise<void> {
+  const lang = initial();
+  try {
+    await loadLang(lang);
+    apply(lang);
+  } catch {
+    apply("en");
+  }
+}
+
+export async function setLang(lang: Lang) {
+  try {
+    await loadLang(lang);
+  } catch {
+    return;
+  }
+  apply(lang);
   try {
     localStorage.setItem(KEY, lang);
   } catch {}
@@ -40,7 +79,7 @@ export function setLang(lang: Lang) {
 
 /** The dictionary for the current language. */
 export function t(): Dict {
-  return DICTS[i18n.lang];
+  return DICTS[i18n.lang] ?? en;
 }
 
 /** Genre names come from Goodreads in English. */

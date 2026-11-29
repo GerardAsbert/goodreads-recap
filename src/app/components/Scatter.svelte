@@ -54,7 +54,7 @@
   circle.below { fill: var(--c2); }
   circle:hover, circle:focus { stroke: var(--ink); }
   .legend { list-style: none; padding: 0; margin: 0.5rem 0 0; display: flex; gap: 1.2rem; flex-wrap: wrap; color: var(--ink-2); }
-  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c-none); margin-right: 0.35em; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c-none); margin-inline-end: 0.35em; }
   .dot.above { background: var(--c3); }
   .dot.below { background: var(--c2); }
 </style>

@@ -22,7 +22,13 @@ export function num(n: number | null | undefined, digits = 0): string {
 }
 
 /** 0.39 -> "39%" (en) / "39 %" (ca, es, with a non-breaking space). */
-export const pct = (x: number | null | undefined) => (x == null ? "–" : `${num(Math.round(x * 100))}${current.lang === "en" ? "" : "\u00a0"}%`);
+const pf = new Map<string, Intl.NumberFormat>();
+export const pct = (x: number | null | undefined) => {
+  if (x == null) return "–";
+  if (!pf.has(current.lang)) pf.set(current.lang, new Intl.NumberFormat(LOCALES[current.lang], { style: "percent", maximumFractionDigits: 0 }));
+  // Drop the invisible direction marks Arabic adds, they confuse text in SVG.
+  return pf.get(current.lang)!.format(x).replace(/[\u200e\u200f\u061c]/g, "");
+};
 
 /**
  * A star rating. Without `digits` (a reader's own rating) it shows only the decimals it has: 4★, 3,75★.

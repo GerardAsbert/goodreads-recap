@@ -1,6 +1,9 @@
 @import "@fontsource-variable/literata/opsz.css";
 @import "@fontsource-variable/literata/opsz-italic.css";
 @import "@fontsource-variable/schibsted-grotesk/index.css";
+/* Arabic glyphs: only downloaded when Arabic text is on screen (unicode-range). */
+@import "@fontsource-variable/noto-naskh-arabic/index.css";
+@import "@fontsource-variable/noto-sans-arabic/index.css";
 
 /*
   Design tokens. The look borrows from a library: navy ink on cool paper,
@@ -33,8 +36,8 @@
   --accent: var(--c1);
   --stamp: #8e3fa0;
 
-  --serif: "Literata Variable", "Literata", Georgia, serif;
-  --sans: "Schibsted Grotesk Variable", "Schibsted Grotesk", system-ui, sans-serif;
+  --serif: "Literata Variable", "Literata", "Noto Naskh Arabic Variable", Georgia, serif;
+  --sans: "Schibsted Grotesk Variable", "Schibsted Grotesk", "Noto Sans Arabic Variable", system-ui, sans-serif;
 
   --measure: 62ch;
   --page: min(1080px, 100vw - 2.5rem);
@@ -86,3 +89,7 @@ a { color: var(--accent); text-underline-offset: 0.18em; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Arabic: no slanted or tracked-out text (it breaks the joined letters), a bit more line height. */
+:root:lang(ar) * { font-style: normal !important; letter-spacing: 0 !important; }
+:root:lang(ar) body { line-height: 1.7; }

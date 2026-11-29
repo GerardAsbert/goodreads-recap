@@ -62,7 +62,7 @@
   .cloud span:nth-child(3n) { color: var(--c1); }
   .cloud span:nth-child(3n + 1) { color: var(--ink); }
   .cloud span:nth-child(3n + 2) { color: var(--c4); }
-  blockquote { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 1.25rem; max-width: 46rem; padding: 1.5rem; background: var(--white); border-left: 4px solid var(--c2); border-radius: 0 var(--radius-m) var(--radius-m) 0; }
+  blockquote { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 1.25rem; max-width: 46rem; padding: 1.5rem; background: var(--white); border-inline-start: 4px solid var(--c2); border-start-end-radius: var(--radius-m); border-end-end-radius: var(--radius-m); }
   .quote { margin: 0 0 0.6rem; font-size: 1.08rem; line-height: 1.6; white-space: pre-line; font-style: italic; }
   blockquote p { margin: 0; }
   @media (max-width: 560px) { blockquote { grid-template-columns: 1fr; } }

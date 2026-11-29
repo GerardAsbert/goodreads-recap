@@ -53,6 +53,6 @@
   .tick { font-size: 12px; fill: var(--ink-2); }
   circle { fill: var(--c1); stroke: var(--paper); stroke-width: 1.5; }
   circle:hover, circle:focus { fill: var(--ink); }
-  .mline { display: inline-block; width: 14px; height: 2px; background: var(--stamp); vertical-align: middle; margin-right: 0.5em; }
+  .mline { display: inline-block; width: 14px; height: 2px; background: var(--stamp); vertical-align: middle; margin-inline-end: 0.5em; }
   p { margin: 0.5rem 0 0; }
 </style>

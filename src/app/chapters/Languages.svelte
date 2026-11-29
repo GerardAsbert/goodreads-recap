@@ -58,10 +58,10 @@
   .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem 3rem; align-items: start; }
   .flows { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; max-width: 640px; }
   .flows li { display: grid; grid-template-columns: 8rem 1fr 8rem 2rem; align-items: center; gap: 0.75rem; }
-  .from { text-align: right; }
+  .from { text-align: end; }
   .arrow { position: relative; height: 12px; }
-  .arrow i { position: absolute; left: 0; top: 50%; height: 4px; width: var(--w); min-width: 24px; transform: translateY(-50%); background: var(--c2); border-radius: 2px; }
-  .arrow i::after { content: ""; position: absolute; right: -2px; top: 50%; transform: translateY(-50%); border: 6px solid transparent; border-left: 9px solid var(--c2); border-right: 0; }
-  .n { font-weight: 650; text-align: right; }
+  .arrow i { position: absolute; inset-inline-start: 0; top: 50%; height: 4px; width: var(--w); min-width: 24px; transform: translateY(-50%); background: var(--c2); border-radius: 2px; }
+  .arrow i::after { content: ""; position: absolute; inset-inline-end: -2px; top: 50%; transform: translateY(-50%); border: 6px solid transparent; border-inline-start: 9px solid var(--c2); border-inline-end: 0; }
+  .n { font-weight: 650; text-align: end; }
   @media (max-width: 560px) { .flows li { grid-template-columns: 5.5rem 1fr 5.5rem 1.5rem; gap: 0.4rem; font-size: 0.9rem; } }
 </style>

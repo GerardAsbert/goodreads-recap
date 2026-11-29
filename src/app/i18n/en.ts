@@ -92,7 +92,7 @@ export const en = {
 
   home: {
     title: "Your reading year, chapter by chapter.",
-    intro: "Drop in your Goodreads export and get eleven chapters on what you read: your pace, your ratings against everyone else's, where your authors come from, how old they were when they wrote, which languages you read in, and more.",
+    intro: "Drop in your Goodreads export and get a dozen chapters on what you read: your pace, your ratings against everyone else's, where your authors come from, how old they were when they wrote, which languages you read in, and more.",
     step1: ["On Goodreads, open ", "Import and export", " (My Books → Tools, in the left column)."],
     step2: ["Click ", "Export Library", ". After a minute a link appears below the button: download that file."],
     step3: "Drop it here.",

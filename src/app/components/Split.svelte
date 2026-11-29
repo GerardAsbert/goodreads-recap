@@ -31,9 +31,9 @@
   .split { display: flex; gap: 2px; width: 100%; }
   .seg { flex-basis: 0; min-width: 4px; background: var(--col); }
   .seg:first-child { border-radius: 4px 0 0 4px; }
-  .seg:last-child { border-radius: 0 4px 4px 0; }
+  .seg:last-child { border-start-end-radius: 4px; border-end-end-radius: 4px; }
   .seg:only-child { border-radius: 4px; }
   .pattern { background: repeating-linear-gradient(45deg, var(--col) 0 3px, transparent 3px 7px) !important; box-shadow: inset 0 0 0 1.5px var(--col); }
   .legend { list-style: none; padding: 0; margin: 0.8rem 0 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; font-size: 0.9rem; }
-  .key { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 2px; background: var(--col); margin-right: 0.4em; vertical-align: -0.05em; }
+  .key { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 2px; background: var(--col); margin-inline-end: 0.4em; vertical-align: -0.05em; }
 </style>

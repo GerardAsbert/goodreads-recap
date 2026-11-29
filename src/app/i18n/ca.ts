@@ -111,7 +111,7 @@ export const ca: Dict = {
 
   home: {
     title: "El teu any de lectures, capítol a capítol.",
-    intro: "Deixa aquí l'exportació de Goodreads i tindràs onze capítols sobre el que has llegit: el teu ritme, les teves valoracions comparades amb les de tothom, d'on són els autors, quants anys tenien quan van escriure, en quins idiomes llegeixes i molt més.",
+    intro: "Deixa aquí l'exportació de Goodreads i tindràs una dotzena de capítols sobre el que has llegit: el teu ritme, les teves valoracions comparades amb les de tothom, d'on són els autors, quants anys tenien quan van escriure, en quins idiomes llegeixes i molt més.",
     step1: ["A Goodreads, obre ", "Import and export", " (My Books → Tools, a la columna de l'esquerra)."],
     step2: ["Fes clic a ", "Export Library", ". Al cap d'un minut apareix un enllaç sota el botó: descarrega aquell fitxer."],
     step3: "Deixa'l aquí.",
