@@ -6,6 +6,7 @@ import type { AuthorInfo, Book, BookDetails } from "../../shared/types";
 import type { RecapData } from "../api";
 import { authorKey } from "../api";
 import { finishedYears, readInYear } from "../../shared/year";
+import { isCountryName, placeCountry } from "../lib/countries";
 import {
   MONTHS, WEEKDAYS, countBy, days, finishedOn, formatGroup, fullDate, looseDate, maxBy, mean, median,
   minBy, pearson, pubYear, readingDays, sessionInYear, sum, topEntries, workKey, type Formats,
@@ -570,11 +571,31 @@ export function genres(data: RecapData) {
   }));
   const favourite = maxBy(genreRating.filter((g) => g.avg != null), (g) => g.avg);
 
-  // Places the stories are set in.
-  const placeRows = books.flatMap((b) => (details[b.bookId]?.places ?? []).map((p) => ({ ...p, book: b })));
-  const settingCountries = topEntries(countBy(placeRows, (p) => p.country));
-  const fictional = [...new Set(placeRows.filter((p) => !p.country).map((p) => p.name))].slice(0, 12);
-  const placeNames = topEntries(countBy(placeRows, (p) => p.name), 12);
+  // Places the stories are set in. A setting with no real country is usually an invented place.
+  const placeRows = books.flatMap((b) =>
+    (details[b.bookId]?.places ?? []).map((p) => ({ name: p.name, country: placeCountry(p), book: b })),
+  );
+  const countries = new Map<string, { iso: string; name: string; books: Map<string, { title: string; places: Set<string> }> }>();
+  for (const r of placeRows) {
+    if (!r.country?.iso) continue;
+    const c = countries.get(r.country.iso) ?? { iso: r.country.iso, name: r.country.name, books: new Map() };
+    countries.set(r.country.iso, c);
+    const entry = c.books.get(r.book.reviewId) ?? { title: r.book.title, places: new Set<string>() };
+    c.books.set(r.book.reviewId, entry);
+    // "Barcelona" says more than "Spain" when hovering over Spain.
+    if (!isCountryName(r.name)) entry.places.add(r.name);
+  }
+  const settingCountries = [...countries.values()]
+    .map((c) => ({ iso: c.iso, name: c.name, books: [...c.books.values()].map((b) => ({ title: b.title, places: [...b.places] })) }))
+    .sort((a, b) => b.books.length - a.books.length || a.name.localeCompare(b.name));
+  const real = new Set(placeRows.filter((r) => r.country).map((r) => r.name));
+  const ranked = topEntries(countBy(placeRows, (p) => p.name));
+  // The 12 most common settings, then any other invented places so they aren't lost.
+  const placeNames = [...ranked.slice(0, 12), ...ranked.slice(12).filter(([n]) => !real.has(n)).slice(0, 12)].map(([name, n]) => ({
+    name,
+    n,
+    real: real.has(name),
+  }));
 
   // Awards.
   const awarded = books
@@ -591,7 +612,6 @@ export function genres(data: RecapData) {
     favourite: favourite && favourite.avg != null ? favourite : null,
     genreRating,
     settingCountries,
-    fictional,
     placeNames,
     placesKnown: new Set(placeRows.map((p) => p.book.reviewId)).size,
     awarded,

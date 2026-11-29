@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { AuthorInfo, Book, BookDetails } from "../src/shared/types";
 import type { RecapData } from "../src/app/api";
-import { authorsChapter, bookLanguages, compare, critic, glance, perYear, prediction, rhythm, theBooks, toRead } from "../src/app/stats";
+import { placeCountry } from "../src/app/lib/countries";
+import { genres, authorsChapter, bookLanguages, compare, critic, glance, perYear, prediction, rhythm, theBooks, toRead } from "../src/app/stats";
 
 let n = 0;
 function book(p: Partial<Book> & { finished?: string; started?: string }): Book {
@@ -134,5 +135,31 @@ describe("stats", () => {
     expect(rhythm(d).perMonth[3].books).toBe(1);
     expect(critic(d).byYear.find((y) => y.year === 2024)?.avg).toBe(4);
     expect(prediction(d)).toBeNull();
+  });
+
+  it("finds the real country of a setting even when Goodreads leaves it out", () => {
+    expect(placeCountry({ name: "Spain", country: null })?.iso).toBe("724");
+    expect(placeCountry({ name: "Seville, Spain", country: null })?.iso).toBe("724");
+    expect(placeCountry({ name: "España", country: null })?.iso).toBe("724");
+    expect(placeCountry({ name: "Catalunya", country: null })?.iso).toBe("724");
+    expect(placeCountry({ name: "Barcelona", country: "Spain" })).toEqual({ iso: "724", name: "Spain" });
+    expect(placeCountry({ name: "Middle-earth", country: null })).toBeNull();
+  });
+
+  it("groups settings by country with the books set there", () => {
+    const a = book({ finished: "2026-01-01", title: "Gurb" });
+    const b = book({ finished: "2026-02-01", title: "Homage" });
+    const c = book({ finished: "2026-03-01", title: "Hobbit" });
+    const details = {
+      [a.bookId]: { places: [{ name: "Barcelona, Spain", country: null }] },
+      [b.bookId]: { places: [{ name: "Spain", country: null }] },
+      [c.bookId]: { places: [{ name: "Middle-earth", country: null }, { name: "Middle-earth", country: null }] },
+    } as any;
+    const g = genres(data([a, b, c], { details }));
+    expect(g.settingCountries).toEqual([
+      { iso: "724", name: "Spain", books: [{ title: "Gurb", places: ["Barcelona, Spain"] }, { title: "Homage", places: [] }] },
+    ]);
+    expect(g.placeNames.find((p) => p.name === "Spain")?.real).toBe(true);
+    expect(g.placeNames.find((p) => p.name === "Middle-earth")?.real).toBe(false);
   });
 });

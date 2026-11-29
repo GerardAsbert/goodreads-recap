@@ -354,8 +354,9 @@ export const es: Dict = {
     byMonth: "Los géneros a lo largo del año",
     heatTip: (genre, month, n) => `<b>${genre}</b> · ${month}<br>${pl(n, "libro", "libros")}`,
     places: "Adónde te llevaron las historias",
-    placesNote: "Escenarios que Goodreads indica para tus libros.",
-    placeTip: (name, n) => `<b>${name}</b><br>${pl(n, "escenario", "escenarios")}`,
+    placesNote: "Escenarios que Goodreads indica para tus libros. Los de color morado no están en ningún país real, normalmente porque son inventados.",
+    placeTip: (name, n, books, more) =>
+      `<b>${name}</b><br>${pl(n, "libro", "libros")}<br><span class="dim">${books.join("<br>")}${more ? `<br>y ${num(more)} más` : ""}</span>`,
     awards: "Lecturas premiadas",
     awardsNote: (won, all) => `${num(won)} de tus libros ganaron al menos un premio; ${num(all)} ganaron o estuvieron nominados.`,
     award: (won, name, category, year, more) =>

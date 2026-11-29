@@ -9,21 +9,19 @@
   import Cover from "../components/Cover.svelte";
   import Lead from "./Lead.svelte";
   import { esc } from "../lib/ui.svelte";
-  import { countryIso } from "../lib/countries";
   import { t, num, stars, genreName, countryName } from "../i18n/index.svelte";
 
   let { recap }: { recap: Recap; data: RecapData } = $props();
   const g = $derived(recap.genres);
   const L = $derived(t().genres);
-  const settingMap = $derived.by(() => {
-    const m = new Map<string, { n: number; name: string }>();
-    for (const [name, n] of g.settingCountries) {
-      const iso = countryIso(name);
-      if (iso) m.set(iso, { n: (m.get(iso)?.n ?? 0) + n, name });
-    }
-    return m;
-  });
-  const settingValues = $derived(new Map([...settingMap].map(([k, v]) => [k, v.n])));
+  const settings = $derived(new Map(g.settingCountries.map((c) => [c.iso, c])));
+  const settingValues = $derived(new Map(g.settingCountries.map((c) => [c.iso, c.books.length])));
+  const MAX_TIP = 8;
+  const settingTip = (iso: string) => {
+    const c = settings.get(iso)!;
+    const lines = c.books.slice(0, MAX_TIP).map((b) => `${esc(b.title)}${b.places.length ? ` · ${esc(b.places.join(", "))}` : ""}`);
+    return L.placeTip(esc(countryName(c.name)), c.books.length, lines, Math.max(0, c.books.length - MAX_TIP));
+  };
 </script>
 
 <Chapter n={7} id="genres" title={t().titles.genres}>
@@ -57,10 +55,9 @@
 
   {#if g.placeNames.length}
     <Figure title={L.places} note={L.placesNote}>
-      {#if settingMap.size}<WorldMap values={settingValues} describe={(iso, _name, v) => L.placeTip(esc(countryName(settingMap.get(iso)?.name ?? _name)), v)} />{/if}
+      {#if settings.size}<WorldMap values={settingValues} describe={(iso) => settingTip(iso)} />{/if}
       <ul class="chips">
-        {#each g.placeNames as [name, n]}<li>{name}{#if n > 1}<span class="muted">&nbsp;×{num(n)}</span>{/if}</li>{/each}
-        {#each g.fictional.filter((f) => !g.placeNames.some(([p]) => p === f)) as f}<li class="fiction">{f}</li>{/each}
+        {#each g.placeNames as p}<li class:fiction={!p.real}>{p.name}{#if p.n > 1}<span class="muted">&nbsp;×{num(p.n)}</span>{/if}</li>{/each}
       </ul>
     </Figure>
   {/if}

@@ -339,8 +339,9 @@ export const en = {
     byMonth: "Genres through the year",
     heatTip: (genre: string, month: string, n: number) => `<b>${genre}</b> · ${month}<br>${pl(n, "book", "books")}`,
     places: "Where the stories took you",
-    placesNote: "Settings listed on Goodreads for your books.",
-    placeTip: (name: string, n: number) => `<b>${name}</b><br>${pl(n, "setting", "settings")}`,
+    placesNote: "Settings listed on Goodreads for your books. The ones in purple aren't in any real country, usually because they're invented.",
+    placeTip: (name: string, n: number, books: string[], more: number) =>
+      `<b>${name}</b><br>${pl(n, "book", "books")}<br><span class="dim">${books.join("<br>")}${more ? `<br>and ${num(more)} more` : ""}</span>`,
     awards: "Award-winning reads",
     awardsNote: (won: number, all: number) => `${num(won)} of your books won at least one prize; ${num(all)} were winners or nominees.`,
     award: (won: boolean, name: string, category: string | null, year: number | null, more: number) =>
