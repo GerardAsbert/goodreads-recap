@@ -1,69 +1,11 @@
 /*
-  The second design. "library" is the default in app.css; "bauhaus" overrides its tokens and
-  restyles a few pieces. The design is chosen with data-design on <html>.
+  Component restyles for the Bauhaus look (the tokens are in app.css): uppercase Jost
+  headlines, a red circle by every chapter number, hard black rules and offset shadows.
 
-  bauhaus   A Bauhaus poster, kept strict: off-white paper, black structure, blue for the
-            data, and one red circle as the recurring mark. A geometric sans, hard edges.
-
-  Selectors start with :root[data-design=…] so they outrank the components' scoped styles.
+  Selectors start with :root[data-design="bauhaus"] (set statically in index.html) so they
+  outrank the components' scoped styles.
 */
 
-/* ═════════════════════════════ BAUHAUS ═════════════════════════════ */
-:root[data-design="bauhaus"] {
-  --paper: #fafaf7;
-  --stock: #eeeee9;
-  --white: #ffffff;
-  --ink: #000000;
-  --ink-2: #3d3d3d;
-  --ink-3: #7a7a7a;
-  --rule: #000000;
-  --red: #d9301c;
-  --blue: #1f4bb4;
-
-  /* Only blue, red and black. All pairs pass the colour-blind check on #fafaf7;
-     black and pale blue sit outside the usual band on purpose, and every chart using
-     them has a legend or labels. */
-  --c1: #1f4bb4;
-  --c2: #d9301c;
-  --c3: #1a1a1a;
-  --c4: #8ea3d9;
-  --c-none: #c4c4be;
-  --seq-0: #e4e9f6; --seq-1: #b6c4ea; --seq-2: #7f97d6; --seq-3: #4b6cc2; --seq-4: #1f4bb4; --seq-5: #14317a;
-
-  --accent: var(--red);
-  --stamp: var(--red);
-  --dab: var(--blue);
-
-  --serif: "Jost Variable", "Noto Sans Arabic Variable", system-ui, sans-serif;
-  --sans: "Jost Variable", "Noto Sans Arabic Variable", system-ui, sans-serif;
-  --radius-m: 0px;
-
-  --bar-bg: rgb(250 250 247 / 0.96);
-  --board: #000;
-  --board-shade: none;
-  --spine-shade: inset 0 0 0 2px #000;
-  --tip-bg: #000;
-  --tip-fg: #fff;
-  --tip-dim: #c9c9c9;
-  --shadow-pop: 5px 5px 0 #000;
-  --shadow-cover: 4px 4px 0 #000;
-  --shadow-card: 8px 8px 0 #000;
-  --card-bg: #ffffff;
-  --card-line: rgb(0 0 0 / 0.08);
-  --hero-bg: var(--blue);
-  --hero-fg: #ffffff;
-  --hero-fg-2: #e6ebf8;
-  --hero-fg-3: #b9c6ea;
-  --notice-bg: #eef1f8;
-  --note-bg: #e8edf9;
-  --error: #c42617;
-  --neg: #c42617;
-  /* Spines: mostly blues and black, red now and then. */
-  --cloth-0: #1f4bb4; --cloth-1: #1a1a1a; --cloth-2: #d9301c; --cloth-3: #163a8f; --cloth-4: #1f4bb4;
-  --cloth-5: #2e2e2e; --cloth-6: #3a62c9; --cloth-7: #1a1a1a; --cloth-8: #b8281a; --cloth-9: #163a8f;
-
-  font-size: 17px;
-}
 :root[data-design="bauhaus"] .chapter h2,
 :root[data-design="bauhaus"] .home h1,
 :root[data-design="bauhaus"] section.hero .who {

@@ -21,7 +21,6 @@
   import Taste from "./chapters/Taste.svelte";
   import Bingo from "./chapters/Bingo.svelte";
   import Story from "./components/Story.svelte";
-  import DesignPicker from "./components/DesignPicker.svelte";
 
   const STORAGE_KEY = "year-in-books:library:v1";
   const COFFEE_URL = "https://buymeacoffee.com/gerardasbeq";
@@ -488,4 +487,3 @@
   footer p { max-width: 70ch; margin: 0; }
 </style>
 
-<DesignPicker />

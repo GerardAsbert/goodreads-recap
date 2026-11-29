@@ -71,7 +71,6 @@ export const ca: Dict = {
   },
 
   common: {
-    design: "Disseny",
     andMore: (n) => `i ${num(n)} més`,
     books: (n) => pl(n, "llibre", "llibres"),
     pages: (n) => pl(n, "pàgina", "pàgines"),

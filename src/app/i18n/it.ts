@@ -53,7 +53,6 @@ export const it: Dict = {
   },
 
   common: {
-    design: "Design",
     andMore: (n) => `e altri ${num(n)}`,
     books: (n) => pl(n, "libro", "libri"),
     pages: (n) => pl(n, "pagina", "pagine"),

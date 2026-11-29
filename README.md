@@ -8,7 +8,7 @@ Not affiliated with Goodreads.
 
 The site is available in 14 languages: English, Catalan, Spanish, Galician, Basque, Portuguese (Brazil), French, Italian, German, Dutch, Polish, Turkish, Indonesian and Arabic (right to left). Pick one from the menu at the top; it starts in the browser's language. Texts live in `src/app/i18n/`: `en.ts` defines every string and every other dictionary must have the same keys (the type checker and a test enforce it). Only English is in the main bundle; the others load the first time they're picked. Month and weekday names, numbers, percentages and plural rules come from the browser (`Intl`), as do country and language names, and common Goodreads genres are translated in each dictionary.
 
-There are two designs, picked from the floating "Design" menu at the bottom of the page: **Library** (the original) and **Bauhaus** (off-white paper, black rules, blue for the data and a red circle as the recurring mark, in a geometric sans). The choice is saved in the browser, and `?design=bauhaus` (or `library`) in the URL opens the page in one directly. Every colour, shadow and spine cloth is a CSS variable in `src/app/app.css`; Bauhaus overrides them and adds its own touches in `src/app/themes.css` under `:root[data-design="bauhaus"]`. Its font only downloads when the design is on.
+The look is a strict Bauhaus poster: off-white paper, black rules, blue for the data and a red circle as the recurring mark, all in Jost. Every colour, shadow and spine cloth is a CSS variable in `src/app/app.css`; `src/app/themes.css` restyles individual components under `:root[data-design="bauhaus"]` (set in `index.html`).
 
 ## The chapters
 
@@ -49,7 +49,6 @@ Cloudflare Worker ──▶ goodreads.com/book/show/<id>  (cover, genres, editio
 | `POST /api/authors` with `[{goodreadsId, name}]` | Wikidata facts for up to 60 authors |
 | `GET /api/img?u=` | Cover images served from our own domain (needed for "Save image") |
 | `POST /api/share` / `GET /api/share/<id>` | Store / read a shared recap |
-| `GET /api/debug?book=<id>` | What a book page gives us and what the parser made of it |
 
 ## Project layout
 
@@ -62,7 +61,8 @@ Cloudflare Worker ──▶ goodreads.com/book/show/<id>  (cover, genres, editio
 | `src/app/stats/` | Turns the data into each chapter's numbers (pure functions, tested) |
 | `src/app/chapters/` | One Svelte component per chapter |
 | `src/app/components/` | Charts (bars, timeline, scatter, map…), the bookshelf, catalogue cards |
-| `src/app/app.css`, `src/app/themes.css` | Design tokens and the Bauhaus design; `lib/design.svelte.ts` remembers the chosen one |
+| `src/app/app.css`, `src/app/themes.css` | Design tokens and component restyles |
+| `scripts/inspect-book.mjs` | Shows what the parser gets from one Goodreads book page |
 | `test/` | Tests with small sanitized fixtures |
 
 ## Commands
@@ -79,4 +79,4 @@ Cloudflare's GitHub integration runs `npm run build` and `npx wrangler deploy` o
 
 ## When something breaks
 
-Open `/api/debug?book=<a book id>`. It shows the raw response from Goodreads and the parsed result, which is usually enough to see what changed.
+Run `npm run inspect-book -- <a book id>` on your computer. It fetches the Goodreads page and prints what the parser made of it, which is usually enough to see what changed. If Goodreads blocks the plain fetch, save the book page from your browser and run `npm run inspect-book -- page.html`.

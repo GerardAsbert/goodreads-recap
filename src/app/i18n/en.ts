@@ -51,7 +51,6 @@ export const en = {
   },
 
   common: {
-    design: "Design",
     andMore: (n: number) => `and ${num(n)} more`,
     books: (n: number) => pl(n, "book", "books"),
     pages: (n: number) => pl(n, "page", "pages"),

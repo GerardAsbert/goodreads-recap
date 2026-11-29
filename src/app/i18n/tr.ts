@@ -59,7 +59,6 @@ export const tr: Dict = {
   },
 
   common: {
-    design: "Tasarım",
     andMore: (n) => `ve ${num(n)} tane daha`,
     books: (n) => pl(n, "kitap"),
     pages: (n) => pl(n, "sayfa"),

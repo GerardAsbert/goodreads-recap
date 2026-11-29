@@ -52,7 +52,6 @@ export const id: Dict = {
   },
 
   common: {
-    design: "Desain",
     andMore: (n) => `dan ${num(n)} lainnya`,
     books: (n) => pl(n, "buku"),
     pages: (n) => pl(n, "halaman"),

@@ -77,7 +77,6 @@ export const eu: Dict = {
   },
 
   common: {
-    design: "Diseinua",
     andMore: (n) => `eta beste ${num(n)}`,
     books: (n) => pl(n, "liburu"),
     pages: (n) => pl(n, "orrialde"),

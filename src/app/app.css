@@ -1,76 +1,78 @@
-@import "@fontsource-variable/literata/opsz.css";
-@import "@fontsource-variable/literata/opsz-italic.css";
-@import "@fontsource-variable/schibsted-grotesk/index.css";
-/* Arabic glyphs: only downloaded when Arabic text is on screen (unicode-range). */
-@import "@fontsource-variable/noto-naskh-arabic/index.css";
-@import "@fontsource-variable/noto-sans-arabic/index.css";
-/* Font for the Bauhaus design: declared here, downloaded only when that design is on. */
 @import "@fontsource-variable/jost/index.css";
+/* Arabic glyphs: only downloaded when Arabic text is on screen (unicode-range). */
+@import "@fontsource-variable/noto-sans-arabic/index.css";
 @import "./themes.css";
 
 /*
-  Design tokens. The look borrows from a library: navy ink on cool paper,
-  bookcloth colours for spines, and plum "due date" stamps.
+  Design tokens. The look is a strict Bauhaus poster: off-white paper, black for structure,
+  blue for the data, and red as the one accent (a circle that keeps coming back). One
+  geometric sans, Jost, for everything. Component restyles live in themes.css.
 */
 :root {
-  --paper: #f4f6fa;
-  --stock: #e7ecf4; /* index-card stock, used for panels */
+  --paper: #fafaf7;
+  --stock: #eeeee9; /* index-card stock, used for panels */
   --white: #ffffff;
-  --ink: #18233f;
-  --ink-2: #56617d;
-  --ink-3: #8a93a9;
-  --rule: #cfd6e3;
+  --ink: #000000;
+  --ink-2: #3d3d3d;
+  --ink-3: #7a7a7a;
+  --rule: #000000;
 
-  /* Categorical (validated: light surface #f4f6fa, all checks pass) */
-  --c1: #2d5db4; /* cobalt */
-  --c2: #c9781a; /* amber */
-  --c3: #0f9a7e; /* teal */
-  --c4: #8e3fa0; /* plum */
-  --c-none: #b7bfce; /* unknown / missing */
+  --red: #d9301c;
+  --blue: #1f4bb4;
 
-  /* Sequential (cobalt, light → dark) */
-  --seq-0: #e3e9f5;
-  --seq-1: #b9c9ea;
-  --seq-2: #7f9fdb;
-  --seq-3: #4573c6;
-  --seq-4: #2d5db4;
-  --seq-5: #1b3c7d;
+  /* Categorical: only blue, red and black. All pairs pass the colour-blind check on
+     #fafaf7; black and pale blue sit outside the usual band on purpose, and every chart
+     using them has a legend or labels. */
+  --c1: #1f4bb4; /* blue */
+  --c2: #d9301c; /* red */
+  --c3: #1a1a1a; /* black */
+  --c4: #8ea3d9; /* pale blue */
+  --c-none: #c4c4be; /* unknown / missing */
 
-  --accent: var(--c1);
-  --stamp: #8e3fa0;
+  /* Sequential (blue, light → dark) */
+  --seq-0: #e4e9f6;
+  --seq-1: #b6c4ea;
+  --seq-2: #7f97d6;
+  --seq-3: #4b6cc2;
+  --seq-4: #1f4bb4;
+  --seq-5: #14317a;
 
-  --serif: "Literata Variable", "Literata", "Noto Naskh Arabic Variable", Georgia, serif;
-  --sans: "Schibsted Grotesk Variable", "Schibsted Grotesk", "Noto Sans Arabic Variable", system-ui, sans-serif;
+  --accent: var(--red);
+  --stamp: var(--red);
 
-  /* Surfaces and effects the designs restyle */
-  --bar-bg: rgb(244 246 250 / 0.92);
-  --board: var(--ink);
-  --board-shade: 0 6px 0 -3px rgb(24 35 63 / 0.18);
-  --spine-shade: inset 2px 0 0 rgb(255 255 255 / 0.18), inset -3px 0 0 rgb(0 0 0 / 0.18);
-  --tip-bg: var(--ink);
-  --tip-fg: var(--paper);
-  --tip-dim: #b8c1d6;
-  --shadow-pop: 0 6px 18px rgb(24 35 63 / 0.25);
-  --shadow-cover: 0 1px 2px rgb(24 35 63 / 0.25);
-  --shadow-card: 0 10px 24px -14px rgb(24 35 63 / 0.35);
-  --card-bg: #fffdf8;
-  --card-line: rgb(45 93 180 / 0.13);
-  --hero-bg: var(--ink);
-  --hero-fg: var(--paper);
-  --hero-fg-2: #d7deec;
-  --hero-fg-3: #8f9ab6;
-  --notice-bg: #fbf1e3;
-  --note-bg: #e9f4ef;
-  --error: #a1283a;
-  --neg: #a3344b;
-  --dab: var(--c1);
-  --cloth-0: #2d5db4; --cloth-1: #c9781a; --cloth-2: #0f9a7e; --cloth-3: #8e3fa0; --cloth-4: #a3344b;
-  --cloth-5: #1f3a68; --cloth-6: #d6a640; --cloth-7: #3f6d5c; --cloth-8: #6c4f8f; --cloth-9: #b5582c;
+  --serif: "Jost Variable", "Noto Sans Arabic Variable", system-ui, sans-serif;
+  --sans: "Jost Variable", "Noto Sans Arabic Variable", system-ui, sans-serif;
+
+  /* Surfaces and effects */
+  --bar-bg: rgb(250 250 247 / 0.96);
+  --board: #000;
+  --board-shade: none;
+  --spine-shade: inset 0 0 0 2px #000;
+  --tip-bg: #000;
+  --tip-fg: #fff;
+  --tip-dim: #c9c9c9;
+  --shadow-pop: 5px 5px 0 #000;
+  --shadow-cover: 4px 4px 0 #000;
+  --shadow-card: 8px 8px 0 #000;
+  --card-bg: #ffffff;
+  --card-line: rgb(0 0 0 / 0.08);
+  --hero-bg: var(--blue);
+  --hero-fg: #ffffff;
+  --hero-fg-2: #e6ebf8;
+  --hero-fg-3: #b9c6ea;
+  --notice-bg: #eef1f8;
+  --note-bg: #e8edf9;
+  --error: #c42617;
+  --neg: #c42617;
+  --dab: var(--blue);
+  /* Spines: mostly blues and black, red now and then. */
+  --cloth-0: #1f4bb4; --cloth-1: #1a1a1a; --cloth-2: #d9301c; --cloth-3: #163a8f; --cloth-4: #1f4bb4;
+  --cloth-5: #2e2e2e; --cloth-6: #3a62c9; --cloth-7: #1a1a1a; --cloth-8: #b8281a; --cloth-9: #163a8f;
 
   --measure: 62ch;
   --page: min(1080px, 100vw - 2.5rem);
   --radius-s: 3px;
-  --radius-m: 10px;
+  --radius-m: 0px;
 
   color-scheme: light;
   font-family: var(--sans);

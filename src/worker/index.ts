@@ -7,7 +7,6 @@
 //   GET  /api/img?u=<cover url>      same-origin cover images (for "Save image")
 //   POST /api/share                  stores a recap snapshot the reader chose to share
 //   GET  /api/share/<id>             reads it back
-//   GET  /api/debug?book=<id>        what a book page gives us, for troubleshooting
 
 import { parseBookPage } from "./bookpage";
 import { lookupAuthors } from "./wikidata";
@@ -183,21 +182,6 @@ async function handleShareGet(id: string, env: Env): Promise<Response> {
   return new Response(body, { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
 }
 
-async function handleDebug(url: URL): Promise<Response> {
-  const book = url.searchParams.get("book");
-  if (!book || !/^\d+$/.test(book)) return fail(400, "bad_input", "Use ?book=<book id>");
-  const res = await goodreads(`/book/show/${book}`, 0);
-  const html = await res.text();
-  return json({
-    status: res.status,
-    finalUrl: res.url,
-    htmlLength: html.length,
-    hasNextData: html.includes('id="__NEXT_DATA__"'),
-    hasJsonLd: html.includes('type="application/ld+json"'),
-    parsed: parseBookPage(html, book),
-  });
-}
-
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -215,8 +199,6 @@ export default {
           return await handleBooks(url, env);
         case "/api/img":
           return await handleImage(url);
-        case "/api/debug":
-          return await handleDebug(url);
         default:
           return fail(404, "not_found", "Unknown API route.");
       }
