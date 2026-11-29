@@ -47,6 +47,27 @@ export const es: Dict = {
     Teen: "Adolescentes", "Coming-of-age": "Novela de iniciación", Spain: "España", Mythos: "Mitología",
   },
 
+  all: {
+    option: "Todos los años",
+    hero: (name) => ["", name ? "La vida lectora" : "Tu vida lectora", name ? `de ${name}` : ""],
+    heroSub: (n) => `${pl(n, "libro leído", "libros leídos")}, en la estantería en el orden en que los terminaste. Los lomos más altos y gruesos son libros más largos.`,
+    title: (name) => (name ? `La vida lectora de ${name}` : "Mi vida lectora"),
+    shareNote: "Cualquiera con este enlace podrá ver este resumen, incluidas tus reseñas:",
+    glanceLead: (books, pages, first) => [first ? `Desde ${first} has terminado ` : "Has terminado ", pl(books, "libro", "libros"), " y has leído ", pl(pages, "página", "páginas"), "."],
+    years: "años con al menos un libro",
+    yearsSub: (first, last) => `de ${first} a ${last}`,
+    busiest: "libros en tu mejor año",
+    busiestSub: (year, pages) => `${year}, con ${pl(pages, "página", "páginas")}`,
+    perYear: "Libros terminados cada año",
+    perYearTip: (year, n, pages) => `<b>${year}</b><br>${pl(n, "libro", "libros")}, ${pl(pages, "página", "páginas")}`,
+    undated: (n) => `${n === 1 ? "1 libro no tiene" : `${num(n)} libros no tienen`} «fecha de lectura»: ${n === 1 ? "cuenta" : "cuentan"} en los totales pero no en los gráficos por fecha.`,
+    rhythmLead: (year, n) => ["Tu mejor año fue ", String(year), `, con ${pl(n, "libro", "libros")}.`],
+    byMonth: "Libros por mes, todos los años juntos",
+    ratingByYear: "Tu valoración media por año",
+    ratingYearTip: (year, avg, n) => `<b>${year}</b><br>${stars(avg, 2)} de media en ${pl(n, "libro", "libros")}`,
+    toReadLead: (n) => ["Tienes ", pl(n, "libro", "libros"), " esperando en tu lista de pendientes."],
+  },
+
   common: {
     books: (n) => pl(n, "libro", "libros"),
     pages: (n) => pl(n, "página", "páginas"),

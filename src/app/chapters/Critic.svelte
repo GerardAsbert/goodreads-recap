@@ -10,7 +10,7 @@
   import Lead from "./Lead.svelte";
   import { t, num, stars } from "../i18n/index.svelte";
 
-  let { recap }: { recap: Recap; data: RecapData } = $props();
+  let { recap, data }: { recap: Recap; data: RecapData } = $props();
   const c = $derived(recap.critic);
   const L = $derived(t().critic);
   const leadParts = $derived(
@@ -54,7 +54,17 @@
     {/if}
   </div>
 
-  {#if c.moodByMonth.filter((m) => m.avg != null).length >= 3}
+  {#if data.all && c.byYear.filter((y) => y.avg != null).length >= 2}
+    <Figure title={t().all.ratingByYear}>
+      <Bars
+        data={c.byYear.map((y) => ({ label: String(y.year), value: y.avg ? Math.round(y.avg * 100) / 100 : 0 }))}
+        height={120}
+        color="var(--c3)"
+        labelEvery={c.byYear.length > 16 ? 2 : 1}
+        tipFor={(_, i) => (c.byYear[i].count ? t().all.ratingYearTip(c.byYear[i].year, c.byYear[i].avg!, c.byYear[i].count) : `<b>${c.byYear[i].year}</b>`)}
+      />
+    </Figure>
+  {:else if !data.all && c.moodByMonth.filter((m) => m.avg != null).length >= 3}
     <Figure title={L.byMonth}>
       <Bars
         data={c.moodByMonth.map((m, i) => ({ label: t().monthsShort[i], value: m.avg ? Math.round(m.avg * 100) / 100 : 0 }))}

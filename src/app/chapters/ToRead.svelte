@@ -14,7 +14,7 @@
   const r = $derived(recap.toRead);
   const L = $derived(t().toRead);
   const leadParts = $derived(
-    r.net == null ? [L.fallback] : r.net > 0 ? L.grew(r.net, r.added ?? 0, r.read) : r.net < 0 ? L.shrank(r.read, r.added ?? 0) : L.even(r.read)
+    data.all && r.toReadTotal ? t().all.toReadLead(r.toReadTotal) : r.net == null ? [L.fallback] : r.net > 0 ? L.grew(r.net, r.added ?? 0, r.read) : r.net < 0 ? L.shrank(r.read, r.added ?? 0) : L.even(r.read)
   );
 </script>
 

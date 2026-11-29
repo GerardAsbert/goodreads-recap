@@ -77,18 +77,19 @@ export const minBy = <T>(items: T[], f: (t: T) => number | null | undefined) => 
 });
 
 /** The reading session of `book` that ended in `year` (latest one if several). */
-export function sessionInYear(book: Book, year: number) {
+/** The reading session that ended in `year` (latest one if several). `null` = any year. */
+export function sessionInYear(book: Book, year: number | null) {
   return book.sessions
-    .filter((s) => s.finished?.startsWith(String(year)))
+    .filter((s) => s.finished && (year == null || s.finished.startsWith(String(year))))
     .sort((a, b) => (b.finished ?? "").localeCompare(a.finished ?? ""))[0] ?? null;
 }
 
-export function finishedOn(book: Book, year: number): string | null {
+export function finishedOn(book: Book, year: number | null): string | null {
   return sessionInYear(book, year)?.finished ?? null;
 }
 
 /** Days spent on the book this year (inclusive), only with full start and finish dates. */
-export function readingDays(book: Book, year: number): number | null {
+export function readingDays(book: Book, year: number | null): number | null {
   const s = sessionInYear(book, year);
   const a = fullDate(s?.started);
   const b = fullDate(s?.finished);

@@ -1,6 +1,6 @@
 # goodreads-recap
 
-A deeper "year in books" recap built from your Goodreads library export. Drop in `goodreads_library_export.csv`, pick a year, and get eleven chapters about your reading year. Every chapter can be saved as an image, and the whole recap can be shared with a link like `/r/<id>`.
+A deeper "year in books" recap built from your Goodreads library export. Drop in `goodreads_library_export.csv`, pick a year (or "All years" for everything you have ever read), and get eleven chapters about your reading. Every chapter can be saved as an image, and the whole recap can be shared with a link like `/r/<id>`.
 
 Why a CSV and not just a username: Goodreads now sends signed-out visitors to the sign-in page for every shelf, even on public profiles, so a server can't read anyone's books from a username anymore. The export has everything except start dates.
 

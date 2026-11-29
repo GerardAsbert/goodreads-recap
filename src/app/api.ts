@@ -9,7 +9,10 @@ import type { Library } from "./csv";
 
 export interface RecapData {
   user: { name: string | null };
+  /** The recap year. With `all`, the latest year in the library (used for "as of" facts like living authors). */
   year: number;
+  /** True for the "All years" recap: every read book, whatever its date. */
+  all?: boolean;
   shelves: ShelfInfo[];
   /** Every book on the read shelf (all years). */
   readAll: Book[];
@@ -67,10 +70,12 @@ async function pool<T>(tasks: (() => Promise<T>)[], limit: number, onDone?: (n: 
 
 const DNF_SHELF = /^(did-not-finish|dnf|abandon(ed)?|abandonats?|abandonados?|deixats?|no-acabats?|not-finished|unfinished)$/i;
 
-export async function buildRecap(library: Library, year: number, name: string | null, onProgress: Progress = () => {}): Promise<RecapData> {
+export async function buildRecap(library: Library, which: number | "all", name: string | null, onProgress: Progress = () => {}): Promise<RecapData> {
+  const all = which === "all";
+  const year = all ? Math.max(...library.years, new Date().getFullYear()) : which;
   const readAll = library.books.filter((b) => b.shelf === "read");
-  const inYear = readAll.filter((b) => readInYear(b, year));
-  const added = (b: Book) => b.dateAdded?.startsWith(String(year));
+  const inYear = all ? readAll : readAll.filter((b) => readInYear(b, year));
+  const added = (b: Book) => all || b.dateAdded?.startsWith(String(year));
   const dnfShelf = library.shelves.find((s) => DNF_SHELF.test(s.slug));
 
   // Book pages: 4 per request, 3 requests at a time.
@@ -137,10 +142,11 @@ export async function buildRecap(library: Library, year: number, name: string | 
   return {
     user: { name },
     year,
+    all,
     shelves: library.shelves,
     readAll: readAllEnriched,
     books,
-    toReadAdded: library.books.filter((b) => b.shelves.includes("to-read") && added(b)),
+    toReadAdded: all ? null : library.books.filter((b) => b.shelves.includes("to-read") && added(b)),
     dnf: dnfShelf ? library.books.filter((b) => b.shelves.includes(dnfShelf.slug) && added(b)) : null,
     details,
     authors,
@@ -158,7 +164,7 @@ export async function buildRecap(library: Library, year: number, name: string | 
 export async function shareRecap(data: RecapData): Promise<string> {
   const snapshot: RecapData = {
     ...data,
-    readAll: data.readAll.map((b) => (readInYear(b, data.year) ? b : { ...b, review: null })),
+    readAll: data.readAll.map((b) => (data.all || readInYear(b, data.year) ? b : { ...b, review: null })),
     toReadAdded: data.toReadAdded?.map((b) => ({ ...b, review: null })) ?? null,
     dnf: data.dnf?.map((b) => ({ ...b, review: null })) ?? null,
   };

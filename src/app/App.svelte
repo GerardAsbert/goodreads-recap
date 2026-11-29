@@ -27,7 +27,8 @@
 
   let library = $state.raw<Library | null>(null);
   let name = $state("");
-  let year = $state(thisYear);
+  /** A year, or "all" for every book ever read. */
+  let year = $state<number | "all">(thisYear);
   let fileError = $state<"" | "empty" | "notExport" | "noBooks" | "noYears" | "unreadable">("");
   let dragging = $state(false);
   let saved = $state(false);
@@ -63,7 +64,8 @@
     !stage ? "" : stage.key === "books" ? t().loading.books(stage.done, stage.total) : stage.key === "authors" ? t().loading.authors : stage.key === "writing" ? t().loading.writing : t().loading.opening
   );
   function setTitle() {
-    if (data) document.title = shared ? t().app.titleShared(data.user.name, data.year) : t().app.titleMine(data.user.name, data.year);
+    if (data?.all) document.title = t().all.title(data.user.name);
+    else if (data) document.title = shared ? t().app.titleShared(data.user.name, data.year) : t().app.titleMine(data.user.name, data.year);
     else document.title = t().app.brand;
   }
   function changeLang(l: Lang) {
@@ -155,7 +157,11 @@
     }
   }
 
-  function changeYear(y: number) {
+  const heroParts = $derived(
+    !data ? ["", "", ""] : data.all ? t().all.hero(data.user.name) : [t().app.hero(data.user.name)[0], String(data.year), t().app.hero(data.user.name)[1]]
+  );
+
+  function changeYear(y: number | "all") {
     year = y;
     show();
   }
@@ -178,7 +184,7 @@
       saved = true;
     }
     if (location.pathname.startsWith("/recap") && library) {
-      year = library.years.includes(year) ? year : library.years[0];
+      year = year === "all" || library.years.includes(year) ? year : library.years[0];
       if (!data || shared) show();
     } else {
       data = null;
@@ -296,8 +302,9 @@
         <a class="btn ghost" href="/">{t().app.makeOwn}</a>
       {:else if library}
         <label class="visually-hidden" for="year-switch">{t().common.year}</label>
-        <select id="year-switch" value={data.year} onchange={(e) => changeYear(Number((e.currentTarget as HTMLSelectElement).value))}>
-          {#each library.years as y}<option value={y}>{y}</option>{/each}
+        <select id="year-switch" value={data.all ? "all" : String(data.year)} onchange={(e) => { const v = (e.currentTarget as HTMLSelectElement).value; changeYear(v === "all" ? "all" : Number(v)); }}>
+          <option value="all">{t().all.option}</option>
+          {#each library.years as y}<option value={String(y)}>{y}</option>{/each}
         </select>
         <button class="btn" onclick={share} disabled={shareState === "working"}>
           {shareState === "working" ? t().app.creatingLink : shareState === "done" ? (copied ? t().app.linkCopied : t().app.shared) : t().app.share}
@@ -308,20 +315,20 @@
 
   <main class="recap">
     {#if shareState === "done"}
-      <p class="notice share-note">{t().app.shareNote(data.year)} <a href={shareUrl}>{shareUrl}</a></p>
+      <p class="notice share-note">{data.all ? t().all.shareNote : t().app.shareNote(data.year)} <a href={shareUrl}>{shareUrl}</a></p>
     {:else if shareState === "error"}
       <p class="notice">{t().app.shareError}</p>
     {/if}
 
     <section class="hero">
       <h1 class="serif">
-        <span class="who">{t().app.hero(data.user.name)[0]}</span>
-        <span class="year num">{data.year}</span>
-        {#if t().app.hero(data.user.name)[1]}<span class="who">{t().app.hero(data.user.name)[1]}</span>{/if}
+        {#if heroParts[0]}<span class="who">{heroParts[0]}</span>{/if}
+        <span class="year" class:num={!data.all}>{heroParts[1]}</span>
+        {#if heroParts[2]}<span class="who">{heroParts[2]}</span>{/if}
       </h1>
-      <p class="hero-sub">{t().app.heroSub(data.books.length)}</p>
+      <p class="hero-sub">{data.all ? t().all.heroSub(data.books.length) : t().app.heroSub(data.books.length)}</p>
       {#if data.books.length}
-        <Shelf books={data.books} year={data.year} />
+        <Shelf books={data.books} year={data.all ? null : data.year} />
       {:else}
         <p class="error">{t().app.noBooks(data.year)}</p>
       {/if}

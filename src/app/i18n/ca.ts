@@ -47,6 +47,27 @@ export const ca: Dict = {
     Teen: "Adolescents", "Coming-of-age": "Novel·la d'iniciació", Spain: "Espanya", Mythos: "Mitologia",
   },
 
+  all: {
+    option: "Tots els anys",
+    hero: (name) => ["", name ? "La vida lectora" : "La teva vida lectora", name ? `de ${name}` : ""],
+    heroSub: (n) => `${pl(n, "llibre llegit", "llibres llegits")}, a la prestatgeria en l'ordre en què els vas acabar. Els lloms més alts i gruixuts són llibres més llargs.`,
+    title: (name) => (name ? `La vida lectora de ${name}` : "La meva vida lectora"),
+    shareNote: "Qualsevol persona amb aquest enllaç podrà veure aquest resum, incloses les teves ressenyes:",
+    glanceLead: (books, pages, first) => [first ? `Des del ${first} has acabat ` : "Has acabat ", pl(books, "llibre", "llibres"), " i has llegit ", pl(pages, "pàgina", "pàgines"), "."],
+    years: "anys amb almenys un llibre",
+    yearsSub: (first, last) => `del ${first} al ${last}`,
+    busiest: "llibres en el teu millor any",
+    busiestSub: (year, pages) => `el ${year}, amb ${pl(pages, "pàgina", "pàgines")}`,
+    perYear: "Llibres acabats cada any",
+    perYearTip: (year, n, pages) => `<b>${year}</b><br>${pl(n, "llibre", "llibres")}, ${pl(pages, "pàgina", "pàgines")}`,
+    undated: (n) => `${n === 1 ? "1 llibre no té" : `${num(n)} llibres no tenen`} «data de lectura»: ${n === 1 ? "compta" : "compten"} en els totals però no en els gràfics per data.`,
+    rhythmLead: (year, n) => ["El teu millor any va ser el ", String(year), `, amb ${pl(n, "llibre", "llibres")}.`],
+    byMonth: "Llibres per mes, tots els anys junts",
+    ratingByYear: "La teva valoració mitjana per any",
+    ratingYearTip: (year, avg, n) => `<b>${year}</b><br>${stars(avg, 2)} de mitjana en ${pl(n, "llibre", "llibres")}`,
+    toReadLead: (n) => ["Tens ", pl(n, "llibre", "llibres"), " esperant a la llista de pendents."],
+  },
+
   common: {
     books: (n) => pl(n, "llibre", "llibres"),
     pages: (n) => pl(n, "pàgina", "pàgines"),

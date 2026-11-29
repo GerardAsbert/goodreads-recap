@@ -27,6 +27,29 @@ export const en = {
   /** Goodreads genre names are English; other languages translate the common ones. */
   genreNames: {} as Record<string, string>,
 
+  /** The "All years" recap. */
+  all: {
+    option: "All years",
+    /** Hero title: [before, highlighted, after] */
+    hero: (name: string | null): [string, string, string] => [name ? `${name}’s` : "Your", "reading life", ""],
+    heroSub: (n: number) => `${pl(n, "book", "books")} read, shelved in the order they were finished. Taller and thicker spines are longer books.`,
+    title: (name: string | null) => (name ? `${name}’s reading life` : "My reading life"),
+    shareNote: "Anyone with this link can see this recap, including your reviews:",
+    glanceLead: (books: number, pages: number, first: number | null) => ["You've finished ", pl(books, "book", "books"), " and turned ", pl(pages, "page", "pages"), first ? ` since ${first}.` : "."],
+    years: "years with at least one book",
+    yearsSub: (first: number, last: number) => `from ${first} to ${last}`,
+    busiest: "books in your biggest year",
+    busiestSub: (year: number, pages: number) => `${year}, with ${pl(pages, "page", "pages")}`,
+    perYear: "Books finished each year",
+    perYearTip: (year: number, n: number, pages: number) => `<b>${year}</b><br>${pl(n, "book", "books")}, ${pl(pages, "page", "pages")}`,
+    undated: (n: number) => `${n === 1 ? "1 book has" : `${num(n)} books have`} no “date read”: ${n === 1 ? "it counts" : "they count"} in the totals but not in the charts by date.`,
+    rhythmLead: (year: number, n: number) => ["Your biggest year was ", String(year), `, with ${pl(n, "book", "books")}.`],
+    byMonth: "Books by month, all years together",
+    ratingByYear: "Your average rating by year",
+    ratingYearTip: (year: number, avg: number, n: number) => `<b>${year}</b><br>${stars(avg, 2)} average over ${pl(n, "book", "books")}`,
+    toReadLead: (n: number) => ["", pl(n, "book", "books"), " are waiting on your Want to Read shelf."],
+  },
+
   common: {
     books: (n: number) => pl(n, "book", "books"),
     pages: (n: number) => pl(n, "page", "pages"),

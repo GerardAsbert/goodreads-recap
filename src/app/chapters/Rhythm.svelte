@@ -19,19 +19,28 @@
   const calendar = $derived(!r.spans.some((s) => !s.approximate));
   const topIdx = $derived(r.busiest ? r.perMonth.map((m, i) => (m.books === r.busiest!.books ? i : -1)).filter((i) => i >= 0) : []);
   const leadParts = $derived.by(() => {
+    if (data.all) {
+      const best = recap.glance.busiestYear;
+      return best ? t().all.rhythmLead(best.year, best.books) : [L.leadNone];
+    }
     if (!r.busiest) return [L.leadNone];
     const first = topIdx.length > 2 ? L.leadMany(r.busiest.books, topIdx.length) : L.leadTop(t().list(topIdx.map((i) => t().months[i])), r.busiest.books, topIdx.length > 1);
     return joinParts(first, r.avgDays ? L.leadAvg(r.avgDays) : [], ["."]);
   });
   const iso = (d: Date) => d.toISOString().slice(0, 10);
-  const yearFinish = (b: (typeof data.books)[number]) => b.sessions.find((s) => s.finished?.startsWith(String(data.year)))?.finished;
-  const gapParts = $derived(r.gap ? L.gapText(r.gap.before.title, t().date(yearFinish(r.gap.before)), r.gap.after.title) : []);
+  const yearFinish = (b: (typeof data.books)[number]) =>
+    data.all ? b.sessions.map((s) => s.finished).filter(Boolean).sort().at(-1) : b.sessions.find((s) => s.finished?.startsWith(String(data.year)))?.finished;
+  const gapParts = $derived(r.gap ? L.gapText(r.gap.before.title, t().date(yearFinish(r.gap.before), data.all), r.gap.after.title) : []);
 </script>
 
 <Chapter n={2} id="rhythm" title={t().titles.rhythm}>
   {#snippet lead()}<Lead parts={leadParts} />{/snippet}
 
-  {#if !calendar}
+  {#if data.all}
+    <Figure title={t().all.byMonth} note={L.perMonthNote}>
+      <Bars data={r.perMonth.map((m, i) => ({ label: t().monthsShort[i], value: m.books }))} tipFor={(d, i) => L.monthTip(t().months[i], d.value, r.perMonth[i].pages)} />
+    </Figure>
+  {:else if !calendar}
     <Figure title={L.perMonth} note={L.perMonthNote}>
       <Bars data={r.perMonth.map((m, i) => ({ label: t().monthsShort[i], value: m.books }))} tipFor={(d, i) => L.monthTip(t().months[i], d.value, r.perMonth[i].pages)} />
     </Figure>

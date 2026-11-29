@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { AuthorInfo, Book, BookDetails } from "../src/shared/types";
 import type { RecapData } from "../src/app/api";
-import { authorsChapter, bookLanguages, compare, critic, glance, rhythm, theBooks, toRead } from "../src/app/stats";
+import { authorsChapter, bookLanguages, compare, critic, glance, perYear, prediction, rhythm, theBooks, toRead } from "../src/app/stats";
 
 let n = 0;
 function book(p: Partial<Book> & { finished?: string; started?: string }): Book {
@@ -109,5 +109,30 @@ describe("stats", () => {
     expect(c.agreement).toBe(2);
     expect(c.forMe.map((b) => b.title)).toEqual(["Emma"]);
     expect(c.forThem.map((b) => b.title)).toEqual(["Dune"]);
+  });
+
+  it("the all-years recap counts every read book and groups by year", () => {
+    const books = [
+      book({ finished: "2024-03-01", pages: 100, rating: 4 }),
+      book({ finished: "2026-04-01", pages: 200, rating: 2 }),
+      book({ finished: "2026-05-01", pages: 300 }),
+      book({ pages: 50 }), // no date read
+    ];
+    const d = data(books, { all: true, books });
+    const g = glance(d);
+    expect(g.books).toBe(4);
+    expect(g.pages).toBe(650);
+    expect(g.undated).toBe(1);
+    expect(perYear(d)).toEqual([
+      { year: 2024, books: 1, pages: 100 },
+      { year: 2025, books: 0, pages: 0 },
+      { year: 2026, books: 2, pages: 500 },
+    ]);
+    expect(g.busiestYear?.year).toBe(2026);
+    expect(g.lastYear).toBeNull();
+    expect(rhythm(d).spans).toEqual([]);
+    expect(rhythm(d).perMonth[3].books).toBe(1);
+    expect(critic(d).byYear.find((y) => y.year === 2024)?.avg).toBe(4);
+    expect(prediction(d)).toBeNull();
   });
 });

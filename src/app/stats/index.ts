@@ -22,13 +22,37 @@ export interface BookRef {
 }
 
 
+/** The year to filter by, or null for the "All years" recap. */
+const scope = (data: RecapData) => (data.all ? null : data.year);
+
+/** Books and pages per year, for every year that has a finished book (the "All years" recap). */
+export function perYear(data: RecapData) {
+  const years = new Map<number, { books: number; pages: number }>();
+  for (const b of data.books) {
+    for (const y of new Set(finishedYears(b))) {
+      const e = years.get(y) ?? { books: 0, pages: 0 };
+      e.books++;
+      e.pages += b.pages ?? 0;
+      years.set(y, e);
+    }
+  }
+  const list = [...years.keys()].sort((a, b) => a - b);
+  if (!list.length) return [];
+  // Include empty years in between so the chart doesn't hide gaps.
+  const out: { year: number; books: number; pages: number }[] = [];
+  for (let y = list[0]; y <= list.at(-1)!; y++) out.push({ year: y, ...(years.get(y) ?? { books: 0, pages: 0 }) });
+  return out;
+}
+
 // ───────────────────────────── 1. At a glance ─────────────────────────────
 
 export function glance(data: RecapData) {
   const { books, readAll, year } = data;
   const pages = sum(books.map((b) => b.pages ?? 0));
   const words = pages * WORDS_PER_PAGE;
-  const lastYear = readAll.filter((b) => readInYear(b, year - 1));
+  const lastYear = data.all ? [] : readAll.filter((b) => readInYear(b, year - 1));
+  const years = data.all ? perYear(data) : [];
+  const busiest = years.length ? years.reduce((a, b) => (b.books > a.books ? b : a)) : null;
   const lastYearPages = sum(lastYear.map((b) => b.pages ?? 0));
   // A printed page is ~0.1 mm of paper per leaf, i.e. 0.05 mm per page.
   const stackCm = pages * 0.005;
@@ -41,6 +65,10 @@ export function glance(data: RecapData) {
     stackCm,
     stackComparison: stackComparison(stackCm),
     lastYear: lastYear.length ? { books: lastYear.length, pages: lastYearPages } : null,
+    years,
+    activeYears: years.filter((y) => y.books > 0).length,
+    busiestYear: busiest,
+    undated: data.all ? books.filter((b) => finishedYears(b).length === 0).length : 0,
   };
 }
 
@@ -79,11 +107,12 @@ export interface Span {
 
 export function rhythm(data: RecapData) {
   const { books, year } = data;
+  const y = scope(data);
   const jan1 = new Date(Date.UTC(year, 0, 1));
   const dec31 = new Date(Date.UTC(year, 11, 31));
 
   const perMonth = MONTHS.map((label, i) => {
-    const bs = books.filter((b) => looseDate(finishedOn(b, year))?.getUTCMonth() === i);
+    const bs = books.filter((b) => looseDate(finishedOn(b, y))?.getUTCMonth() === i);
     return { label, books: bs.length, pages: sum(bs.map((b) => b.pages ?? 0)) };
   });
   const active = perMonth.filter((m) => m.books > 0);
@@ -92,7 +121,7 @@ export function rhythm(data: RecapData) {
 
   // Timeline spans (clamped to the year).
   const spans: Span[] = [];
-  for (const b of books) {
+  for (const b of data.all ? [] : books) {
     const s = sessionInYear(b, year);
     const end = looseDate(s?.finished);
     if (!end) continue;
@@ -107,7 +136,7 @@ export function rhythm(data: RecapData) {
 
   // Longest gap between two consecutive finishes.
   const finishes = books
-    .map((b) => ({ b, d: fullDate(finishedOn(b, year)) }))
+    .map((b) => ({ b, d: fullDate(finishedOn(b, y)) }))
     .filter((x): x is { b: Book; d: Date } => !!x.d)
     .sort((a, b) => a.d.getTime() - b.d.getTime());
   let gap: { days: number; before: Book; after: Book } | null = null;
@@ -118,14 +147,14 @@ export function rhythm(data: RecapData) {
 
   // Speed.
   const timed = books
-    .map((b) => ({ b, d: readingDays(b, year) }))
+    .map((b) => ({ b, d: readingDays(b, y) }))
     .filter((x): x is { b: Book; d: number } => x.d != null);
   const withSpeed = timed.filter((x) => x.b.pages).map((x) => ({ ...x, ppd: x.b.pages! / x.d }));
   const fastest = maxBy(withSpeed, (x) => x.ppd);
   const slowest = maxBy(timed, (x) => x.d);
   const avgDays = mean(timed.map((x) => x.d));
-  const firstHalf = mean(withSpeed.filter((x) => (fullDate(finishedOn(x.b, year))?.getUTCMonth() ?? 0) < 6).map((x) => x.ppd));
-  const secondHalf = mean(withSpeed.filter((x) => (fullDate(finishedOn(x.b, year))?.getUTCMonth() ?? 0) >= 6).map((x) => x.ppd));
+  const firstHalf = data.all ? null : mean(withSpeed.filter((x) => (fullDate(finishedOn(x.b, year))?.getUTCMonth() ?? 0) < 6).map((x) => x.ppd));
+  const secondHalf = data.all ? null : mean(withSpeed.filter((x) => (fullDate(finishedOn(x.b, year))?.getUTCMonth() ?? 0) >= 6).map((x) => x.ppd));
 
   // Juggling: most books open on the same day (exact-date spans only).
   let juggle = { count: 0, date: null as Date | null, books: [] as Book[] };
@@ -166,7 +195,7 @@ export const SEASONS = [
 export function seasons(data: RecapData) {
   return SEASONS.map((s) => {
     const months: readonly number[] = s.months;
-    const bs = data.books.filter((b) => months.includes(looseDate(finishedOn(b, data.year))?.getUTCMonth() ?? -1));
+    const bs = data.books.filter((b) => months.includes(looseDate(finishedOn(b, scope(data)))?.getUTCMonth() ?? -1));
     const genre = topEntries(countBy(bs, (b) => data.details[b.bookId]?.genres[0]), 1)[0]?.[0] ?? null;
     return {
       key: s.key,
@@ -202,7 +231,7 @@ export function critic(data: RecapData) {
   const lengthCorr = pearson(withPages.map((b) => b.pages!), withPages.map((b) => b.rating!));
 
   const moodByMonth = MONTHS.map((label, i) => {
-    const rs = rated.filter((b) => looseDate(finishedOn(b, year))?.getUTCMonth() === i).map((b) => b.rating!);
+    const rs = rated.filter((b) => looseDate(finishedOn(b, scope(data)))?.getUTCMonth() === i).map((b) => b.rating!);
     return { label, avg: mean(rs), count: rs.length };
   });
 
@@ -220,6 +249,12 @@ export function critic(data: RecapData) {
     lengthCorr,
     fiveStars: rated.filter((b) => b.rating! >= 5).length,
     moodByMonth,
+    byYear: data.all
+      ? perYear(data).map((py) => {
+          const rs = rated.filter((b) => finishedYears(b).includes(py.year)).map((b) => b.rating!);
+          return { year: py.year, avg: mean(rs), count: rs.length };
+        })
+      : [],
   };
 }
 
@@ -251,8 +286,10 @@ export function theBooks(data: RecapData) {
   const decades = [...decadeMap.entries()].sort((a, b) => a[0] - b[0]).map(([decade, count]) => ({ decade, count }));
   const oldest = minBy(dated, (d) => d.year);
   const newest = maxBy(dated, (d) => d.year);
-  const avgAge = mean(dated.map((d) => year - d.year));
-  const releasedThisYear = dated.filter((d) => d.year >= year - 1).length;
+  // Age of each book when it was read (its finish year, or the recap year).
+  const readYear = (b: Book) => (data.all ? Math.max(...finishedYears(b), -Infinity) : year);
+  const avgAge = mean(dated.map((d) => readYear(d.book) - d.year).filter((a) => Number.isFinite(a)));
+  const releasedThisYear = data.all ? 0 : dated.filter((d) => d.year >= year - 1).length;
 
   const pop = books.filter((b) => b.numRatings != null);
   const popularity = {
@@ -283,7 +320,7 @@ export function theBooks(data: RecapData) {
   const series = [...seriesMap.values()].sort((a, b) => b.thisYear.length - a.thisYear.length);
 
   const rereads = books.filter(
-    (b) => (b.readCount ?? 1) > 1 || finishedYears(b).filter((y) => y === year).length > 1 || finishedYears(b).some((y) => y < year)
+    (b) => (b.readCount ?? 1) > 1 || (!data.all && (finishedYears(b).filter((y) => y === year).length > 1 || finishedYears(b).some((y) => y < year)))
   );
 
   return {
@@ -385,7 +422,7 @@ export function authorsChapter(data: RecapData) {
   const loyalShare = books.length ? unique.filter((u) => u.books.length > 1).reduce((s, u) => s + u.books.length, 0) / books.length : 0;
 
   // New to you: no finished book by this author before this year.
-  const before = new Set(readAll.filter((b) => finishedYears(b).some((y) => y < year)).map((b) => authorKey(b)));
+  const before = new Set(data.all ? [] : readAll.filter((b) => finishedYears(b).some((y) => y < year)).map((b) => authorKey(b)));
   const newAuthors = unique.filter((u) => !before.has(u.key));
 
   // Gender, counted per author.
@@ -448,7 +485,7 @@ export function authorsChapter(data: RecapData) {
     loyalShare,
     newAuthors: newAuthors.length,
     returning: unique.length - newAuthors.length,
-    hasHistory: readAll.some((b) => finishedYears(b).some((y) => y < year)),
+    hasHistory: !data.all && readAll.some((b) => finishedYears(b).some((y) => y < year)),
     known: unique.filter((u) => u.info?.wikidataId).length,
     genderCounts,
     genderBooks,
@@ -522,7 +559,7 @@ export function genres(data: RecapData) {
   const variety = n > 1 ? Math.round((H / Math.log(Math.min(n, 12))) * 100) : null;
 
   const top5 = top.slice(0, 5).map(([g]) => g);
-  const byMonth = top5.map((g) => ({
+  const byMonth = (data.all ? [] : top5).map((g) => ({
     genre: g,
     months: MONTHS.map((_, i) => withGenres.filter((b) => looseDate(finishedOn(b, year))?.getUTCMonth() === i && bookGenres(b).includes(g)).length),
   }));
@@ -610,7 +647,7 @@ export function toRead(data: RecapData) {
   const waits = books
     .map((b) => {
       const added = fullDate(b.dateAdded);
-      const s = sessionInYear(b, year);
+      const s = sessionInYear(b, scope(data));
       const began = fullDate(s?.started) ?? fullDate(s?.finished);
       if (!added || !began) return null;
       const d = days(added, began);
@@ -648,7 +685,8 @@ export function superlatives(data: RecapData): { id: SuperlativeId; book: Book; 
   const rated = books.filter((b) => b.rating != null && b.avgRating != null);
   const fiveStar = books
     .filter((b) => (b.rating ?? 0) >= 5)
-    .sort((a, b) => (finishedOn(a, year) ?? "").localeCompare(finishedOn(b, year) ?? ""))[0];
+    .filter((b) => finishedOn(b, scope(data)))
+    .sort((a, b) => (finishedOn(a, scope(data)) ?? "").localeCompare(finishedOn(b, scope(data)) ?? ""))[0];
   const longest = maxBy(withPages, (b) => b.pages);
   const pleaser = maxBy(books, (b) => ((b.numRatings ?? 0) > 100 ? b.avgRating : null));
   const underdog = minBy(books, (b) => b.numRatings);
@@ -661,7 +699,7 @@ export function superlatives(data: RecapData): { id: SuperlativeId; book: Book; 
     { id: "underdog", book: underdog, value: underdog?.numRatings ?? null },
     { id: "fossil", book: fossil?.b, value: fossil?.y ?? null },
     { id: "plotTwist", book: twist && twist.rating! - twist.avgRating! > 0.4 ? twist : null, value: twist?.rating ?? null, extra: twist?.avgRating ?? undefined },
-    { id: "firstFive", book: fiveStar, value: fiveStar ? finishedOn(fiveStar, year) : null },
+    { id: "firstFive", book: fiveStar, value: fiveStar ? finishedOn(fiveStar, scope(data)) : null },
   ];
   return out.filter((s): s is { id: SuperlativeId; book: Book; value: number | string | null; extra?: number } => !!s.book);
 }
@@ -695,7 +733,7 @@ export function persona(data: RecapData): { main: Persona; traits: Persona[] } {
     { id: "explorer", score: ((ge.variety ?? 0) - 45) / 35 + (a.countries.length - 4) / 8 },
     { id: "indieScout", score: (Math.log10(20_000) - Math.log10(b.popularity.median ?? 20_000)) / 1.2 },
     { id: "speedReader", score: (5 - (r.avgDays ?? 5)) / 3 },
-    { id: "marathoner", score: (g.books - 40) / 40 },
+    { id: "marathoner", score: ((data.all ? g.books / Math.max(g.activeYears, 1) : g.books) - 40) / 40 },
     { id: "loyalFan", score: (a.loyalShare - 0.25) / 0.3 },
   ];
   const sorted = candidates.sort((x, y) => y.score - x.score);
@@ -705,6 +743,7 @@ export function persona(data: RecapData): { main: Persona; traits: Persona[] } {
 
 export function prediction(data: RecapData, today = new Date()) {
   const { year, books } = data;
+  if (data.all) return null;
   const start = Date.UTC(year, 0, 1);
   const end = Date.UTC(year + 1, 0, 1);
   const now = Math.min(Math.max(today.getTime(), start), end);

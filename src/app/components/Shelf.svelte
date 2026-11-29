@@ -6,7 +6,7 @@
   import { finishedOn } from "../stats/util";
   import { t } from "../i18n/index.svelte";
 
-  let { books, year }: { books: Book[]; year: number } = $props();
+  let { books, year }: { books: Book[]; year: number | null } = $props();
   let width = $state(0);
 
   const ordered = $derived([...books].sort((a, b) => (finishedOn(a, year) ?? "").localeCompare(finishedOn(b, year) ?? "")));
