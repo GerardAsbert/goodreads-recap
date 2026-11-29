@@ -9,6 +9,7 @@
     "deploy": "npm run build && wrangler deploy",
     "test": "vitest run",
     "inspect-book": "node scripts/inspect-book.mjs",
+    "make-example": "node scripts/make-example.mjs",
     "check": "svelte-check --tsconfig ./tsconfig.json && tsc -p tsconfig.worker.json --noEmit"
   },
   "devDependencies": {

@@ -21,8 +21,12 @@
   import Taste from "./chapters/Taste.svelte";
   import Bingo from "./chapters/Bingo.svelte";
   import Story from "./components/Story.svelte";
+  import { chromeIntent, inAppBrowser, isTouchDevice, platform } from "./lib/device";
 
   const STORAGE_KEY = "year-in-books:library:v1";
+  /** The name typed on the home page, kept while someone goes off to Goodreads for their export. */
+  const NAME_KEY = "year-in-books:name";
+  const EXPORT_URL = "https://www.goodreads.com/review/import";
   const COFFEE_URL = "https://buymeacoffee.com/gerardasbeq";
   const thisYear = new Date().getFullYear();
 
@@ -41,6 +45,15 @@
   let data = $state.raw<RecapData | null>(null);
   let recap = $state.raw<Recap | null>(null);
   let shared = $state(false);
+
+  let example = $state(false);
+
+  // Phones get their own export steps; apps like Instagram get a nudge to open a real browser.
+  const device = platform();
+  const inApp = inAppBrowser();
+  let guide = $state<"phone" | "computer">(isTouchDevice() ? "phone" : "computer");
+  let sentLink = $state(false);
+  let copiedPage = $state(false);
 
   let shareState = $state<"idle" | "working" | "done" | "error">("idle");
   let shareProblem = $state<"" | "rate_limited" | "too_big">("");
@@ -132,6 +145,7 @@
     data = null;
     recap = null;
     shared = false;
+    example = false;
     shareState = "idle";
     fraction = 0;
     try {
@@ -159,12 +173,68 @@
       recap = computeRecap(d);
       data = d;
       shared = true;
+      example = false;
       setTitle();
     } catch {
       error = "sharedFailed";
     } finally {
       loading = false;
     }
+  }
+
+  /** The made-up reader behind "See an example" (public/example.json, built by npm run make-example). */
+  async function showExample() {
+    loading = true;
+    stage = { key: "opening" };
+    fraction = 0.5;
+    error = "";
+    try {
+      const res = await fetch("/example.json");
+      if (!res.ok) throw new Error(String(res.status));
+      const d = (await res.json()) as RecapData;
+      recap = computeRecap(d);
+      data = d;
+      shared = true;
+      example = true;
+      setTitle();
+    } catch {
+      error = "buildFailed";
+    } finally {
+      loading = false;
+    }
+  }
+
+  function openExample(e: MouseEvent) {
+    e.preventDefault();
+    history.pushState(null, "", "/example");
+    onRoute();
+  }
+
+  function saveName() {
+    try {
+      localStorage.setItem(NAME_KEY, name);
+    } catch {}
+  }
+
+  /** Opens the phone's share sheet (or copies the link) so the page can be finished on a computer. */
+  async function sendToSelf() {
+    const url = `${location.origin}/`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: t().app.brand, text: t().home.sendText, url });
+        return;
+      } catch (e) {
+        if ((e as DOMException).name === "AbortError") return;
+      }
+    }
+    await navigator.clipboard?.writeText(url).catch(() => {});
+    sentLink = true;
+  }
+
+  async function copyPageLink() {
+    await navigator.clipboard?.writeText(location.href).catch(() => {});
+    copiedPage = true;
+    setTimeout(() => (copiedPage = false), 2500);
   }
 
   const heroParts = $derived(
@@ -187,11 +257,19 @@
       showShared(sharedId);
       return;
     }
+    if (location.pathname === "/example") {
+      showExample();
+      return;
+    }
     const stored = recall();
     if (stored) {
       library = stored.library;
       name = stored.name ?? "";
       saved = true;
+    } else if (!name) {
+      try {
+        name = localStorage.getItem(NAME_KEY) ?? "";
+      } catch {}
     }
     if (location.pathname.startsWith("/recap") && library) {
       year = year === "all" || library.years.includes(year) ? year : library.years[0];
@@ -200,6 +278,7 @@
       data = null;
       recap = null;
       shared = false;
+      example = false;
       error = "";
       setTitle();
     }
@@ -255,8 +334,20 @@
         <span style:background={CLOTH[(i * 7) % CLOTH.length]} style:height="{90 + ((i * 37) % 70)}px" style:width="{16 + ((i * 13) % 18)}px"></span>
       {/each}
     </div>
+    {#if inApp}
+      <aside class="inapp">
+        <p class="inapp-title">{t().home.inAppTitle}</p>
+        <p>{t().home.inAppText(inApp)}</p>
+        <p>{t().home.inAppHow}</p>
+        <div class="inapp-actions">
+          {#if device === "android"}<a class="btn" href={chromeIntent(location.href)}>{t().home.inAppChrome}</a>{/if}
+          <button class="btn ghost" onclick={copyPageLink}>{copiedPage ? t().app.linkCopied : t().home.inAppCopy}</button>
+        </div>
+      </aside>
+    {/if}
     <h1 class="serif">{t().home.title}</h1>
     <p class="intro">{t().home.intro}</p>
+    <p class="see-example"><a class="btn ghost" href="/example" onclick={openExample}>{t().home.example}</a></p>
 
     {#if error}<p class="error">{t().app[error]}</p>{/if}
 
@@ -266,15 +357,39 @@
         <button class="btn ghost" onclick={forget}>{t().home.useOther}</button>
       </div>
     {:else}
-      <ol class="steps">
-        <li>{t().home.step1[0]}<a href="https://www.goodreads.com/review/import" target="_blank" rel="noopener">{t().home.step1[1]}</a>{t().home.step1[2]}</li>
-        <li>{t().home.step2[0]}<strong>{t().home.step2[1]}</strong>{t().home.step2[2]}</li>
-        <li>{t().home.step3}</li>
-      </ol>
+      <div class="guide-switch" role="group" aria-label={t().home.guideLabel}>
+        <button class:on={guide === "phone"} aria-pressed={guide === "phone"} onclick={() => (guide = "phone")}>{t().home.onPhone}</button>
+        <button class:on={guide === "computer"} aria-pressed={guide === "computer"} onclick={() => (guide = "computer")}>{t().home.onComputer}</button>
+      </div>
+      {#if guide === "phone"}
+        <ol class="steps phone-steps">
+          <li>
+            {t().home.phoneStep1}
+            <a class="btn open-goodreads" href={EXPORT_URL} target="_blank" rel="noopener">{t().home.phoneOpen}</a>
+            <span class="tip">{t().home.phoneTipApp} {t().home.phoneTipDesktop[device]}</span>
+          </li>
+          <li>
+            {t().home.phoneStep2[0]}<strong>{t().home.phoneStep2[1]}</strong>{t().home.phoneStep2[2]}
+            {#if t().home.phoneSave[device]}<span class="tip">{t().home.phoneSave[device]}</span>{/if}
+          </li>
+          <li>{t().home.phoneStep3[device]}</li>
+        </ol>
+        <p class="send">
+          <span>{t().home.sendTitle}</span>
+          <button class="btn ghost" onclick={sendToSelf}>{t().home.sendButton}</button>
+        </p>
+        {#if sentLink}<p class="small muted send-note">{t().home.sendCopied}</p>{/if}
+      {:else}
+        <ol class="steps">
+          <li>{t().home.step1[0]}<a href={EXPORT_URL} target="_blank" rel="noopener">{t().home.step1[1]}</a>{t().home.step1[2]}</li>
+          <li>{t().home.step2[0]}<strong>{t().home.step2[1]}</strong>{t().home.step2[2]}</li>
+          <li>{t().home.step3}</li>
+        </ol>
+      {/if}
 
       <label class="name">
         <span>{t().home.nameLabel}</span>
-        <input bind:value={name} placeholder={t().home.namePlaceholder} autocomplete="given-name" />
+        <input bind:value={name} oninput={saveName} placeholder={t().home.namePlaceholder} autocomplete="given-name" />
       </label>
 
       <label
@@ -287,7 +402,11 @@
         <input type="file" accept=".csv,text/csv" class="visually-hidden" onchange={(e) => handleFile((e.currentTarget as HTMLInputElement).files?.[0])} />
         <span class="slot" aria-hidden="true"></span>
         <span class="serif dropTitle">{t().home.dropTitle}</span>
-        <span>{t().home.dropText[0]}<code>goodreads_library_export.csv</code>{t().home.dropText[1]}</span>
+        {#if guide === "phone"}
+          <span>{t().home.dropTextTouch[0]}<code>goodreads_library_export.csv</code>{t().home.dropTextTouch[1]}</span>
+        {:else}
+          <span>{t().home.dropText[0]}<code>goodreads_library_export.csv</code>{t().home.dropText[1]}</span>
+        {/if}
       </label>
       {#if fileError}<p class="error">{t().home.errors[fileError]}</p>{/if}
     {/if}
@@ -330,6 +449,9 @@
   </header>
 
   <main class="recap">
+    {#if example}
+      <p class="notice example-note">{t().home.exampleNote} <a href="/" onclick={(e) => { e.preventDefault(); goHome(); }}>{t().app.makeOwn}</a></p>
+    {/if}
     {#if shareState === "done"}
       <p class="notice share-note">{data.all ? t().all.shareNote : t().app.shareNote(data.year)} <a href={shareUrl}>{shareUrl}</a></p>
     {:else if shareState === "error"}
@@ -436,6 +558,22 @@
   .dropTitle { font-size: 1.5rem; font-weight: 700; font-style: italic; }
   .drop code { font-size: 0.88em; background: var(--stock); padding: 0.05em 0.35em; border-radius: 4px; }
   .again { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .see-example { margin: -0.75rem 0 2rem; }
+  .guide-switch { display: inline-flex; margin-bottom: 1.25rem; border: 2px solid var(--ink); }
+  .guide-switch button { padding: 0.5rem 1rem; border: 0; background: transparent; font-weight: 600; cursor: pointer; }
+  .guide-switch button + button { border-inline-start: 2px solid var(--ink); }
+  .guide-switch button.on { background: var(--ink); color: var(--paper); }
+  .phone-steps { gap: 1rem; }
+  .open-goodreads { display: flex; justify-content: center; margin: 0.6rem 0 0.5rem; max-width: 22rem; }
+  .tip { display: block; margin-top: 0.35rem; font-size: 0.88rem; color: var(--ink-2); }
+  .send { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin: -0.5rem 0 1.75rem; color: var(--ink-2); }
+  .send .btn { padding: 0.4rem 0.9rem; font-size: 0.9rem; }
+  .send-note { margin: 0 0 1.25rem; max-width: 48ch; }
+  .inapp { margin: 0 0 2rem; padding: 1rem 1.25rem; background: var(--white); border: 3px solid var(--ink); border-inline-start-width: 12px; border-inline-start-color: var(--red); max-width: 40rem; }
+  .inapp p { margin: 0 0 0.5rem; }
+  .inapp-title { font-weight: 700; font-size: 1.15rem; }
+  .inapp-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+  .example-note { margin-bottom: 1.5rem; }
   .error { color: var(--error); max-width: 60ch; }
   .fine { margin-top: 2rem; max-width: 62ch; }
 
