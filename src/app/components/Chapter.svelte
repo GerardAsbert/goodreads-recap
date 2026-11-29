@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { siteHost } from "../lib/site";
   import { tick, type Snippet } from "svelte";
   import { t } from "../i18n/index.svelte";
 
@@ -14,7 +15,7 @@
   let el: HTMLElement;
   let saving = $state(false);
   let capturing = $state(false);
-  const host = typeof location !== "undefined" ? location.host : "";
+  const host = siteHost();
 
   async function saveImage() {
     saving = true;

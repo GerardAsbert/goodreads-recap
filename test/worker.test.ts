@@ -101,6 +101,10 @@ describe("worker", () => {
     const res = await worker.fetch(new Request("https://goodreads-recap.someone.workers.dev/r/abc123def0?x=1"), { ASSETS: assets } as any);
     expect(res.status).toBe(301);
     expect(res.headers.get("Location")).toBe("https://yearinbooks.app/r/abc123def0?x=1");
+    const example = await worker.fetch(new Request("https://goodreads-recap.someone.workers.dev/example"), { ASSETS: assets } as any);
+    expect(example.headers.get("Location")).toBe("https://yearinbooks.app/example");
+    const recapPage = await (await call("/recap", { ASSETS: assets })).text();
+    expect(recapPage).toContain("<title>Your year in books</title>");
     const api = await worker.fetch(new Request("https://goodreads-recap.someone.workers.dev/api/share/nosuchlink"), { CACHE: memoryKV() } as any);
     expect(api.status).toBe(404);
   });

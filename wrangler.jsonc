@@ -7,9 +7,10 @@
     // Any path that isn't a file (e.g. /u/156549304/2026) gets index.html,
     // and the page decides what to show.
     "not_found_handling": "single-page-application",
-    // The API, plus the home page and shared-recap pages (to fill in link-preview tags).
+    // The API, the home page and shared-recap pages (to fill in link-preview tags), and the
+    // other app pages (so the old workers.dev address redirects them to the domain).
     // Everything else is a free static request.
-    "run_worker_first": ["/api/*", "/r/*", "/"],
+    "run_worker_first": ["/api/*", "/r/*", "/", "/recap", "/recap/*", "/example"],
     "binding": "ASSETS"
   },
   // Burst limit on creating share links: 5 per minute per visitor, per Cloudflare location.

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { siteHost } from "../lib/site";
   // Story mode: the recap as a few phone-sized cards (9:16) you can tap through and save as images.
   import { onMount, tick } from "svelte";
   import type { Recap } from "../stats";
@@ -26,7 +27,7 @@
   const knownGender = $derived(authors.genderBooks.female + authors.genderBooks.male + authors.genderBooks["non-binary"]);
   const langs = $derived(recap.languages);
   const persona = $derived(t().awards.personas[recap.persona.main.id]);
-  const host = typeof location !== "undefined" ? location.host : "";
+  const host = siteHost();
 
   type CardId = "intro" | "numbers" | "rhythm" | "favourites" | "genres" | "authors" | "languages" | "colour" | "bingo" | "persona" | "outro";
   const cards = $derived(

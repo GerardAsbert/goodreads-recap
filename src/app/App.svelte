@@ -22,6 +22,7 @@
   import Bingo from "./chapters/Bingo.svelte";
   import Story from "./components/Story.svelte";
   import { chromeIntent, inAppBrowser, isTouchDevice, platform } from "./lib/device";
+  import { siteOrigin } from "./lib/site";
 
   const STORAGE_KEY = "year-in-books:library:v1";
   /** The name typed on the home page, kept while someone goes off to Goodreads for their export. */
@@ -218,7 +219,7 @@
 
   /** Opens the phone's share sheet (or copies the link) so the page can be finished on a computer. */
   async function sendToSelf() {
-    const url = `${location.origin}/`;
+    const url = `${siteOrigin()}/`;
     if (navigator.share) {
       try {
         await navigator.share({ title: t().app.brand, text: t().home.sendText, url });
@@ -299,7 +300,7 @@
       const title = data.all ? t().all.title(data.user.name) : t().app.titleShared(data.user.name, data.year);
       const description = t().app.previewDesc(t().common.books(g.books), t().common.pages(g.pages));
       const id = await shareRecap(data, { title, description });
-      shareUrl = `${location.origin}/r/${id}`;
+      shareUrl = `${siteOrigin()}/r/${id}`;
       shareState = "done";
       await navigator.clipboard?.writeText(shareUrl).then(() => (copied = true)).catch(() => {});
       setTimeout(() => (copied = false), 2500);

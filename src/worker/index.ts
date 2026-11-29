@@ -14,6 +14,7 @@
 import { parseBookPage } from "./bookpage";
 import { lookupAuthors } from "./wikidata";
 import type { ApiError, AuthorInfo, BookDetails, SharePreview } from "../shared/types";
+import { SITE_HOST } from "../shared/site";
 
 export interface Env {
   /** KV namespace: long-lived cache for book pages and authors, plus shared recaps. */
@@ -46,9 +47,6 @@ const BROWSER_HEADERS = {
   Accept: "text/html,application/xhtml+xml",
   "Accept-Language": "en-US,en;q=0.9",
 };
-
-/** The site's domain. Pages opened on the old workers.dev address are redirected here. */
-const SITE_HOST = "yearinbooks.app";
 
 const IMAGE_HOSTS = ["i.gr-assets.com", "s.gr-assets.com", "images-na.ssl-images-amazon.com", "m.media-amazon.com"];
 
@@ -328,6 +326,8 @@ export default {
           return Response.redirect(`https://${SITE_HOST}${url.pathname}${url.search}`, 301);
         }
         const shared = url.pathname.match(/^\/r\/([a-z0-9]{6,20})\/?$/);
+        // Other app pages (/recap, /example) are the app shell; the Worker only sees them to
+        // redirect the workers.dev address above.
         if (request.method === "GET" && (url.pathname === "/" || shared)) return await handlePage(request, env, url, shared?.[1] ?? null);
         return env.ASSETS ? env.ASSETS.fetch(request) : fail(404, "not_found", "Not found.");
       }
