@@ -162,4 +162,12 @@ describe("stats", () => {
     expect(g.placeNames.find((p) => p.name === "Spain")?.real).toBe(true);
     expect(g.placeNames.find((p) => p.name === "Middle-earth")?.real).toBe(false);
   });
+
+  it("points at the book that has waited longest on Want to Read", () => {
+    const old = book({ title: "Ulysses", dateAdded: "2019-03-12" });
+    const r = toRead(data([], { toReadOldest: old }));
+    expect(r.longestWait?.book.title).toBe("Ulysses");
+    expect(r.longestWait!.days).toBeGreaterThan(365 * 7);
+    expect(toRead(data([])).longestWait).toBeNull();
+  });
 });

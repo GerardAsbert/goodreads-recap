@@ -376,6 +376,11 @@ export const en = {
     addedOn: (date: string) => `added ${date}`,
     waited: (days: number) =>
       `waited ${days >= 730 ? `${Math.floor(days / 365)} years` : days >= 365 ? "over a year" : days >= 60 ? `${Math.round(days / 30)} months` : pl(days, "day", "days")}`,
+    nudge: "The one that's been waiting longest",
+    nudgeSince: (date: string) => `on your Want to Read shelf since ${date}`,
+    nudgeText: "It has been very patient with you. Maybe it's time to finally pick it up?",
+    stillWaiting: (days: number) =>
+      `waiting ${days >= 730 ? `${Math.floor(days / 365)} years` : days >= 365 ? "over a year" : days >= 60 ? `${Math.round(days / 30)} months` : pl(days, "day", "days")}`,
     dnf: "Did not finish",
     dnfNote: "Life's too short.",
     favourites: (name: string) => `Added to “${name}”`,

@@ -20,6 +20,8 @@ export interface RecapData {
   books: Book[];
   /** Books added to Want to Read in `year`. */
   toReadAdded: Book[] | null;
+  /** The book that has been on Want to Read the longest (added by the end of `year`). Missing in old shared links. */
+  toReadOldest?: Book | null;
   /** Books on a did-not-finish shelf added in `year` (null if there's no such shelf). */
   dnf: Book[] | null;
   details: Record<string, BookDetails | null>;
@@ -147,6 +149,10 @@ export async function buildRecap(library: Library, which: number | "all", name: 
     readAll: readAllEnriched,
     books,
     toReadAdded: all ? null : library.books.filter((b) => b.shelves.includes("to-read") && added(b)),
+    toReadOldest:
+      library.books
+        .filter((b) => b.shelves.includes("to-read") && b.dateAdded && (all || b.dateAdded.slice(0, 4) <= String(year)))
+        .sort((a, b) => a.dateAdded!.localeCompare(b.dateAdded!))[0] ?? null,
     dnf: dnfShelf ? library.books.filter((b) => b.shelves.includes(dnfShelf.slug) && added(b)) : null,
     details,
     authors,
@@ -166,6 +172,7 @@ export async function shareRecap(data: RecapData): Promise<string> {
     ...data,
     readAll: data.readAll.map((b) => (data.all || readInYear(b, data.year) ? b : { ...b, review: null })),
     toReadAdded: data.toReadAdded?.map((b) => ({ ...b, review: null })) ?? null,
+    toReadOldest: data.toReadOldest ? { ...data.toReadOldest, review: null } : null,
     dnf: data.dnf?.map((b) => ({ ...b, review: null })) ?? null,
   };
   const { id } = await getJson<{ id: string }>("/api/share", {

@@ -391,6 +391,11 @@ export const ca: Dict = {
     addedOn: (date) => `afegit el ${date}`,
     waited: (days) =>
       `ha esperat ${days >= 730 ? `${Math.floor(days / 365)} anys` : days >= 365 ? "més d'un any" : days >= 60 ? `${Math.round(days / 30)} mesos` : pl(days, "dia", "dies")}`,
+    nudge: "El que fa més temps que t'espera",
+    nudgeSince: (date) => `a la teva llista de pendents des del ${date}`,
+    nudgeText: "Ha tingut molta paciència amb tu. Potser ja és hora de llegir-lo?",
+    stillWaiting: (days) =>
+      `espera fa ${days >= 730 ? `${Math.floor(days / 365)} anys` : days >= 365 ? "més d'un any" : days >= 60 ? `${Math.round(days / 30)} mesos` : pl(days, "dia", "dies")}`,
     dnf: "No acabats",
     dnfNote: "La vida és massa curta.",
     favourites: (name) => `Afegits a «${name}»`,

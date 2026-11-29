@@ -679,8 +679,14 @@ export function toRead(data: RecapData) {
   const favShelf = data.shelves.find((s) => FAVOURITE_SHELF.test(s.slug));
   const favourites = favShelf ? books.filter((b) => b.shelves.includes(favShelf.slug) || b.shelves.includes(favShelf.name)) : [];
 
+  // The book that has waited longest on Want to Read, and is still waiting.
+  const oldest = data.toReadOldest ?? null;
+  const oldestAdded = fullDate(oldest?.dateAdded);
+  const longestWait = oldest && oldestAdded ? { book: oldest, days: Math.max(0, days(oldestAdded, new Date())) } : null;
+
   return {
     waits: waits.slice(0, 3),
+    longestWait,
     patient: waits.length,
     added: data.toReadAdded?.length ?? null,
     read: books.length,
