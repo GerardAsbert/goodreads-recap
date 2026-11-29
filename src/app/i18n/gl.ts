@@ -76,6 +76,10 @@ export const gl: Dict = {
     makeOwn: "Fai o teu",
     shareNote: (year) => `Calquera persoa con esta ligazón poderá ver este resumo, incluídas as túas recensións de ${year}:`,
     shareError: "Agora non se puido crear a ligazón. Téntao de novo nun minuto.",
+    shareLimited: "Creáronse moitas ligazóns hai pouco. Téntao de novo dentro dun anaco.",
+    shareTooBig: "Este resumo é demasiado grande para compartilo cunha ligazón. Proba a compartir un só ano en vez de «Todos os anos».",
+    /** Description shown when a shared link is previewed in a chat app. */
+    previewDesc: (books: string, pages: string) => `${books} e ${pages}. Mira o resumo completo ou fai o teu coa exportación de Goodreads.`,
     hero: (name) => (name ? ["O", `de ${name}`] : ["O teu", ""]),
     heroSub: (n) => `${pl(n, "libro", "libros")}, no andel na orde en que os remataches. Os lombos máis altos e grosos son libros máis longos.`,
     noBooks: (year) => `Ningún libro ten «data de lectura» en ${year}. Escolle outro ano arriba.`,

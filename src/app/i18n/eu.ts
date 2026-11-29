@@ -102,6 +102,10 @@ export const eu: Dict = {
     makeOwn: "Egin zurea",
     shareNote: (year) => `Esteka hau duen edonork ikus dezake laburpen hau, zure ${ko(year)} iruzkinak barne:`,
     shareError: "Ezin izan da esteka sortu orain. Saiatu berriro minutu batean.",
+    shareLimited: "Esteka asko sortu dira azkenaldian. Saiatu berriro geroxeago.",
+    shareTooBig: "Laburpen hau handiegia da esteka batekin partekatzeko. Saiatu urte bakar bat partekatzen «Urte guztiak» aukeraren ordez.",
+    /** Description shown when a shared link is previewed in a chat app. */
+    previewDesc: (books: string, pages: string) => `${books} eta ${pages}. Ikusi laburpen osoa, edo egin zurea Goodreadseko esportazioarekin.`,
     hero: (name) => (name ? [gen(name), "liburuetan"] : ["Zure", "liburuetan"]),
     heroSub: (n) => `${pl(n, "liburu")}, apalean amaitu zenituen ordenan. Bizkar altuago eta lodiagoak liburu luzeagoak dira.`,
     noBooks: (year) => `${an(year)} ez dago «irakurtze-data» duen libururik. Aukeratu beste urte bat goian.`,

@@ -84,6 +84,10 @@ export const tr: Dict = {
     makeOwn: "Kendininkini yap",
     shareNote: (year) => `Bu bağlantıya sahip herkes, ${year} yılındaki eleştirilerin dahil bu özeti görebilir:`,
     shareError: "Şu an bağlantı oluşturulamadı. Bir dakika sonra tekrar dene.",
+    shareLimited: "Son zamanlarda çok fazla bağlantı oluşturuldu. Biraz sonra tekrar dene.",
+    shareTooBig: "Bu özet bağlantıyla paylaşmak için çok büyük. “Tüm yıllar” yerine tek bir yılı paylaşmayı dene.",
+    /** Description shown when a shared link is previewed in a chat app. */
+    previewDesc: (books: string, pages: string) => `${books} ve ${pages}. Özetin tamamına göz at ya da Goodreads dışa aktarımınla kendi özetini oluştur.`,
     hero: (name) => (name ? [gen(name), "yılı"] : ["Senin", "yılın"]),
     heroSub: (n) => `${pl(n, "kitap")}, bitirdiğin sırayla rafta. Daha uzun ve kalın sırtlar daha uzun kitaplar.`,
     noBooks: (year) => `${year} yılında “okunma tarihi” olan kitap yok. Yukarıdan başka bir yıl seç.`,

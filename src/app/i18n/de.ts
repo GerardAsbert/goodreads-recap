@@ -78,6 +78,10 @@ export const de: Dict = {
     makeOwn: "Mach deinen eigenen",
     shareNote: (year) => `Jeder mit diesem Link kann diesen Rückblick sehen, auch deine Rezensionen aus ${year}:`,
     shareError: "Der Link konnte gerade nicht erstellt werden. Versuch es in einer Minute noch mal.",
+    shareLimited: "In letzter Zeit wurden sehr viele Links erstellt. Versuch es etwas später noch mal.",
+    shareTooBig: "Dieser Rückblick ist zu groß, um ihn als Link zu teilen. Versuch, ein einzelnes Jahr statt „Alle Jahre“ zu teilen.",
+    /** Description shown when a shared link is previewed in a chat app. */
+    previewDesc: (books: string, pages: string) => `${books} und ${pages}. Sieh dir den ganzen Rückblick an oder erstell deinen eigenen aus deinem Goodreads-Export.`,
     hero: (name) => (name ? [gen(name), "in Büchern"] : ["Dein", "in Büchern"]),
     heroSub: (n) => `${pl(n, "Buch", "Bücher")}, in der Reihenfolge, in der du sie beendet hast. Höhere und dickere Buchrücken sind längere Bücher.`,
     noBooks: (year) => `Kein Buch hat ein „Gelesen am“ im Jahr ${year}. Wähle oben ein anderes Jahr.`,

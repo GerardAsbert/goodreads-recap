@@ -96,6 +96,10 @@ export const ar: Dict = {
     makeOwn: "اصنع ملخصك",
     shareNote: (year) => `يمكن لأي شخص لديه هذا الرابط أن يرى هذا الملخص، بما في ذلك مراجعاتك في ${year}:`,
     shareError: "تعذّر إنشاء رابط الآن. حاول مجددًا بعد دقيقة.",
+    shareLimited: "أُنشئت روابط كثيرة مؤخرًا. حاول مجددًا بعد قليل.",
+    shareTooBig: "هذا الملخص أكبر من أن يُشارك برابط. جرّب مشاركة سنة واحدة بدلًا من «كل السنوات».",
+    /** Description shown when a shared link is previewed in a chat app. */
+    previewDesc: (books: string, pages: string) => `${books} و${pages}. اطّلع على الملخص كاملًا، أو أنشئ ملخصك من ملف تصدير Goodreads.`,
     hero: (name) => (name ? ["عام", `مع الكتب · ${name}`] : ["عامك", "مع الكتب"]),
     heroSub: (n) => `${books(n)}، مرتبة على الرف بترتيب إنهائها. الكعوب الأطول والأسمك كتب أطول.`,
     noBooks: (year) => `لا يوجد كتاب له «تاريخ قراءة» في ${year}. اختر سنة أخرى في الأعلى.`,

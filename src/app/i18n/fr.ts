@@ -78,6 +78,10 @@ export const fr: Dict = {
     makeOwn: "Créer le tien",
     shareNote: (year) => `Toute personne ayant ce lien peut voir ce bilan, y compris tes critiques de ${year} :`,
     shareError: "Impossible de créer un lien pour l’instant. Réessaie dans une minute.",
+    shareLimited: "Beaucoup de liens ont été créés récemment. Réessaie un peu plus tard.",
+    shareTooBig: "Ce bilan est trop volumineux pour être partagé par lien. Essaie de partager une seule année plutôt que « Toutes les années ».",
+    /** Description shown when a shared link is previewed in a chat app. */
+    previewDesc: (books: string, pages: string) => `${books} et ${pages}. Découvre le bilan complet, ou crée le tien à partir de ton export Goodreads.`,
     hero: (name) => (name ? ["L’année", de(name)] : ["Ton", ""]),
     heroSub: (n) => `${pl(n, "livre", "livres")}, rangés dans l’ordre où tu les as finis. Les dos plus hauts et plus épais sont des livres plus longs.`,
     noBooks: (year) => `Aucun livre n’a de « date de lecture » en ${year}. Choisis une autre année en haut.`,

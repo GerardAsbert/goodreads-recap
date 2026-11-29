@@ -7,20 +7,37 @@
 //   GET  /api/img?u=<cover url>      same-origin cover images (for "Save image")
 //   POST /api/share                  stores a recap snapshot the reader chose to share
 //   GET  /api/share/<id>             reads it back
+//
+// It also serves "/" and "/r/<id>" itself, to fill in the link-preview tags (title,
+// description, absolute image URL) that chat apps read when someone pastes a link.
 
 import { parseBookPage } from "./bookpage";
 import { lookupAuthors } from "./wikidata";
-import type { ApiError, AuthorInfo, BookDetails } from "../shared/types";
+import type { ApiError, AuthorInfo, BookDetails, SharePreview } from "../shared/types";
 
 export interface Env {
   /** KV namespace: long-lived cache for book pages and authors, plus shared recaps. */
   CACHE?: KVNamespace;
+  /** The built frontend, used to serve index.html with preview tags filled in. */
+  ASSETS?: Fetcher;
+  /** Short burst limit on creating share links (see wrangler.jsonc). */
+  SHARE_LIMITER?: RateLimit;
 }
 
 const MAX_BOOKS_PER_CALL = 4;
 const MAX_AUTHORS_PER_CALL = 60;
-const MAX_SHARE_BYTES = 4_000_000;
 const DAY = 86400;
+/*
+  Share limits. Recaps arrive gzipped. A typical recap is well under 100 KB; an extreme
+  3,000-book library with a long review on every book is about 4 MB, so it still fits.
+  The daily caps bound what a script could store: per visitor, and overall as a backstop
+  for the hosting bill.
+*/
+const MAX_SHARE_GZ_BYTES = 5_000_000;
+const MAX_SHARE_JSON_BYTES = 40_000_000;
+const SHARES_PER_IP_PER_DAY = 20;
+const SHARES_PER_DAY = 3000;
+const SHARE_TTL = 400 * DAY;
 const CACHE_VERSION = "v3";
 
 const BROWSER_HEADERS = {
@@ -157,35 +174,157 @@ function newId(): string {
   return [...bytes].map((b) => alphabet[b % alphabet.length]).join("");
 }
 
+type ShareMeta = { gz: 1 } & Partial<SharePreview>;
+
+async function gzipBytes(text: string): Promise<ArrayBuffer> {
+  return new Response(new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
+}
+
+/** Gunzips, giving up (null) on bad data or once the output passes `max` bytes. */
+async function gunzipText(bytes: ArrayBuffer, max: number): Promise<string | null> {
+  try {
+    const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip")).getReader();
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > max) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+    const out = new Uint8Array(size);
+    let at = 0;
+    for (const c of chunks) {
+      out.set(c, at);
+      at += c.byteLength;
+    }
+    return new TextDecoder().decode(out);
+  } catch {
+    return null;
+  }
+}
+
+/** Keeps the preview short enough for KV metadata (1 KB) and free of control characters. */
+function cleanPreview(p: unknown): SharePreview | null {
+  if (!p || typeof p !== "object") return null;
+  const tidy = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : "");
+  const preview = { title: tidy((p as any).title, 120), description: tidy((p as any).description, 280) };
+  while (new TextEncoder().encode(JSON.stringify(preview)).byteLength > 900) preview.description = preview.description.slice(0, -20);
+  return preview.title ? preview : null;
+}
+
+async function bumpCounter(kv: KVNamespace, key: string, current: number) {
+  await kv.put(key, String(current + 1), { expirationTtl: 2 * DAY }).catch(() => {});
+}
+
 async function handleShareCreate(request: Request, env: Env): Promise<Response> {
   if (!env.CACHE) return fail(503, "unavailable", "Sharing isn't set up on this server yet.");
-  const body = await request.text();
-  if (body.length > MAX_SHARE_BYTES) return fail(413, "bad_input", "This recap is too big to share.");
+  const kv = env.CACHE;
+  const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
+
+  // Bursts first (cheap, no storage), then the daily caps.
+  if (env.SHARE_LIMITER && !(await env.SHARE_LIMITER.limit({ key: ip })).success) {
+    return fail(429, "rate_limited", "Too many links in a short time.");
+  }
+  const day = new Date().toISOString().slice(0, 10);
+  const ipKey = `quota:share:${day}:${ip}`;
+  const allKey = `quota:share:${day}:all`;
+  const [ipCount, allCount] = await Promise.all([ipKey, allKey].map(async (k) => Number((await kv.get(k).catch(() => null)) ?? 0)));
+  if (ipCount >= SHARES_PER_IP_PER_DAY || allCount >= SHARES_PER_DAY) {
+    return fail(429, "rate_limited", "Too many links today.");
+  }
+
+  const gzipped = (request.headers.get("Content-Type") ?? "").includes("gzip");
+  const limit = gzipped ? MAX_SHARE_GZ_BYTES : MAX_SHARE_JSON_BYTES;
+  if (Number(request.headers.get("Content-Length") ?? 0) > limit) return fail(413, "too_big", "This recap is too big to share.");
+  const raw = await request.arrayBuffer();
+  if (raw.byteLength > limit) return fail(413, "too_big", "This recap is too big to share.");
+
+  const text = gzipped ? await gunzipText(raw, MAX_SHARE_JSON_BYTES) : new TextDecoder().decode(raw);
+  if (text == null) return fail(400, "bad_input", "Invalid recap.");
   let parsed: any;
   try {
-    parsed = JSON.parse(body);
+    parsed = JSON.parse(text);
   } catch {
     return fail(400, "bad_input", "Invalid recap.");
   }
   if (!parsed || typeof parsed.year !== "number" || !Array.isArray(parsed.readAll)) {
     return fail(400, "bad_input", "Invalid recap.");
   }
+  const stored = gzipped ? raw : await gzipBytes(text);
+  if (stored.byteLength > MAX_SHARE_GZ_BYTES) return fail(413, "too_big", "This recap is too big to share.");
+
   const id = newId();
-  await env.CACHE.put(`share:${id}`, body, { expirationTtl: 400 * DAY });
+  const meta: ShareMeta = { gz: 1, ...cleanPreview(parsed.preview) };
+  await kv.put(`share:${id}`, stored, { expirationTtl: SHARE_TTL, metadata: meta });
+  await Promise.all([bumpCounter(kv, ipKey, ipCount), bumpCounter(kv, allKey, allCount)]);
   return json({ id });
 }
 
 async function handleShareGet(id: string, env: Env): Promise<Response> {
   if (!env.CACHE) return fail(503, "unavailable", "Sharing isn't set up on this server yet.");
-  const body = await env.CACHE.get(`share:${id}`);
-  if (!body) return fail(404, "not_found", "This recap link doesn't exist or has expired.");
+  const { value, metadata } = await env.CACHE.getWithMetadata<ShareMeta>(`share:${id}`, "stream");
+  if (!value) return fail(404, "not_found", "This recap link doesn't exist or has expired.");
+  // Links made before compression was added are stored as plain JSON.
+  const body = metadata?.gz ? value.pipeThrough(new DecompressionStream("gzip")) : value;
   return new Response(body, { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+}
+
+const escapeAttr = (s: string) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/** Sets a <meta> tag's content in index.html, matched by its name or property attribute. */
+function setMeta(html: string, attr: "name" | "property", key: string, value: string): string {
+  const re = new RegExp(`(<meta\\s+${attr}="${key.replace(/[:.]/g, "\\$&")}"\\s+content=")[^"]*(")`);
+  return html.replace(re, (_, a, b) => a + escapeAttr(value) + b);
+}
+
+/** Serves index.html with absolute preview-image and page URLs, and a shared recap's own title. */
+async function handlePage(request: Request, env: Env, url: URL, shareId: string | null): Promise<Response> {
+  if (!env.ASSETS) return fail(404, "not_found", "Not found.");
+  const asset = await env.ASSETS.fetch(new Request(new URL("/", url), { headers: request.headers }));
+  if (!asset.ok || !(asset.headers.get("Content-Type") ?? "").includes("text/html")) return asset;
+  let html = await asset.text();
+
+  let preview: Partial<SharePreview> = {};
+  if (shareId && env.CACHE) {
+    const hit = await env.CACHE.getWithMetadata<ShareMeta>(`share:${shareId}`, "stream").catch(() => null);
+    await hit?.value?.cancel().catch(() => {});
+    preview = hit?.metadata ?? {};
+  }
+  const image = `${url.origin}/og.png`;
+  html = setMeta(html, "property", "og:image", image);
+  html = setMeta(html, "name", "twitter:image", image);
+  html = setMeta(html, "property", "og:url", url.origin + url.pathname);
+  if (preview.title) {
+    html = html.replace(/<title>[^<]*<\/title>/, `<title>${escapeAttr(preview.title)}</title>`);
+    html = setMeta(html, "property", "og:title", preview.title);
+    html = setMeta(html, "name", "twitter:title", preview.title);
+  }
+  if (preview.description) {
+    html = setMeta(html, "name", "description", preview.description);
+    html = setMeta(html, "property", "og:description", preview.description);
+    html = setMeta(html, "name", "twitter:description", preview.description);
+  }
+  const headers = new Headers(asset.headers);
+  headers.delete("Content-Length");
+  headers.delete("ETag");
+  headers.set("Cache-Control", "public, max-age=300");
+  return new Response(html, { status: 200, headers });
 }
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     try {
+      if (!url.pathname.startsWith("/api/")) {
+        const shared = url.pathname.match(/^\/r\/([a-z0-9]{6,20})\/?$/);
+        if (request.method === "GET" && (url.pathname === "/" || shared)) return await handlePage(request, env, url, shared?.[1] ?? null);
+        return env.ASSETS ? env.ASSETS.fetch(request) : fail(404, "not_found", "Not found.");
+      }
       if (request.method === "POST") {
         if (url.pathname === "/api/authors") return await handleAuthors(request, env);
         if (url.pathname === "/api/share") return await handleShareCreate(request, env);

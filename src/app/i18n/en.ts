@@ -76,6 +76,10 @@ export const en = {
     makeOwn: "Make your own",
     shareNote: (year: number) => `Anyone with this link can see this recap, including your reviews from ${year}:`,
     shareError: "Couldn't create a link right now. Try again in a minute.",
+    shareLimited: "Too many links have been created recently. Try again in a little while.",
+    shareTooBig: "This recap is too big to share as a link. Try sharing a single year instead of “All years”.",
+    /** Description shown when a shared link is previewed in a chat app. */
+    previewDesc: (books: string, pages: string) => `${books} and ${pages}. See the full recap, or make your own from your Goodreads export.`,
     /** Hero title around the year: [before, after]. */
     hero: (name: string | null): [string, string] => [name ? `${name}’s` : "Your", ""],
     heroSub: (n: number) => `${pl(n, "book", "books")}, shelved in the order they were finished. Taller and thicker spines are longer books.`,

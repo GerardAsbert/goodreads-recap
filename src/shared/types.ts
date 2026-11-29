@@ -84,7 +84,13 @@ export interface AuthorInfo {
   matchedBy: "goodreads-id" | "name" | null;
 }
 
+/** What a shared link shows when it is previewed in a chat app (stored next to the recap). */
+export interface SharePreview {
+  title: string;
+  description: string;
+}
+
 export interface ApiError {
-  error: "bad_input" | "upstream" | "not_found" | "unavailable";
+  error: "bad_input" | "upstream" | "not_found" | "unavailable" | "rate_limited" | "too_big";
   message: string;
 }

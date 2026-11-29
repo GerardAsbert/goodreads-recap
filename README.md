@@ -40,6 +40,8 @@ Cloudflare Worker ──▶ goodreads.com/book/show/<id>  (cover, genres, editio
 - The export is parsed in the browser and kept in local storage on that device. It is never uploaded unless the reader clicks **Share**; then a snapshot of that recap (with reviews from that year only, and never private notes) is stored for 400 days.
 - Authors are matched on Wikidata by their **Goodreads author ID** (property P2963, taken from the book page), which is exact. Authors without that link fall back to an exact name match. Nothing is inferred from names.
 - Small requests keep each Worker call inside the Cloudflare free plan's CPU limit.
+- Shared recaps are gzipped in the browser and stored compressed (at most 5 MB compressed; a typical recap is under 100 KB). Creating links is limited to 5 a minute and 20 a day per visitor, and 3,000 a day in total, so a script can't fill the storage. The numbers are at the top of `src/worker/index.ts` and in `ratelimits` in `wrangler.jsonc`.
+- Link previews: `index.html` carries Open Graph and Twitter tags, and the Worker serves `/` and `/r/<id>` itself to make the image URL absolute and give each shared recap its own title and description (written in the sharer's language when they create the link). The preview image is `public/og.png`, 1200×630.
 
 ## API
 
@@ -48,7 +50,8 @@ Cloudflare Worker ──▶ goodreads.com/book/show/<id>  (cover, genres, editio
 | `GET /api/books?ids=1,2,3` | Details from up to 4 book pages |
 | `POST /api/authors` with `[{goodreadsId, name}]` | Wikidata facts for up to 60 authors |
 | `GET /api/img?u=` | Cover images served from our own domain (needed for "Save image") |
-| `POST /api/share` / `GET /api/share/<id>` | Store / read a shared recap |
+| `POST /api/share` / `GET /api/share/<id>` | Store a shared recap (gzipped JSON, with a `preview` title and description) / read it back as JSON |
+| `GET /` and `GET /r/<id>` | The app's page with link-preview tags filled in |
 
 ## Project layout
 

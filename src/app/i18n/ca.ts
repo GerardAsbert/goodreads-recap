@@ -96,6 +96,10 @@ export const ca: Dict = {
     makeOwn: "Fes el teu",
     shareNote: (year) => `Qualsevol persona amb aquest enllaç podrà veure aquest resum, incloses les teves ressenyes del ${year}:`,
     shareError: "Ara mateix no s'ha pogut crear l'enllaç. Torna-ho a provar d'aquí a un minut.",
+    shareLimited: "S'han creat molts enllaços fa poc. Torna-ho a provar d'aquí a una estona.",
+    shareTooBig: "Aquest resum és massa gran per compartir-lo amb un enllaç. Prova de compartir un sol any en lloc de «Tots els anys».",
+    /** Description shown when a shared link is previewed in a chat app. */
+    previewDesc: (books: string, pages: string) => `${books} i ${pages}. Mira el resum sencer o fes-te el teu amb l'exportació de Goodreads.`,
     hero: (name) => (name ? ["El", `de ${name}`] : ["El teu", ""]),
     heroSub: (n) => `${pl(n, "llibre", "llibres")}, a la prestatgeria en l'ordre en què els vas acabar. Els lloms més alts i gruixuts són llibres més llargs.`,
     noBooks: (year) => `Cap llibre té «data de lectura» el ${year}. Tria un altre any a dalt.`,

@@ -5,18 +5,39 @@ import worker from "../src/worker/index";
 const bookHtml = readFileSync(new URL("./fixtures/book-page.html", import.meta.url), "utf8");
 
 function memoryKV() {
-  const store = new Map<string, string>();
+  const store = new Map<string, { value: string | ArrayBuffer; metadata?: unknown }>();
+  const asText = (v: string | ArrayBuffer) => (typeof v === "string" ? v : new TextDecoder().decode(v));
   return {
     store,
     async get(k: string, type?: string) {
-      const v = store.get(k);
-      return v == null ? null : type === "json" ? JSON.parse(v) : v;
+      const hit = store.get(k);
+      if (!hit) return null;
+      return type === "json" ? JSON.parse(asText(hit.value)) : asText(hit.value);
     },
-    async put(k: string, v: string) {
-      store.set(k, v);
+    async getWithMetadata(k: string) {
+      const hit = store.get(k);
+      if (!hit) return { value: null, metadata: null };
+      return { value: new Blob([hit.value]).stream(), metadata: hit.metadata ?? null };
+    },
+    async put(k: string, value: string | ArrayBuffer, opts?: { metadata?: unknown }) {
+      store.set(k, { value, metadata: opts?.metadata });
     },
   };
 }
+const gzip = (text: string) => new Response(new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
+const postShare = async (env: any, recap: unknown, headers: Record<string, string> = {}) =>
+  call("/api/share", env, { method: "POST", headers: { "Content-Type": "application/gzip", ...headers }, body: await gzip(JSON.stringify(recap)) });
+const INDEX = `<!doctype html><html><head><title>Your year in books</title>
+<meta name="description" content="Default description" />
+<meta property="og:title" content="Your year in books" />
+<meta property="og:description" content="Default description" />
+<meta property="og:url" content="/" />
+<meta property="og:image" content="/og.png" />
+<meta name="twitter:title" content="Your year in books" />
+<meta name="twitter:description" content="Default description" />
+<meta name="twitter:image" content="/og.png" />
+</head><body></body></html>`;
+const assets = { fetch: async () => new Response(INDEX, { headers: { "Content-Type": "text/html; charset=utf-8" } }) };
 const call = (path: string, env: any = {}, init?: RequestInit) => worker.fetch(new Request(`https://example.com${path}`, init), env);
 
 afterEach(() => vi.restoreAllMocks());
@@ -32,20 +53,64 @@ describe("worker", () => {
     expect(spy).toHaveBeenCalledTimes(1);
   });
 
-  it("shares a recap and reads it back", async () => {
+  it("shares a gzipped recap, keeps its preview, and reads it back as JSON", async () => {
     const env = { CACHE: memoryKV() };
-    const res = await call("/api/share", env, { method: "POST", body: JSON.stringify({ year: 2026, readAll: [] }) });
+    const recap = { year: 2026, readAll: [{ title: "Dune" }], preview: { title: "Gerard’s 2026 in books", description: "38 books and 11,845 pages." } };
+    const res = await postShare(env, recap);
     const { id } = (await res.json()) as { id: string };
     expect(id).toMatch(/^[a-z0-9]{10}$/);
+    expect(env.CACHE.store.get(`share:${id}`)!.metadata).toEqual({ gz: 1, title: "Gerard’s 2026 in books", description: "38 books and 11,845 pages." });
     const back = await call(`/api/share/${id}`, env);
-    expect(await back.json()).toEqual({ year: 2026, readAll: [] });
+    expect(await back.json()).toEqual(recap);
     expect((await call("/api/share/doesnotexist", env)).status).toBe(404);
   });
 
-  it("rejects invalid shares and unknown routes", async () => {
+  it("still accepts plain JSON and reads links stored before compression", async () => {
     const env = { CACHE: memoryKV() };
+    const res = await call("/api/share", env, { method: "POST", body: JSON.stringify({ year: 2025, readAll: [] }) });
+    const { id } = (await res.json()) as { id: string };
+    expect(await (await call(`/api/share/${id}`, env)).json()).toEqual({ year: 2025, readAll: [] });
+    env.CACHE.store.set("share:oldlink123", { value: JSON.stringify({ year: 2024, readAll: [] }) });
+    expect(await (await call("/api/share/oldlink123", env)).json()).toEqual({ year: 2024, readAll: [] });
+  });
+
+  it("limits how many links one visitor can create", async () => {
+    const env = { CACHE: memoryKV() };
+    const ip = { "CF-Connecting-IP": "203.0.113.9" };
+    for (let i = 0; i < 20; i++) expect((await postShare(env, { year: 2026, readAll: [] }, ip)).status).toBe(200);
+    const blocked = await postShare(env, { year: 2026, readAll: [] }, ip);
+    expect(blocked.status).toBe(429);
+    expect(((await blocked.json()) as any).error).toBe("rate_limited");
+    expect((await postShare(env, { year: 2026, readAll: [] }, { "CF-Connecting-IP": "198.51.100.1" })).status).toBe(200);
+    const burst = { CACHE: memoryKV(), SHARE_LIMITER: { limit: async () => ({ success: false }) } };
+    expect((await postShare(burst, { year: 2026, readAll: [] })).status).toBe(429);
+  });
+
+  it("rejects oversized, corrupt and invalid shares", async () => {
+    const env = { CACHE: memoryKV() };
+    const huge = await call("/api/share", env, { method: "POST", headers: { "Content-Type": "application/gzip" }, body: new Uint8Array(5_100_000) });
+    expect(huge.status).toBe(413);
+    expect(((await huge.json()) as any).error).toBe("too_big");
+    expect((await call("/api/share", env, { method: "POST", headers: { "Content-Type": "application/gzip" }, body: "not gzip" })).status).toBe(400);
     expect((await call("/api/share", env, { method: "POST", body: "{}" })).status).toBe(400);
     expect((await call("/api/shelf?user=1")).status).toBe(404);
+    expect((await call("/api/debug?book=1")).status).toBe(404);
+  });
+
+  it("fills in link-preview tags for the home page and shared recaps", async () => {
+    const env = { CACHE: memoryKV(), ASSETS: assets };
+    const home = await (await call("/", env)).text();
+    expect(home).toContain('<meta property="og:image" content="https://example.com/og.png" />');
+    expect(home).toContain('<meta property="og:title" content="Your year in books" />');
+    const { id } = (await (await postShare(env, { year: 2026, readAll: [], preview: { title: 'Ana "A" <b>’s 2026', description: "12 books & 3,000 pages." } })).json()) as { id: string };
+    const page = await call(`/r/${id}`, env);
+    const html = await page.text();
+    expect(html).toContain("<title>Ana &quot;A&quot; &lt;b&gt;’s 2026</title>");
+    expect(html).toContain('<meta property="og:title" content="Ana &quot;A&quot; &lt;b&gt;’s 2026" />');
+    expect(html).toContain('<meta name="twitter:description" content="12 books &amp; 3,000 pages." />');
+    expect(html).toContain(`<meta property="og:url" content="https://example.com/r/${id}" />`);
+    const unknown = await (await call("/r/nosuchlink", env)).text();
+    expect(unknown).toContain('<meta property="og:title" content="Your year in books" />');
   });
 
   it("only proxies images from Goodreads hosts", async () => {

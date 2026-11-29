@@ -3,7 +3,7 @@
 // Wikidata (author facts). Enrichment failures never break the recap; those stats
 // just show as unavailable.
 
-import type { ApiError, AuthorInfo, Book, BookDetails, ShelfInfo } from "../shared/types";
+import type { ApiError, AuthorInfo, Book, BookDetails, SharePreview, ShelfInfo } from "../shared/types";
 import { readInYear } from "../shared/year";
 import type { Library } from "./csv";
 import { readNextCandidates } from "./stats/extras";
@@ -177,7 +177,7 @@ export async function buildRecap(library: Library, which: number | "all", name: 
  * Stores a snapshot of the recap so it can be opened from a link.
  * Reviews are kept only for the recap year; private notes are never read from the export.
  */
-export async function shareRecap(data: RecapData): Promise<string> {
+export async function shareRecap(data: RecapData, preview: SharePreview): Promise<string> {
   const snapshot: RecapData = {
     ...data,
     readAll: data.readAll.map((b) => (data.all || readInYear(b, data.year) ? b : { ...b, review: null })),
@@ -186,12 +186,25 @@ export async function shareRecap(data: RecapData): Promise<string> {
     toRead: data.toRead?.map((b) => ({ ...b, review: null })),
     dnf: data.dnf?.map((b) => ({ ...b, review: null })) ?? null,
   };
+  const json = JSON.stringify({ ...snapshot, preview });
+  // Recaps shrink to a fraction of their size gzipped, which keeps big libraries under the limit.
+  const gz = await gzip(json);
   const { id } = await getJson<{ id: string }>("/api/share", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(snapshot),
+    headers: { "Content-Type": gz ? "application/gzip" : "application/json" },
+    body: gz ?? json,
   });
   return id;
+}
+
+async function gzip(text: string): Promise<Blob | null> {
+  if (typeof CompressionStream === "undefined") return null;
+  try {
+    const stream = new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"));
+    return await new Response(stream).blob();
+  } catch {
+    return null;
+  }
 }
 
 export function loadShared(id: string): Promise<RecapData> {

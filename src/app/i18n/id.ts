@@ -77,6 +77,10 @@ export const id: Dict = {
     makeOwn: "Buat punyamu",
     shareNote: (year) => `Siapa pun yang punya tautan ini bisa melihat rangkuman ini, termasuk ulasanmu dari ${year}:`,
     shareError: "Tautan belum bisa dibuat. Coba lagi semenit lagi.",
+    shareLimited: "Terlalu banyak tautan dibuat akhir-akhir ini. Coba lagi sebentar lagi.",
+    shareTooBig: "Rangkuman ini terlalu besar untuk dibagikan lewat tautan. Coba bagikan satu tahun saja, bukan “Semua tahun”.",
+    /** Description shown when a shared link is previewed in a chat app. */
+    previewDesc: (books: string, pages: string) => `${books} dan ${pages}. Lihat rangkuman lengkapnya, atau buat milikmu dari ekspor Goodreads.`,
     hero: (name) => (name ? ["Tahun", `milik ${name}`] : ["Tahun", "milikmu"]),
     heroSub: (n) => `${pl(n, "buku")}, dijajarkan sesuai urutan selesai. Punggung yang lebih tinggi dan tebal berarti buku yang lebih panjang.`,
     noBooks: (year) => `Tidak ada buku dengan “tanggal dibaca” di ${year}. Pilih tahun lain di atas.`,

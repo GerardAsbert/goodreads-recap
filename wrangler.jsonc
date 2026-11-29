@@ -7,9 +7,14 @@
     // Any path that isn't a file (e.g. /u/156549304/2026) gets index.html,
     // and the page decides what to show.
     "not_found_handling": "single-page-application",
-    // Only /api/* runs Worker code; everything else is a free static request.
-    "run_worker_first": ["/api/*"]
+    // The API, plus the home page and shared-recap pages (to fill in link-preview tags).
+    // Everything else is a free static request.
+    "run_worker_first": ["/api/*", "/r/*", "/"],
+    "binding": "ASSETS"
   },
+  // Burst limit on creating share links: 5 per minute per visitor, per Cloudflare location.
+  // Daily caps are in src/worker/index.ts.
+  "ratelimits": [{ "name": "SHARE_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }],
   // Long-lived cache for book pages and author facts, and storage for shared
   // recaps. Created automatically on the first deploy (no id needed).
   "kv_namespaces": [{ "binding": "CACHE" }],

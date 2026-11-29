@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { buildRecap, loadShared, shareRecap, type RecapData, type Stage } from "./api";
+  import { buildRecap, LoadError, loadShared, shareRecap, type RecapData, type Stage } from "./api";
   import { readGoodreadsExport, CsvError, type Library } from "./csv";
   import { computeRecap, type Recap } from "./stats";
   import { CLOTH } from "./lib/ui.svelte";
@@ -43,6 +43,7 @@
   let shared = $state(false);
 
   let shareState = $state<"idle" | "working" | "done" | "error">("idle");
+  let shareProblem = $state<"" | "rate_limited" | "too_big">("");
   let shareUrl = $state("");
   let copied = $state(false);
 
@@ -213,13 +214,18 @@
   async function share() {
     if (!data) return;
     shareState = "working";
+    shareProblem = "";
     try {
-      const id = await shareRecap(data);
+      const g = (recap ?? computeRecap(data)).glance;
+      const title = data.all ? t().all.title(data.user.name) : t().app.titleShared(data.user.name, data.year);
+      const description = t().app.previewDesc(t().common.books(g.books), t().common.pages(g.pages));
+      const id = await shareRecap(data, { title, description });
       shareUrl = `${location.origin}/r/${id}`;
       shareState = "done";
       await navigator.clipboard?.writeText(shareUrl).then(() => (copied = true)).catch(() => {});
       setTimeout(() => (copied = false), 2500);
-    } catch {
+    } catch (e) {
+      shareProblem = e instanceof LoadError && (e.code === "rate_limited" || e.code === "too_big") ? e.code : "";
       shareState = "error";
     }
   }
@@ -327,7 +333,7 @@
     {#if shareState === "done"}
       <p class="notice share-note">{data.all ? t().all.shareNote : t().app.shareNote(data.year)} <a href={shareUrl}>{shareUrl}</a></p>
     {:else if shareState === "error"}
-      <p class="notice">{t().app.shareError}</p>
+      <p class="notice">{shareProblem === "rate_limited" ? t().app.shareLimited : shareProblem === "too_big" ? t().app.shareTooBig : t().app.shareError}</p>
     {/if}
 
     <section class="hero">

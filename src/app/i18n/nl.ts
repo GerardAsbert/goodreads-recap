@@ -78,6 +78,10 @@ export const nl: Dict = {
     makeOwn: "Maak je eigen",
     shareNote: (year) => `Iedereen met deze link kan dit overzicht zien, ook je recensies uit ${year}:`,
     shareError: "Er kon nu geen link worden gemaakt. Probeer het over een minuut opnieuw.",
+    shareLimited: "Er zijn de laatste tijd veel links gemaakt. Probeer het straks opnieuw.",
+    shareTooBig: "Dit overzicht is te groot om als link te delen. Probeer één jaar te delen in plaats van ‘Alle jaren’.",
+    /** Description shown when a shared link is previewed in a chat app. */
+    previewDesc: (books: string, pages: string) => `${books} en ${pages}. Bekijk het hele overzicht, of maak je eigen met je Goodreads-export.`,
     hero: (name) => (name ? [gen(name), "in boeken"] : ["Jouw", "in boeken"]),
     heroSub: (n) => `${pl(n, "boek", "boeken")}, op de plank in de volgorde waarin je ze uitlas. Hogere en dikkere ruggen zijn langere boeken.`,
     noBooks: (year) => `Geen enkel boek heeft een ‘gelezen op’-datum in ${year}. Kies bovenaan een ander jaar.`,

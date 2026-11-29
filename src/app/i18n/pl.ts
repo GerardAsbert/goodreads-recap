@@ -83,6 +83,10 @@ export const pl_: Dict = {
     makeOwn: "Zrób swoje",
     shareNote: (year) => `Każdy, kto ma ten link, zobaczy to podsumowanie, łącznie z twoimi recenzjami z ${year} roku:`,
     shareError: "Nie udało się teraz utworzyć linku. Spróbuj ponownie za minutę.",
+    shareLimited: "Ostatnio utworzono bardzo wiele linków. Spróbuj ponownie za jakiś czas.",
+    shareTooBig: "To podsumowanie jest za duże, by udostępnić je linkiem. Spróbuj udostępnić jeden rok zamiast opcji „Wszystkie lata”.",
+    /** Description shown when a shared link is previewed in a chat app. */
+    previewDesc: (books: string, pages: string) => `${books} i ${pages}. Zobacz całe podsumowanie albo zrób własne z eksportu Goodreads.`,
     hero: (name) => (name ? [`${name}:`, "w książkach"] : ["Twój", "w książkach"]),
     heroSub: (n) => `${books(n)} na półce, w kolejności kończenia. Wyższe i grubsze grzbiety to dłuższe książki.`,
     noBooks: (year) => `Żadna książka nie ma „daty przeczytania” w ${year} roku. Wybierz inny rok na górze.`,
