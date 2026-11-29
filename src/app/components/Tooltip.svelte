@@ -1,11 +1,14 @@
 <script lang="ts">
   import { tip } from "../lib/ui.svelte";
   let w = $state(0);
+  let h = $state(0);
   const left = $derived(Math.min(Math.max(tip.x - w / 2, 8), (typeof window !== "undefined" ? window.innerWidth : 1000) - w - 8));
+  // Above the pointer when it fits, otherwise below it.
+  const above = $derived(tip.y - 12 - h >= 8);
 </script>
 
 {#if tip.show}
-  <div class="tip" role="tooltip" bind:clientWidth={w} style:left="{left}px" style:top="{tip.y - 12}px">
+  <div class="tip" class:below={!above} role="tooltip" bind:clientWidth={w} bind:clientHeight={h} style:left="{left}px" style:top="{above ? tip.y - 12 : tip.yBelow}px">
     {@html tip.html}
   </div>
 {/if}
@@ -25,6 +28,7 @@
     pointer-events: none;
     box-shadow: var(--shadow-pop);
   }
+  .tip.below { transform: none; }
   .tip :global(b) { font-weight: 650; }
   .tip :global(.dim) { color: var(--tip-dim); }
 </style>
