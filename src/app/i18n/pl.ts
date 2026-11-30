@@ -74,6 +74,20 @@ export const pl_: Dict = {
     button: "Postaw mi kawę",
     small: "Podoba się? Możesz postawić mi kawę",
   },
+  /** The suggestions box under "Enjoyed your recap?". */
+  feedback: {
+    title: "Brakuje Ci jakiejś statystyki?",
+    text: "Napisz, co chcesz zobaczyć w podsumowaniu albo co można poprawić. Wiadomość trafia prosto do mnie.",
+    label: "Twoja sugestia",
+    placeholder: "Chcę zobaczyć…",
+    emailLabel: "Twój e-mail, jeśli chcesz odpowiedź (opcjonalnie)",
+    send: "Wyślij sugestię",
+    sending: "Wysyłanie…",
+    sent: "Dzięki! Sugestia jest już w drodze.",
+    failed: "Nie udało się wysłać sugestii. Spróbuj ponownie za minutę.",
+    limited: "Ostatnio wysłano bardzo wiele sugestii. Spróbuj ponownie później.",
+    privacy: "Wysyłane jest tylko to, co tu napiszesz, Twój język i rok, który oglądasz.",
+  },
   app: {
     brand: "Twój rok w książkach",
     share: "Udostępnij",

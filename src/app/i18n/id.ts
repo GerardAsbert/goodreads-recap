@@ -68,6 +68,20 @@ export const id: Dict = {
     button: "Traktir aku kopi",
     small: "Suka? Kamu bisa mentraktirku kopi",
   },
+  /** The suggestions box under "Enjoyed your recap?". */
+  feedback: {
+    title: "Ada statistik yang kurang?",
+    text: "Ceritakan apa yang ingin kamu lihat di rangkumanmu, atau apa yang bisa lebih baik. Pesannya langsung sampai ke aku.",
+    label: "Saranmu",
+    placeholder: "Aku ingin melihat…",
+    emailLabel: "Email-mu, jika ingin dibalas (opsional)",
+    send: "Kirim saran",
+    sending: "Mengirim…",
+    sent: "Terima kasih! Saranmu sedang dikirim.",
+    failed: "Saranmu tidak bisa dikirim. Coba lagi semenit lagi.",
+    limited: "Banyak saran dikirim akhir-akhir ini. Coba lagi nanti.",
+    privacy: "Yang dikirim hanya tulisanmu di sini, bahasamu, dan tahun yang sedang kamu lihat.",
+  },
   app: {
     brand: "Tahunmu dalam buku",
     share: "Bagikan",

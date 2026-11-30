@@ -109,6 +109,44 @@ describe("worker", () => {
     expect(api.status).toBe(404);
   });
 
+  it("emails suggestions to the owner, tagged and with the reader as Reply-To", async () => {
+    const sent: any[] = [];
+    const env = { CACHE: memoryKV(), FEEDBACK_TO: "owner@example.com", FEEDBACK_EMAIL: { send: async (m: any) => (sent.push(m), { messageId: "1" }) } };
+    const post = (body: unknown, ip = "203.0.113.5") =>
+      call("/api/feedback", env, { method: "POST", headers: { "Content-Type": "application/json", "CF-Connecting-IP": ip }, body: JSON.stringify(body) });
+
+    const ok = await post({ message: "A chart of books by\nauthor country, please!", contact: "reader@example.org", lang: "ca", year: 2026 });
+    expect(ok.status).toBe(200);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({ to: "owner@example.com", replyTo: "reader@example.org", from: { email: "feedback@yearinbooks.app" } });
+    expect(sent[0].subject).toBe("[Year in books] Suggestion: A chart of books by author country, please!");
+    expect(sent[0].text).toContain("A chart of books by\nauthor country, please!");
+    expect(sent[0].text).toContain("Language: ca");
+    expect(sent[0].text).toContain("Recap year: 2026");
+
+    // No email given: no Reply-To. A filled-in hidden field: quietly ignored.
+    await post({ message: "More languages", year: "all" });
+    expect(sent[1].replyTo).toBeUndefined();
+    expect(sent[1].text).toContain("Recap year: All years");
+    expect((await post({ message: "spam spam", website: "http://spam.example" })).status).toBe(200);
+    expect(sent).toHaveLength(2);
+
+    expect((await post({ message: "hi" })).status).toBe(400);
+    expect((await post({ message: "x".repeat(4001) })).status).toBe(400);
+    expect((await post({ message: "Nice site", contact: "not an email" })).status).toBe(400);
+
+    for (let i = 0; i < 9; i++) await post({ message: `Idea ${i}` }, "198.51.100.7");
+    expect((await post({ message: "One more idea" }, "198.51.100.7")).status).toBe(200);
+    expect((await post({ message: "And another" }, "198.51.100.7")).status).toBe(429);
+  });
+
+  it("reports suggestions as unavailable when email isn't set up or sending fails", async () => {
+    const body = { method: "POST", body: JSON.stringify({ message: "Hello there" }) };
+    expect((await call("/api/feedback", { CACHE: memoryKV() }, body)).status).toBe(503);
+    const failing = { CACHE: memoryKV(), FEEDBACK_TO: "owner@example.com", FEEDBACK_EMAIL: { send: async () => { throw Object.assign(new Error("not ready"), { code: "E_SENDER_DOMAIN_NOT_AVAILABLE" }); } } };
+    expect((await call("/api/feedback", failing, body)).status).toBe(503);
+  });
+
   it("fills in link-preview tags for the home page and shared recaps", async () => {
     const env = { CACHE: memoryKV(), ASSETS: assets };
     const home = await (await call("/", env)).text();

@@ -87,6 +87,20 @@ export const ca: Dict = {
     button: "Convida'm a un cafè",
     small: "T'agrada? Pots convidar-me a un cafè",
   },
+  /** The suggestions box under "Enjoyed your recap?". */
+  feedback: {
+    title: "Hi trobes a faltar alguna dada?",
+    text: "Explica'm què t'agradaria veure al resum o què es podria millorar. M'arriba directament a mi.",
+    label: "El teu suggeriment",
+    placeholder: "M'agradaria veure…",
+    emailLabel: "El teu correu, si vols resposta (opcional)",
+    send: "Envia el suggeriment",
+    sending: "S'està enviant…",
+    sent: "Gràcies! El suggeriment ja és de camí.",
+    failed: "No s'ha pogut enviar el suggeriment. Torna-ho a provar d'aquí a un minut.",
+    limited: "S'han enviat molts suggeriments fa poc. Torna-ho a provar més tard.",
+    privacy: "Només s'envia el que escriguis aquí, el teu idioma i l'any que estàs mirant.",
+  },
   app: {
     brand: "El teu any en llibres",
     share: "Comparteix",

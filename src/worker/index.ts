@@ -7,6 +7,7 @@
 //   GET  /api/img?u=<cover url>      same-origin cover images (for "Save image")
 //   POST /api/share                  stores a recap snapshot the reader chose to share
 //   GET  /api/share/<id>             reads it back
+//   POST /api/feedback               emails a reader's suggestion to the site's owner
 //
 // It also serves "/" and "/r/<id>" itself, to fill in the link-preview tags (title,
 // description, absolute image URL) that chat apps read when someone pastes a link.
@@ -23,6 +24,12 @@ export interface Env {
   ASSETS?: Fetcher;
   /** Short burst limit on creating share links (see wrangler.jsonc). */
   SHARE_LIMITER?: RateLimit;
+  /** Cloudflare Email Sending, for suggestions (see wrangler.jsonc). */
+  FEEDBACK_EMAIL?: SendEmail;
+  /** Where suggestions go. A secret set in the Cloudflare dashboard, so it isn't in the public code. */
+  FEEDBACK_TO?: string;
+  /** Short burst limit on sending suggestions. */
+  FEEDBACK_LIMITER?: RateLimit;
 }
 
 const MAX_BOOKS_PER_CALL = 4;
@@ -38,6 +45,14 @@ const MAX_SHARE_GZ_BYTES = 5_000_000;
 const MAX_SHARE_JSON_BYTES = 40_000_000;
 const SHARES_PER_IP_PER_DAY = 20;
 const SHARES_PER_DAY = 3000;
+
+/* Suggestions: one inbox, so the caps are low. Each email comes from this address with this
+   subject tag, so they're easy to filter. */
+const FEEDBACK_FROM = `feedback@${SITE_HOST}`;
+const FEEDBACK_TAG = "[Year in books]";
+const FEEDBACK_MAX_CHARS = 4000;
+const FEEDBACKS_PER_IP_PER_DAY = 10;
+const FEEDBACKS_PER_DAY = 300;
 const SHARE_TTL = 400 * DAY;
 const CACHE_VERSION = "v3";
 
@@ -266,6 +281,70 @@ async function handleShareCreate(request: Request, env: Env): Promise<Response> 
   return json({ id });
 }
 
+const looksLikeEmail = (s: string) => /^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]+$/.test(s);
+const oneLine = (s: string) => s.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim();
+
+/**
+ * A suggestion from the box under "Enjoyed your recap?". Sends one plain-text email to the
+ * owner: the message, the reader's email as Reply-To if they gave one, their language and the
+ * year they were looking at. Nothing is stored.
+ */
+async function handleFeedback(request: Request, env: Env): Promise<Response> {
+  if (!env.FEEDBACK_EMAIL || !env.FEEDBACK_TO) return fail(503, "unavailable", "Suggestions aren't set up on this server yet.");
+  const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
+  if (env.FEEDBACK_LIMITER && !(await env.FEEDBACK_LIMITER.limit({ key: ip })).success) {
+    return fail(429, "rate_limited", "Too many suggestions in a short time.");
+  }
+  const kv = env.CACHE;
+  const day = new Date().toISOString().slice(0, 10);
+  const ipKey = `quota:feedback:${day}:${ip}`;
+  const allKey = `quota:feedback:${day}:all`;
+  const [ipCount, allCount] = kv ? await Promise.all([ipKey, allKey].map(async (k) => Number((await kv.get(k).catch(() => null)) ?? 0))) : [0, 0];
+  if (ipCount >= FEEDBACKS_PER_IP_PER_DAY || allCount >= FEEDBACKS_PER_DAY) return fail(429, "rate_limited", "Too many suggestions today.");
+
+  if (Number(request.headers.get("Content-Length") ?? 0) > 32_000) return fail(413, "too_big", "Too long.");
+  let body: any;
+  try {
+    body = JSON.parse(await request.text());
+  } catch {
+    return fail(400, "bad_input", "Invalid suggestion.");
+  }
+  // A hidden field people never see; bots that fill in every field get a quiet "thanks".
+  if (typeof body?.website === "string" && body.website.trim()) return json({ ok: true });
+  const message = typeof body?.message === "string" ? body.message.replace(/\r\n?/g, "\n").trim() : "";
+  if (message.length < 3 || message.length > FEEDBACK_MAX_CHARS) return fail(400, "bad_input", "Write between 3 and 4,000 characters.");
+  const contact = typeof body?.contact === "string" ? oneLine(body.contact).slice(0, 200) : "";
+  if (contact && !looksLikeEmail(contact)) return fail(400, "bad_input", "That email address doesn't look right.");
+  const lang = typeof body?.lang === "string" ? oneLine(body.lang).slice(0, 10) : "";
+  const year = body?.year === "all" ? "All years" : Number.isInteger(body?.year) ? String(body.year) : "";
+
+  const snippet = oneLine(message);
+  const subject = `${FEEDBACK_TAG} Suggestion: ${snippet.length > 60 ? `${snippet.slice(0, 57)}…` : snippet}`;
+  const text = [
+    message,
+    "",
+    "—",
+    `Reply to: ${contact || "(no email given)"}`,
+    `Language: ${lang || "?"}`,
+    `Recap year: ${year || "?"}`,
+    `Sent: ${new Date().toISOString()}`,
+  ].join("\n");
+  try {
+    await env.FEEDBACK_EMAIL.send({
+      from: { email: FEEDBACK_FROM, name: "Year in books" },
+      to: env.FEEDBACK_TO,
+      ...(contact ? { replyTo: contact } : {}),
+      subject,
+      text,
+    });
+  } catch (e) {
+    console.error("feedback email failed", (e as { code?: string }).code, (e as Error).message);
+    return fail(503, "unavailable", "Your suggestion couldn't be sent right now.");
+  }
+  if (kv) await Promise.all([bumpCounter(kv, ipKey, ipCount), bumpCounter(kv, allKey, allCount)]);
+  return json({ ok: true });
+}
+
 async function handleShareGet(id: string, env: Env): Promise<Response> {
   if (!env.CACHE) return fail(503, "unavailable", "Sharing isn't set up on this server yet.");
   const { value, metadata } = await env.CACHE.getWithMetadata<ShareMeta>(`share:${id}`, "stream");
@@ -334,6 +413,7 @@ export default {
       if (request.method === "POST") {
         if (url.pathname === "/api/authors") return await handleAuthors(request, env);
         if (url.pathname === "/api/share") return await handleShareCreate(request, env);
+        if (url.pathname === "/api/feedback") return await handleFeedback(request, env);
         return fail(404, "not_found", "Unknown API route.");
       }
       if (request.method !== "GET") return fail(405, "bad_input", "Method not allowed.");

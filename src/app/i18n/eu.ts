@@ -93,6 +93,20 @@ export const eu: Dict = {
     button: "Gonbida nazazu kafe batera",
     small: "Gustatzen zaizu? Kafe batera gonbida nazakezu",
   },
+  /** The suggestions box under "Enjoyed your recap?". */
+  feedback: {
+    title: "Daturen bat faltan botatzen duzu?",
+    text: "Esadazu zer ikusi nahiko zenukeen laburpenean edo zer hobe litekeen. Zuzenean iristen zait.",
+    label: "Zure iradokizuna",
+    placeholder: "Ikusi nahiko nuke…",
+    emailLabel: "Zure helbide elektronikoa, erantzuna nahi baduzu (aukerakoa)",
+    send: "Bidali iradokizuna",
+    sending: "Bidaltzen…",
+    sent: "Eskerrik asko! Zure iradokizuna bidean da.",
+    failed: "Ezin izan da iradokizuna bidali. Saiatu berriro minutu bat barru.",
+    limited: "Iradokizun asko bidali dira azkenaldian. Saiatu berriro geroago.",
+    privacy: "Hemen idazten duzuna, zure hizkuntza eta ikusten ari zaren urtea bakarrik bidaltzen dira.",
+  },
   app: {
     brand: "Zure urtea liburuetan",
     share: "Partekatu",

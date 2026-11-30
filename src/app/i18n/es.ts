@@ -85,6 +85,20 @@ export const es: Dict = {
     button: "Invítame a un café",
     small: "¿Te gusta? Puedes invitarme a un café",
   },
+  /** The suggestions box under "Enjoyed your recap?". */
+  feedback: {
+    title: "¿Echas de menos algún dato?",
+    text: "Cuéntame qué te gustaría ver en tu resumen o qué se podría mejorar. Me llega directamente a mí.",
+    label: "Tu sugerencia",
+    placeholder: "Me gustaría ver…",
+    emailLabel: "Tu correo, si quieres respuesta (opcional)",
+    send: "Enviar sugerencia",
+    sending: "Enviando…",
+    sent: "¡Gracias! Tu sugerencia ya está en camino.",
+    failed: "No se ha podido enviar la sugerencia. Vuelve a intentarlo dentro de un minuto.",
+    limited: "Se han enviado muchas sugerencias hace poco. Vuelve a intentarlo más tarde.",
+    privacy: "Solo se envía lo que escribas aquí, tu idioma y el año que estás viendo.",
+  },
   app: {
     brand: "Tu año en libros",
     share: "Compartir",

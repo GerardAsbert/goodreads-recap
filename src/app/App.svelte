@@ -21,6 +21,7 @@
   import Taste from "./chapters/Taste.svelte";
   import Bingo from "./chapters/Bingo.svelte";
   import Story from "./components/Story.svelte";
+  import Feedback from "./components/Feedback.svelte";
   import { chromeIntent, inAppBrowser, isTouchDevice, platform } from "./lib/device";
   import { siteOrigin } from "./lib/site";
 
@@ -519,6 +520,8 @@
       </div>
       <a class="btn coffee" href={COFFEE_URL} target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9zm12 1h1.5a2.5 2.5 0 0 1 0 5H16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 3.5c-.6.8-.6 1.7 0 2.5M11.5 3.5c-.6.8-.6 1.7 0 2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> {t().support.button}</a>
     </aside>
+
+    <Feedback year={data.all ? "all" : data.year} />
 
     <footer>
       <p>{t().app.footer}</p>

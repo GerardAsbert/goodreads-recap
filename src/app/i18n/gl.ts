@@ -67,6 +67,20 @@ export const gl: Dict = {
     button: "Convídame a un café",
     small: "Gústache? Podes convidarme a un café",
   },
+  /** The suggestions box under "Enjoyed your recap?". */
+  feedback: {
+    title: "Botas en falta algún dato?",
+    text: "Cóntame que che gustaría ver no teu resumo ou que se podería mellorar. Chégame directamente a min.",
+    label: "A túa suxestión",
+    placeholder: "Gustaríame ver…",
+    emailLabel: "O teu correo, se queres resposta (opcional)",
+    send: "Enviar suxestión",
+    sending: "Enviando…",
+    sent: "Grazas! A túa suxestión xa vai de camiño.",
+    failed: "Non se puido enviar a suxestión. Téntao de novo dentro dun minuto.",
+    limited: "Enviáronse moitas suxestións hai pouco. Téntao de novo máis tarde.",
+    privacy: "Só se envía o que escribas aquí, o teu idioma e o ano que estás a ver.",
+  },
   app: {
     brand: "O teu ano en libros",
     share: "Compartir",

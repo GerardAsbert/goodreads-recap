@@ -69,6 +69,20 @@ export const fr: Dict = {
     button: "Offre-moi un café",
     small: "Ça te plaît ? Tu peux m’offrir un café",
   },
+  /** The suggestions box under "Enjoyed your recap?". */
+  feedback: {
+    title: "Il te manque une statistique ?",
+    text: "Dis-moi ce que tu aimerais voir dans ton bilan, ou ce qui pourrait être amélioré. Ça m’arrive directement.",
+    label: "Ta suggestion",
+    placeholder: "J’aimerais voir…",
+    emailLabel: "Ton e-mail, si tu veux une réponse (facultatif)",
+    send: "Envoyer la suggestion",
+    sending: "Envoi…",
+    sent: "Merci ! Ta suggestion est en route.",
+    failed: "Ta suggestion n’a pas pu être envoyée. Réessaie dans une minute.",
+    limited: "Beaucoup de suggestions ont été envoyées récemment. Réessaie plus tard.",
+    privacy: "Seuls ce que tu écris ici, ta langue et l’année affichée sont envoyés.",
+  },
   app: {
     brand: "Ton année en livres",
     share: "Partager",

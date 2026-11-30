@@ -69,6 +69,20 @@ export const nl: Dict = {
     button: "Trakteer me op een koffie",
     small: "Leuk? Trakteer me op een koffie",
   },
+  /** The suggestions box under "Enjoyed your recap?". */
+  feedback: {
+    title: "Mis je een statistiek?",
+    text: "Vertel me wat je graag in je overzicht zou zien, of wat beter kan. Het komt rechtstreeks bij mij terecht.",
+    label: "Je suggestie",
+    placeholder: "Ik zou graag zien…",
+    emailLabel: "Je e-mailadres, als je een antwoord wilt (optioneel)",
+    send: "Suggestie versturen",
+    sending: "Versturen…",
+    sent: "Bedankt! Je suggestie is onderweg.",
+    failed: "Je suggestie kon niet worden verstuurd. Probeer het over een minuut opnieuw.",
+    limited: "Er zijn de laatste tijd veel suggesties verstuurd. Probeer het later opnieuw.",
+    privacy: "Alleen wat je hier schrijft, je taal en het jaar dat je bekijkt worden verstuurd.",
+  },
   app: {
     brand: "Jouw jaar in boeken",
     share: "Delen",

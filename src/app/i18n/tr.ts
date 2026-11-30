@@ -75,6 +75,20 @@ export const tr: Dict = {
     button: "Bana bir kahve ısmarla",
     small: "Beğendin mi? Bana bir kahve ısmarlayabilirsin",
   },
+  /** The suggestions box under "Enjoyed your recap?". */
+  feedback: {
+    title: "Bir istatistik mi eksik?",
+    text: "Özetinde görmek istediğin şeyleri ya da neyin daha iyi olabileceğini bana yaz. Doğrudan bana ulaşır.",
+    label: "Önerin",
+    placeholder: "Şunu görmek isterim…",
+    emailLabel: "E-postan, yanıt istersen (isteğe bağlı)",
+    send: "Öneriyi gönder",
+    sending: "Gönderiliyor…",
+    sent: "Teşekkürler! Önerin yola çıktı.",
+    failed: "Önerin gönderilemedi. Bir dakika sonra tekrar dene.",
+    limited: "Son zamanlarda çok fazla öneri gönderildi. Daha sonra tekrar dene.",
+    privacy: "Yalnızca buraya yazdıkların, dilin ve baktığın yıl gönderilir.",
+  },
   app: {
     brand: "Kitaplarla yılın",
     share: "Paylaş",

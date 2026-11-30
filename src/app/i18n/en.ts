@@ -67,6 +67,20 @@ export const en = {
     button: "Buy me a coffee",
     small: "Like it? You can buy me a coffee",
   },
+  /** The suggestions box under "Enjoyed your recap?". */
+  feedback: {
+    title: "Missing a stat?",
+    text: "Tell me what you'd like to see in your recap, or anything that could work better. It comes straight to me.",
+    label: "Your suggestion",
+    placeholder: "I'd love to see…",
+    emailLabel: "Your email, if you'd like a reply (optional)",
+    send: "Send suggestion",
+    sending: "Sending…",
+    sent: "Thanks! Your suggestion is on its way.",
+    failed: "Your suggestion couldn't be sent. Try again in a minute.",
+    limited: "Too many suggestions have been sent recently. Try again later.",
+    privacy: "Only what you write here, your language and the year you're looking at are sent.",
+  },
   app: {
     brand: "Your year in books",
     share: "Share",
