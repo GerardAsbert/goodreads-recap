@@ -89,6 +89,17 @@ export const tr: Dict = {
     limited: "Son zamanlarda çok fazla öneri gönderildi. Daha sonra tekrar dene.",
     privacy: "Yalnızca buraya yazdıkların, dilin ve baktığın yıl gönderilir.",
   },
+  /** What the browser keeps between visits, with a button to delete it. */
+  savedData: {
+    title: "Bu cihazdaki verilerin",
+    text: "Özetin bir dahaki sefere daha hızlı açılsın diye bu tarayıcı dışa aktarımındaki kitaplığı (kitaplar, raflar, tarihler, puanlar ve incelemeler) ve yazdığın adı saklar. Bunlar bu cihazda kalır ve hiçbir yere gönderilmez. Seçtiğin dil de hatırlanır.",
+    shared: "Paylaştığın bağlantılar çalışmaya devam etsin diye ayrı olarak 400 gün saklanır; burada silmek onları kaldırmaz. Birinin kaldırılmasını istersen yukarıdaki kutuyla mesaj gönder.",
+    button: "Kayıtlı verilerimi sil",
+    confirm: "Kitaplığın ve adın bu tarayıcıdan silinsin mi? Bir dahaki sefere dışa aktarımını yeniden eklemen gerekecek.",
+    yes: "Evet, sil",
+    cancel: "Vazgeç",
+    done: "Silindi. Bu cihazda dışa aktarımından hiçbir şey kayıtlı değil. Bu özet, sayfayı kapatana ya da yenileyene kadar açık kalır.",
+  },
   app: {
     brand: "Kitaplarla yılın",
     share: "Paylaş",

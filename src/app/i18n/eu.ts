@@ -107,6 +107,17 @@ export const eu: Dict = {
     limited: "Iradokizun asko bidali dira azkenaldian. Saiatu berriro geroago.",
     privacy: "Hemen idazten duzuna, zure hizkuntza eta ikusten ari zaren urtea bakarrik bidaltzen dira.",
   },
+  /** What the browser keeps between visits, with a button to delete it. */
+  savedData: {
+    title: "Zure datuak gailu honetan",
+    text: "Hurrengoan laburpena azkarrago ireki dadin, nabigatzaile honek zure esportazioko liburutegia (liburuak, apalak, datak, balorazioak eta iruzkinak) eta idatzi duzun izena gordetzen ditu. Gailu honetan geratzen dira eta ez dira inora bidaltzen. Aukeratu duzun hizkuntza ere gogoratzen da.",
+    shared: "Partekatzen dituzun estekak aparte gordetzen dira 400 egunez, funtzionatzen jarrai dezaten; hemen ezabatzeak ez ditu kentzen. Bat kentzea nahi baduzu, bidali mezu bat goiko laukiarekin.",
+    button: "Ezabatu gordetako datuak",
+    confirm: "Zure liburutegia eta izena nabigatzaile honetatik ezabatu? Hurrengoan esportazioa berriro gehitu beharko duzu.",
+    yes: "Bai, ezabatu",
+    cancel: "Utzi",
+    done: "Ezabatuta. Gailu honetan ez dago zure esportazioko ezer gordeta. Laburpen hau irekita egongo da orria itxi edo berriz kargatu arte.",
+  },
   app: {
     brand: "Zure urtea liburuetan",
     share: "Partekatu",

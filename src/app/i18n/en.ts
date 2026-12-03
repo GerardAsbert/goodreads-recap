@@ -81,6 +81,17 @@ export const en = {
     limited: "Too many suggestions have been sent recently. Try again later.",
     privacy: "Only what you write here, your language and the year you're looking at are sent.",
   },
+  /** What the browser keeps between visits, with a button to delete it. */
+  savedData: {
+    title: "Your data on this device",
+    text: "To open your recap faster next time, this browser keeps the library from your export (books, shelves, dates, ratings and reviews) and the name you typed. It stays on this device and isn't sent anywhere. Your language choice is remembered too.",
+    shared: "Links you share are stored separately for 400 days so they keep working; deleting here doesn't remove them. To have one removed, send a message with the box above.",
+    button: "Delete my saved data",
+    confirm: "Delete your library and name from this browser? Next time you'll need to add your export again.",
+    yes: "Yes, delete it",
+    cancel: "Cancel",
+    done: "Deleted. Nothing from your export is saved on this device anymore. This recap stays open until you close or reload the page.",
+  },
   app: {
     brand: "Your year in books",
     share: "Share",

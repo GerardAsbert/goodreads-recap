@@ -83,6 +83,17 @@ export const fr: Dict = {
     limited: "Beaucoup de suggestions ont été envoyées récemment. Réessaie plus tard.",
     privacy: "Seuls ce que tu écris ici, ta langue et l’année affichée sont envoyés.",
   },
+  /** What the browser keeps between visits, with a button to delete it. */
+  savedData: {
+    title: "Tes données sur cet appareil",
+    text: "Pour que ton bilan s’ouvre plus vite la prochaine fois, ce navigateur garde la bibliothèque de ton export (livres, étagères, dates, notes et critiques) et le nom que tu as saisi. Elle reste sur cet appareil et n’est envoyée nulle part. La langue choisie est aussi mémorisée.",
+    shared: "Les liens que tu partages sont conservés à part pendant 400 jours pour continuer à fonctionner ; les effacer ici ne les supprime pas. Pour en faire supprimer un, envoie un message avec le cadre ci-dessus.",
+    button: "Effacer mes données enregistrées",
+    confirm: "Effacer ta bibliothèque et ton nom de ce navigateur ? La prochaine fois, il faudra ajouter ton export à nouveau.",
+    yes: "Oui, effacer",
+    cancel: "Annuler",
+    done: "Effacé. Plus rien de ton export n’est enregistré sur cet appareil. Ce bilan reste ouvert jusqu’à ce que tu fermes ou recharges la page.",
+  },
   app: {
     brand: "Ton année en livres",
     share: "Partager",

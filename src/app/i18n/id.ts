@@ -82,6 +82,17 @@ export const id: Dict = {
     limited: "Banyak saran dikirim akhir-akhir ini. Coba lagi nanti.",
     privacy: "Yang dikirim hanya tulisanmu di sini, bahasamu, dan tahun yang sedang kamu lihat.",
   },
+  /** What the browser keeps between visits, with a button to delete it. */
+  savedData: {
+    title: "Datamu di perangkat ini",
+    text: "Agar rangkumanmu terbuka lebih cepat lain kali, peramban ini menyimpan pustaka dari ekspormu (buku, rak, tanggal, rating, dan ulasan) serta nama yang kamu ketik. Data itu tetap di perangkat ini dan tidak dikirim ke mana pun. Pilihan bahasamu juga diingat.",
+    shared: "Tautan yang kamu bagikan disimpan terpisah selama 400 hari agar tetap berfungsi; menghapus di sini tidak menghapusnya. Jika ingin salah satunya dihapus, kirim pesan lewat kotak di atas.",
+    button: "Hapus data tersimpanku",
+    confirm: "Hapus pustaka dan namamu dari peramban ini? Lain kali kamu perlu menambahkan ekspormu lagi.",
+    yes: "Ya, hapus",
+    cancel: "Batal",
+    done: "Terhapus. Tidak ada lagi data dari ekspormu yang tersimpan di perangkat ini. Rangkuman ini tetap terbuka sampai kamu menutup atau memuat ulang halaman.",
+  },
   app: {
     brand: "Tahunmu dalam buku",
     share: "Bagikan",

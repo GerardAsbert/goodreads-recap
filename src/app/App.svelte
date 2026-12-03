@@ -22,6 +22,7 @@
   import Bingo from "./chapters/Bingo.svelte";
   import Story from "./components/Story.svelte";
   import Feedback from "./components/Feedback.svelte";
+  import SavedData from "./components/SavedData.svelte";
   import { chromeIntent, inAppBrowser, isTouchDevice, platform } from "./lib/device";
   import { siteOrigin } from "./lib/site";
 
@@ -49,6 +50,8 @@
   let shared = $state(false);
 
   let example = $state(false);
+  /** The reader deleted their saved data from this recap; keep showing the confirmation. */
+  let deletedHere = $state(false);
 
   // Phones get their own export steps; apps like Instagram get a nudge to open a real browser.
   const device = platform();
@@ -98,11 +101,14 @@
     setTitle();
   }
 
-  function remember(lib: Library, n: string) {
+  /** Keeps the library on this device so the recap reopens without the file. False if it couldn't. */
+  function remember(lib: Library, n: string): boolean {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ name: n, library: lib }));
+      return true;
     } catch {
       /* storage full or blocked: the recap still works, it just won't survive a reload */
+      return false;
     }
   }
   function recall(): { name: string; library: Library } | null {
@@ -121,6 +127,15 @@
     saved = false;
   }
 
+  /** "Delete my saved data": removes the library and name from this browser but keeps the recap on screen. */
+  function deleteSavedData() {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(NAME_KEY);
+    } catch {}
+    saved = false;
+  }
+
   async function handleFile(file: File | undefined) {
     if (!file) return;
     fileError = "";
@@ -132,7 +147,8 @@
       }
       library = lib;
       year = lib.years.includes(thisYear) ? thisYear : lib.years[0];
-      remember(lib, name);
+      saved = remember(lib, name);
+      deletedHere = false;
       history.pushState(null, "", "/recap");
       await show();
     } catch (e) {
@@ -522,6 +538,10 @@
     </aside>
 
     <Feedback year={data.all ? "all" : data.year} />
+
+    {#if !shared && (saved || deletedHere)}
+      <SavedData ondelete={() => { deleteSavedData(); deletedHere = true; }} />
+    {/if}
 
     <footer>
       <p>{t().app.footer}</p>

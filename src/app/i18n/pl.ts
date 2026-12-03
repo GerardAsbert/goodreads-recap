@@ -88,6 +88,17 @@ export const pl_: Dict = {
     limited: "Ostatnio wysłano bardzo wiele sugestii. Spróbuj ponownie później.",
     privacy: "Wysyłane jest tylko to, co tu napiszesz, Twój język i rok, który oglądasz.",
   },
+  /** What the browser keeps between visits, with a button to delete it. */
+  savedData: {
+    title: "Twoje dane na tym urządzeniu",
+    text: "Żeby podsumowanie otwierało się następnym razem szybciej, ta przeglądarka zapamiętuje bibliotekę z eksportu (książki, półki, daty, oceny i recenzje) oraz wpisane imię. Zostają na tym urządzeniu i nie są nigdzie wysyłane. Zapamiętywany jest też wybrany język.",
+    shared: "Udostępnione linki są przechowywane osobno przez 400 dni, żeby działały; usunięcie danych tutaj ich nie kasuje. Jeśli chcesz usunąć któryś z nich, wyślij wiadomość przez pole powyżej.",
+    button: "Usuń zapisane dane",
+    confirm: "Usunąć bibliotekę i imię z tej przeglądarki? Następnym razem trzeba będzie ponownie dodać eksport.",
+    yes: "Tak, usuń",
+    cancel: "Anuluj",
+    done: "Usunięto. Na tym urządzeniu nie ma już nic z Twojego eksportu. To podsumowanie pozostanie otwarte do zamknięcia lub odświeżenia strony.",
+  },
   app: {
     brand: "Twój rok w książkach",
     share: "Udostępnij",

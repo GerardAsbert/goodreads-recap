@@ -101,6 +101,17 @@ export const ca: Dict = {
     limited: "S'han enviat molts suggeriments fa poc. Torna-ho a provar més tard.",
     privacy: "Només s'envia el que escriguis aquí, el teu idioma i l'any que estàs mirant.",
   },
+  /** What the browser keeps between visits, with a button to delete it. */
+  savedData: {
+    title: "Les teves dades en aquest dispositiu",
+    text: "Perquè el resum s'obri més ràpid la propera vegada, aquest navegador guarda la biblioteca de la teva exportació (llibres, prestatges, dates, valoracions i ressenyes) i el nom que has escrit. Es queda en aquest dispositiu i no s'envia enlloc. També es recorda l'idioma que has triat.",
+    shared: "Els enllaços que comparteixes es guarden a part durant 400 dies perquè continuïn funcionant; esborrar aquí no els elimina. Si en vols eliminar algun, envia un missatge amb el quadre de dalt.",
+    button: "Esborra les dades guardades",
+    confirm: "Vols esborrar la teva biblioteca i el teu nom d'aquest navegador? La propera vegada hauràs de tornar a afegir l'exportació.",
+    yes: "Sí, esborra-les",
+    cancel: "Cancel·la",
+    done: "Esborrat. Ja no hi ha res de la teva exportació guardat en aquest dispositiu. Aquest resum continua obert fins que tanquis o recarreguis la pàgina.",
+  },
   app: {
     brand: "El teu any en llibres",
     share: "Comparteix",

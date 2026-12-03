@@ -81,6 +81,17 @@ export const gl: Dict = {
     limited: "Enviáronse moitas suxestións hai pouco. Téntao de novo máis tarde.",
     privacy: "Só se envía o que escribas aquí, o teu idioma e o ano que estás a ver.",
   },
+  /** What the browser keeps between visits, with a button to delete it. */
+  savedData: {
+    title: "Os teus datos neste dispositivo",
+    text: "Para que o teu resumo se abra máis rápido a próxima vez, este navegador garda a biblioteca da túa exportación (libros, andeis, datas, valoracións e recensións) e o nome que escribiches. Queda neste dispositivo e non se envía a ningún sitio. Tamén se lembra o idioma que escolliches.",
+    shared: "As ligazóns que compartes gárdanse á parte durante 400 días para que sigan funcionando; borrar aquí non as elimina. Se queres que se elimine algunha, envía unha mensaxe co cadro de enriba.",
+    button: "Borrar os meus datos gardados",
+    confirm: "Borrar a túa biblioteca e o teu nome deste navegador? A próxima vez terás que engadir de novo a exportación.",
+    yes: "Si, borralos",
+    cancel: "Cancelar",
+    done: "Borrado. Xa non queda nada da túa exportación gardado neste dispositivo. Este resumo segue aberto ata que peches ou recargues a páxina.",
+  },
   app: {
     brand: "O teu ano en libros",
     share: "Compartir",

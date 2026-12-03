@@ -83,6 +83,17 @@ export const nl: Dict = {
     limited: "Er zijn de laatste tijd veel suggesties verstuurd. Probeer het later opnieuw.",
     privacy: "Alleen wat je hier schrijft, je taal en het jaar dat je bekijkt worden verstuurd.",
   },
+  /** What the browser keeps between visits, with a button to delete it. */
+  savedData: {
+    title: "Je gegevens op dit apparaat",
+    text: "Zodat je overzicht de volgende keer sneller opent, bewaart deze browser de bibliotheek uit je export (boeken, planken, datums, beoordelingen en recensies) en de naam die je hebt ingevuld. Die blijven op dit apparaat en worden nergens naartoe gestuurd. Je taalkeuze wordt ook onthouden.",
+    shared: "Links die je deelt worden apart 400 dagen bewaard zodat ze blijven werken; hier wissen verwijdert ze niet. Wil je er een laten verwijderen, stuur dan een bericht via het vak hierboven.",
+    button: "Mijn opgeslagen gegevens wissen",
+    confirm: "Je bibliotheek en naam uit deze browser wissen? De volgende keer moet je je export opnieuw toevoegen.",
+    yes: "Ja, wissen",
+    cancel: "Annuleren",
+    done: "Gewist. Er staat niets van je export meer op dit apparaat. Dit overzicht blijft open tot je de pagina sluit of opnieuw laadt.",
+  },
   app: {
     brand: "Jouw jaar in boeken",
     share: "Delen",

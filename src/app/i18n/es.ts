@@ -99,6 +99,17 @@ export const es: Dict = {
     limited: "Se han enviado muchas sugerencias hace poco. Vuelve a intentarlo más tarde.",
     privacy: "Solo se envía lo que escribas aquí, tu idioma y el año que estás viendo.",
   },
+  /** What the browser keeps between visits, with a button to delete it. */
+  savedData: {
+    title: "Tus datos en este dispositivo",
+    text: "Para que tu resumen se abra más rápido la próxima vez, este navegador guarda la biblioteca de tu exportación (libros, estanterías, fechas, valoraciones y reseñas) y el nombre que has escrito. Se queda en este dispositivo y no se envía a ningún sitio. También se recuerda el idioma que has elegido.",
+    shared: "Los enlaces que compartes se guardan aparte durante 400 días para que sigan funcionando; borrar aquí no los elimina. Si quieres que se elimine alguno, envía un mensaje con el cuadro de arriba.",
+    button: "Borrar mis datos guardados",
+    confirm: "¿Borrar tu biblioteca y tu nombre de este navegador? La próxima vez tendrás que volver a añadir tu exportación.",
+    yes: "Sí, borrarlos",
+    cancel: "Cancelar",
+    done: "Borrado. Ya no queda nada de tu exportación guardado en este dispositivo. Este resumen sigue abierto hasta que cierres o recargues la página.",
+  },
   app: {
     brand: "Tu año en libros",
     share: "Compartir",
