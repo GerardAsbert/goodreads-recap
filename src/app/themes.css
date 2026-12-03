@@ -65,6 +65,9 @@
 :root[data-design="bauhaus"] .btn { border-radius: 0; border: 3px solid #000; background: #000; color: #fff; font-weight: 600; letter-spacing: 0.02em; }
 :root[data-design="bauhaus"] .btn.ghost { background: #fff; color: #000; }
 :root[data-design="bauhaus"] .btn:hover { background: var(--red); border-color: var(--red); color: #fff; }
+/* The story button is the one to notice, so it's red, and black on hover. */
+:root[data-design="bauhaus"] .btn.story-btn { background: var(--red); border-color: var(--red); }
+:root[data-design="bauhaus"] .btn.story-btn:hover { background: #000; border-color: #000; }
 :root[data-design="bauhaus"] .chapter .save { border-radius: 0; border: 2px solid #000; color: #000; }
 :root[data-design="bauhaus"] .bar { border-bottom: 3px solid #000; }
 :root[data-design="bauhaus"] .bar select,
