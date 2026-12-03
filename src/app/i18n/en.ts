@@ -646,6 +646,11 @@ export const en = {
     variety: (word: string) => `A ${word} reader`,
     authors: (countries: number, women: string) => ["Authors from ", pl(countries, "country", "countries"), ", and ", women, " of your books by women."],
     languages: (n: number, translated: string) => ["You read in ", pl(n, "language", "languages"), ", and ", translated, " of it was translated."],
+    /** The places card: countries the stories are set in, then invented places. */
+    places: (n: number) => ["Your books took you to ", pl(n, "country", "countries"), ""],
+    invented: (n: number): string => (n === 1 ? "…and to a place that doesn’t exist:" : `…and to ${num(n)} places that don’t exist:`),
+    /** The time machine card: years between the oldest book and the newest. */
+    span: (years: number) => ["Your books were written across ", pl(years, "year", "years"), ""],
     bingo: (filled: number, bingos: number) => [`${num(filled)} of 24 squares`, bingos ? (bingos === 1 ? "1 bingo" : `${num(bingos)} bingos`) : "no bingo yet"],
     persona: "This year, you were",
     personaAll: "As a reader, you are",

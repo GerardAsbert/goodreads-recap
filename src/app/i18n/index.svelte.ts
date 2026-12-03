@@ -4,7 +4,7 @@ import { en, type Dict } from "./en";
 import { current, LANGS, LANG_NAMES, RTL, type Lang } from "./state";
 
 export { LANGS, LANG_NAMES, type Lang };
-export { num, pct, stars, languageName, countryName } from "./format";
+export { num, pct, stars, languageName, countryName, endonym } from "./format";
 
 // English is always there; the others are loaded the first time they're picked.
 const DICTS: Partial<Record<Lang, Dict>> = { en };

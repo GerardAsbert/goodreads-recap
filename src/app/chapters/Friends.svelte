@@ -1,3 +1,18 @@
+<script lang="ts" module>
+  import type { Book as SharedBook } from "../../shared/types";
+  /** What the story's friend card needs from a comparison. */
+  export interface FriendMatch {
+    me: string | null;
+    them: string | null;
+    score: number;
+    verdict: string;
+    /** Books you've both read, your favourites first. */
+    shared: SharedBook[];
+    mine: number;
+    theirs: number;
+  }
+</script>
+
 <script lang="ts">
   import type { RecapData } from "../api";
   import { loadShared } from "../api";
@@ -13,7 +28,7 @@
   import Lead from "./Lead.svelte";
   import { t, num, stars } from "../i18n/index.svelte";
 
-  let { data, n }: { data: RecapData; n: number } = $props();
+  let { data, n, onmatch }: { data: RecapData; n: number; onmatch?: (m: FriendMatch | null) => void } = $props();
 
   let link = $state("");
   let loading = $state(false);
@@ -74,6 +89,15 @@
   }
 
   const verdict = (s: number) => L.verdicts[s >= 80 ? 4 : s >= 60 ? 3 : s >= 40 ? 2 : s >= 20 ? 1 : 0];
+
+  // Hand the comparison to the story, which adds a card for it.
+  $effect(() => {
+    if (!result || !friend) return onmatch?.(null);
+    const shared = result.shared
+      .map((x) => x.mine)
+      .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0) || (b.numRatings ?? 0) - (a.numRatings ?? 0));
+    onmatch?.({ me, them, score: result.score, verdict: verdict(result.score), shared, mine: data.readAll.length, theirs: friend.books.length });
+  });
 </script>
 
 <Chapter {n} id="friends" title={t().titles.friends}>

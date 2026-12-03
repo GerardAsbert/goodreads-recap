@@ -69,6 +69,18 @@ export function languageName(english: string): string {
   }
 }
 
+/** A language in its own name: "Spanish" -> "Español", "Catalan" -> "Català". Falls back to languageName. */
+export function endonym(english: string): string {
+  const code = LANGUAGE_CODES[english];
+  if (!code) return languageName(english);
+  try {
+    const name = new Intl.DisplayNames([code], { type: "language" }).of(code);
+    return name && name !== code ? name.charAt(0).toLocaleUpperCase(code) + name.slice(1) : languageName(english);
+  } catch {
+    return languageName(english);
+  }
+}
+
 let englishRegions: Map<string, string> | null = null;
 /** English country name -> ISO alpha-2, built from the browser's own list of regions. */
 function regionCode(english: string): string | null {

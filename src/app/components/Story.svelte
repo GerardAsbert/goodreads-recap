@@ -4,14 +4,18 @@
   import { onMount, tick } from "svelte";
   import type { Recap } from "../stats";
   import type { RecapData } from "../api";
-  import { MONTHS } from "../stats/util";
+  import { MONTHS, pubYear, maxBy } from "../stats/util";
   import { yearPalette, type YearPalette, type ColourName } from "../lib/palette";
   import { clothFor } from "../lib/ui.svelte";
-  import { t, num, pct, genreName } from "../i18n/index.svelte";
+  import { t, num, pct, stars, genreName, countryName, endonym } from "../i18n/index.svelte";
+  import type { FriendMatch } from "../chapters/Friends.svelte";
   import Cover from "./Cover.svelte";
+  import StoryMap from "./StoryMap.svelte";
+  import Pile from "./Pile.svelte";
+  import PersonaArt from "./PersonaArt.svelte";
   import Lead from "../chapters/Lead.svelte";
 
-  let { recap, data, onclose }: { recap: Recap; data: RecapData; onclose: () => void } = $props();
+  let { recap, data, friend = null, onclose }: { recap: Recap; data: RecapData; friend?: FriendMatch | null; onclose: () => void } = $props();
   const S = $derived(t().story);
   const C = $derived(t().colours);
   const nameOf = (n: ColourName) => C.name(n.tone ? C.tones[n.tone] : null, C.hues[n.hue]);
@@ -29,21 +33,96 @@
   const persona = $derived(t().awards.personas[recap.persona.main.id]);
   const host = siteHost();
 
-  type CardId = "intro" | "numbers" | "rhythm" | "favourites" | "genres" | "authors" | "languages" | "colour" | "bingo" | "persona" | "outro";
+  // Authors map: every author country in blue, the most common one in red.
+  const authorFills = $derived(new Map(authors.countries.filter((c) => c.iso).map((c, i) => [c.iso!, i === 0 ? "var(--red)" : "var(--blue)"])));
+  const topCountry = $derived(authors.countries[0] ?? null);
+
+  // Places map: a dot per country the stories are set in, bigger for more books.
+  const settings = $derived(recap.genres.settingCountries);
+  const settingDots = $derived.by(() => {
+    const max = Math.max(1, ...settings.map((c) => c.books.length));
+    return settings.map((c) => ({ iso: c.iso, r: 9 + 22 * Math.sqrt(c.books.length / max), fill: "var(--red)", ring: "#000" }));
+  });
+  const realPlaces = $derived(recap.genres.placeNames.filter((p) => p.real && !settings.some((c) => c.name === p.name)).slice(0, 5));
+  const invented = $derived(recap.genres.placeNames.filter((p) => !p.real));
+
+  // Languages, each written in its own name and sized by how much you read in it.
+  const langWords = $derived.by(() => {
+    const rows = langs.readIn.filter(([l]) => l).slice(0, 5) as [string, number][];
+    const top = rows[0]?.[1] ?? 1;
+    return rows.map(([l, n]) => {
+      const word = endonym(l);
+      // Big for the main language, smaller for the rest, and never wider than the card.
+      const size = Math.min(18 * Math.sqrt(n / top), 84 / (word.length * 0.6));
+      return { word, n, size: Math.max(size, 6.5) };
+    });
+  });
+
+  // The pile of books, as tall as it would really be next to an everyday object.
+  const stackLabel = $derived(g.stackCm >= 100 ? `${num(g.stackCm / 100, 2)} m` : `${num(Math.round(g.stackCm))} cm`);
+  const stackCompare = $derived(t().glance.compare(g.stackComparison.kind, g.stackComparison.ratio, t().glance.things[g.stackComparison.thing]));
+
+  // Hot take: the book where you and the Goodreads crowd disagreed most.
+  const take = $derived.by(() => {
+    const c = recap.critic;
+    const best = maxBy([c.lovedMore, c.lovedLess].filter((x): x is NonNullable<typeof x> => !!x), (x) => Math.abs(x.diff));
+    return best && Math.abs(best.diff) >= 0.75 ? best : null;
+  });
+
+  // Time machine: when each book was first published, on a scale that gives old centuries less room.
+  const timeline = $derived.by(() => {
+    const now = data.all ? new Date().getUTCFullYear() : data.year;
+    const dated = data.books
+      .map((b) => ({ b, y: pubYear(b, data.details[b.bookId]?.firstPublished) }))
+      .filter((x): x is { b: (typeof data.books)[number]; y: number } => x.y != null && x.y <= now);
+    if (dated.length < 3) return null;
+    const ys = dated.map((d) => d.y);
+    const oldest = dated.reduce((a, d) => (d.y < a.y ? d : a));
+    const newest = dated.reduce((a, d) => (d.y > a.y ? d : a));
+    if (newest.y - oldest.y < 20) return null;
+    const ageMax = Math.sqrt(now - oldest.y + 1);
+    const x = (y: number) => 100 * (1 - Math.sqrt(now - y + 1) / ageMax);
+    // Stack the dots in columns; shrink them until the tallest column fits.
+    let d = 4, cols: number[] = [];
+    for (let i = 0; i < 6; i++) {
+      cols = new Array(Math.ceil(100 / d) + 1).fill(0);
+      for (const y of ys) cols[Math.min(cols.length - 1, Math.round(x(y) / d))]++;
+      if (Math.max(...cols) * d <= 46) break;
+      d *= 0.82;
+    }
+    const seen = new Array(cols.length).fill(0);
+    const dots = [...ys].sort((a, b) => a - b).map((y) => {
+      const c = Math.min(cols.length - 1, Math.round(x(y) / d));
+      return { cx: Math.min(100 - d / 2, Math.max(d / 2, c * d)), cy: 50 - d / 2 - seen[c]++ * d, y };
+    });
+    const ticks = [-500, 0, 1000, 1500, 1800, 1900, 1950, 2000]
+      .filter((y) => y > oldest.y && y < now - 5)
+      .map((y) => ({ y, x: x(y) }))
+      .filter((tk, i, all) => all.slice(i + 1).every((o) => o.x - tk.x > 14) && tk.x > 12 && tk.x < 86);
+    return { dots, d, oldest, newest, span: newest.y - oldest.y, ticks, now };
+  });
+  /** books.decade() already writes negative years as "500 BC". */
+  const yearLabel = (y: number) => (y < 0 ? t().books.decade(y) : String(y));
+
+  type CardId = "intro" | "numbers" | "rhythm" | "favourites" | "hottake" | "genres" | "authors" | "places" | "languages" | "time" | "colour" | "bingo" | "friend" | "persona" | "outro";
   const cards = $derived(
     ([
       "intro",
       "numbers",
       (data.all ? g.years.length > 1 : !!busiestMonth) && "rhythm",
       favourites.length && "favourites",
+      take && "hottake",
       recap.genres.top.length >= 2 && "genres",
       authors.countries.length && knownGender >= 3 && "authors",
+      settings.length >= 2 && "places",
       langs.readIn.length && langs.known >= 3 && "languages",
+      timeline && "time",
       palette && palette.strip.length >= 3 && "colour",
       "bingo",
+      friend && friend.shared.length > 0 && "friend",
       "persona",
       "outro",
-    ] as (CardId | false | 0)[]).filter((c): c is CardId => !!c)
+    ] as (CardId | false | 0 | null | undefined)[]).filter((c): c is CardId => !!c)
   );
   let index = $state(0);
   const current = $derived(cards[Math.min(index, cards.length - 1)]);
@@ -180,10 +259,13 @@
         <div class="body numbers">
           <p class="big serif num">{num(g.books)}</p>
           <p class="unit">{S.books(g.books)}</p>
-          <p class="mid serif num">{num(g.pages)}</p>
-          <p class="unit">{S.pages(g.pages)}</p>
-          <p class="mid serif num">{num(g.hours)}</p>
-          <p class="unit">{S.hours}</p>
+          <div class="pair">
+            <div><p class="mid serif num">{num(g.pages)}</p><p class="unit">{S.pages(g.pages)}</p></div>
+            <div><p class="mid serif num">{num(g.hours)}</p><p class="unit">{S.hours}</p></div>
+          </div>
+          <div class="pile"><Pile books={data.books} cm={g.stackCm} thing={g.stackComparison.thing} cut="var(--blue)" /></div>
+          <p class="pile-cap"><strong class="serif">{stackLabel}</strong> {t().glance.stack}</p>
+          <p class="unit">{stackCompare}</p>
         </div>
       {:else if current === "rhythm"}
         {@const bars = data.all ? g.years.map((y) => ({ label: `’${String(y.year).slice(2)}`, v: y.books })) : recap.rhythm.perMonth.map((m, i) => ({ label: t().monthsShort[i].slice(0, 1), v: m.books }))}
@@ -200,8 +282,29 @@
       {:else if current === "favourites"}
         <div class="body">
           <p class="say serif">{S.favourites(fives.length)}</p>
-          <div class="covers" class:many={favourites.length > 4}>
-            {#each favourites.slice(0, 9) as b}<Cover book={b} width={200} link={false} />{/each}
+          <div class="covers" class:many={favourites.length > 2}>
+            {#each favourites.slice(0, 6) as b}<Cover book={b} width={200} link={false} />{/each}
+          </div>
+        </div>
+      {:else if current === "hottake" && take}
+        {@const b = take.book}
+        <div class="body hottake">
+          <p class="say serif">{take.diff > 0 ? t().critic.lovedIt : t().critic.everyoneButYou}</p>
+          <div class="take">
+            <div class="take-cover"><Cover book={b} width={240} link={false} /></div>
+            <div class="take-meta">
+              <p class="take-title serif">{b.title}</p>
+              <p class="unit">{b.author}</p>
+            </div>
+          </div>
+          <div class="versus">
+            {#each [[t().friends.you, b.rating!, true], ["Goodreads", b.avgRating!, false]] as [who, r, mine]}
+              <div class="vs-row" class:mine>
+                <span class="vs-who">{who}</span>
+                <span class="vs-track"><i style:width="{(Number(r) / 5) * 100}%"></i></span>
+                <span class="vs-val serif num">{stars(Number(r), mine ? undefined : 2)}</span>
+              </div>
+            {/each}
           </div>
         </div>
       {:else if current === "genres"}
@@ -216,13 +319,47 @@
         </div>
       {:else if current === "authors"}
         <div class="body">
-          <p class="big serif num">{num(authors.countries.length)}</p>
           <p class="say serif"><Lead parts={S.authors(authors.countries.length, pct(authors.genderBooks.female / knownGender))} /></p>
+          <div class="map"><StoryMap fills={authorFills} land="#dcdad3" stroke="var(--paper)" /></div>
+          {#if topCountry}
+            <p class="map-key"><i class="key-dot"></i>{countryName(topCountry.name, topCountry.alpha2)}: {t().common.authors(topCountry.authors.length)}</p>
+          {/if}
+        </div>
+      {:else if current === "places"}
+        <div class="body">
+          <p class="say serif"><Lead parts={S.places(settings.length)} /></p>
+          <div class="map"><StoryMap dots={settingDots} land="#3a3a3a" stroke="#000" /></div>
+          {#if realPlaces.length}<p class="chips">{#each realPlaces as p}<span>{p.name}</span>{/each}</p>{/if}
+          {#if invented.length}
+            <p class="unit invented">{S.invented(invented.length)}</p>
+            <p class="chips made-up">{#each invented.slice(0, 4) as p}<span>{p.name}</span>{/each}</p>
+          {/if}
         </div>
       {:else if current === "languages"}
         <div class="body">
-          <p class="big serif num">{num(langs.readIn.length)}</p>
-          <p class="say serif"><Lead parts={S.languages(langs.readIn.length, pct(langs.translated / langs.known))} /></p>
+          <ul class="langs">
+            {#each langWords as w, i}
+              <li class:first={i === 0}><span class="lang-word serif" style:font-size="{w.size}cqw">{w.word}</span><span class="lang-n num">{num(w.n)}</span></li>
+            {/each}
+          </ul>
+          <p class="say serif small-say"><Lead parts={S.languages(langs.readIn.length, pct(langs.translated / langs.known))} /></p>
+        </div>
+      {:else if current === "time" && timeline}
+        {@const tl = timeline}
+        <div class="body">
+          <p class="say serif"><Lead parts={S.span(tl.span)} /></p>
+          <svg class="timeline" viewBox="-2 0 104 62" aria-hidden="true">
+            {#each tl.dots as dot}<circle cx={dot.cx} cy={dot.cy} r={tl.d * 0.42} fill={dot.y === tl.oldest.y || dot.y === tl.newest.y ? "#000" : "#fff"} />{/each}
+            <rect x="-2" y="50" width="104" height="1.4" fill="#fff" />
+            {#each tl.ticks as tk}
+              <rect x={tk.x - 0.3} y="50" width="0.6" height="3" fill="#fff" />
+              <text x={tk.x} y="58" text-anchor="middle">{tk.y}</text>
+            {/each}
+          </svg>
+          <div class="ends">
+            <div><p class="unit">{t().books.oldest}</p><p class="end-year serif num">{yearLabel(tl.oldest.y)}</p><p class="end-title">{tl.oldest.b.title}</p></div>
+            <div class="newest"><p class="unit">{t().books.newest}</p><p class="end-year serif num">{yearLabel(tl.newest.y)}</p><p class="end-title">{tl.newest.b.title}</p></div>
+          </div>
         </div>
       {:else if current === "colour" && palette}
         <div class="body">
@@ -240,12 +377,25 @@
           <p class="mid serif">{parts[0]}</p>
           <p class="unit">{parts[1]}</p>
         </div>
+      {:else if current === "friend" && friend}
+        {@const f = friend}
+        <div class="body friend">
+          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="rgb(255 255 255 / 0.3)" stroke-width="12" />
+            <circle cx="60" cy="60" r="50" fill="none" stroke="#fff" stroke-width="12" stroke-dasharray="{(f.score / 100) * 314.2} 314.2" transform="rotate(-90 60 60)" />
+            <text x="60" y="71" text-anchor="middle" class="serif">{t().friends.ringLabel(f.score)}</text>
+          </svg>
+          <p class="say serif"><Lead parts={t().friends.lead(f.me, f.them, f.score, f.verdict)} /></p>
+          <div class="shared">{#each f.shared.slice(0, 4) as b}<Cover book={b} width={160} link={false} />{/each}</div>
+          <p class="unit"><Lead parts={t().friends.common(f.shared.length, f.me, f.mine, f.them, f.theirs)} /></p>
+        </div>
       {:else if current === "persona"}
-        <div class="body">
+        <div class="body persona-body">
           <p class="sub">{data.all ? S.personaAll : S.persona}</p>
           <p class="persona serif">{persona[0]}</p>
           <p class="say serif small-say">{persona[1]}</p>
         </div>
+        <div class="art"><PersonaArt id={recap.persona.main.id} /></div>
       {:else if current === "outro"}
         <div class="body outro">
           <p class="sub">{S.outro}</p>
@@ -304,24 +454,32 @@
     background: var(--bg);
     color: var(--fg);
   }
-  /* Padding lives here, not on the card, so cqw always means 1% of the full card width. */
-  .inner { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; padding: 9cqw 8cqw; }
+  /*
+    Padding lives here, not on the card, so cqw always means 1% of the full card width.
+    Instagram draws its own bar over the top of a story (progress, name) and its reply box over the
+    bottom, so text stays out of the top 13% and bottom 15% of the card (the card is 177.8cqw tall).
+    Only decoration goes in those strips.
+  */
+  .card { --safe-top: 23cqw; --safe-bottom: 27cqw; }
+  .inner { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; padding: var(--safe-top) 8cqw var(--safe-bottom); }
+  /* The intro's shelf of spines is decoration, so it may sit lower. */
+  .theme-intro .inner { padding-bottom: 12cqw; }
   /* Same three colours as the page: paper, blue and black cards, with red as the accent. */
-  .theme-intro, .theme-rhythm, .theme-authors, .theme-colour { --bg: var(--paper); --fg: #000; --soft: #3d3d3d; --hl: var(--blue); --bar: #000; }
+  .theme-intro, .theme-rhythm, .theme-authors, .theme-colour, .theme-hottake { --bg: var(--paper); --fg: #000; --soft: #3d3d3d; --hl: var(--blue); --bar: #000; }
   .theme-numbers, .theme-languages, .theme-persona { --bg: var(--blue); --fg: #fff; --soft: rgb(255 255 255 / 0.8); --hl: #fff; }
-  .theme-favourites, .theme-bingo, .theme-outro { --bg: #000; --fg: #fff; --soft: rgb(255 255 255 / 0.72); --hl: #fff; }
-  .theme-genres { --bg: var(--red); --fg: #fff; --soft: rgb(255 255 255 / 0.85); --hl: #fff; }
+  .theme-favourites, .theme-bingo, .theme-outro, .theme-places { --bg: #000; --fg: #fff; --soft: rgb(255 255 255 / 0.72); --hl: #fff; }
+  .theme-genres, .theme-time, .theme-friend { --bg: var(--red); --fg: #fff; --soft: rgb(255 255 255 / 0.85); --hl: #fff; }
+  .theme-hottake { --hl: var(--red); }
   .theme-intro { --hl: #000; }
   .theme-outro { --hl: var(--red); }
-  /* The recurring red circle, on the first card and the persona card. */
-  .theme-intro::before, .theme-persona::before {
+  /* The recurring red circle on the first card. (The persona card has its own shapes.) */
+  .theme-intro::before {
     content: "";
     position: absolute;
     border-radius: 50%;
     background: var(--red);
   }
   .theme-intro::before { width: 52cqw; height: 52cqw; top: 14cqw; inset-inline-end: -12cqw; }
-  .theme-persona::before { width: 60cqw; height: 60cqw; bottom: -18cqw; inset-inline-end: -18cqw; }
 
   .brand { margin: 0; display: flex; justify-content: space-between; gap: 3cqw; font-size: 3.6cqw; font-style: italic; font-weight: 600; color: var(--soft); }
   /* The site's address on every card except the last, which shows it large. */
@@ -358,12 +516,70 @@
   .colours span { flex: 1 1 0; min-width: 0; }
   .swatches { display: flex; gap: 1.5cqw; height: 12cqw; margin-top: 3cqw; }
   .swatches span { flex-basis: 0; box-shadow: inset 0 0 0 0.6cqw #000; }
-  .minibingo { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2cqw; width: 70%; margin: 6cqw 0 4cqw; }
+  .minibingo { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2cqw; width: 60%; margin: 5cqw 0 3cqw; }
   .minibingo span { aspect-ratio: 1; box-shadow: inset 0 0 0 0.6cqw rgb(255 255 255 / 0.35); }
   .minibingo span.on { background: var(--blue); box-shadow: none; }
   .minibingo span.line { background: var(--red); border-radius: 50%; }
   .minibingo span.free { background: #fff; }
   .outro { align-items: flex-start; }
+
+  /* Numbers: pages and hours side by side, then the pile of books next to an everyday object. */
+  .numbers .big { font-size: 19cqw; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 4cqw; }
+  .pair .mid { font-size: 10cqw; margin-top: 2cqw !important; }
+  .numbers .pile { margin-top: 5cqw; }
+  .pile-cap { margin-top: 2cqw !important; font-size: 4.6cqw; color: var(--soft); }
+  .pile-cap strong { font-size: 7.5cqw; font-weight: 700; color: var(--fg); }
+
+  /* Hot take: the cover, then you against the Goodreads average. */
+  .hottake .say { font-size: 7.4cqw; }
+  .take { display: grid; grid-template-columns: 34cqw 1fr; gap: 5cqw; align-items: end; margin-top: 5cqw; }
+  .take-cover :global(.cover) { width: 100% !important; box-shadow: 1.6cqw 1.6cqw 0 #000; }
+  .take-title { font-size: 6.2cqw; font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .versus { display: grid; gap: 3.5cqw; margin-top: 8cqw; }
+  .vs-row { display: grid; grid-template-columns: 25cqw 1fr 16cqw; align-items: center; gap: 3cqw; font-size: 4.4cqw; }
+  .vs-who { font-weight: 600; }
+  .vs-track { height: 4.4cqw; background: #e4e2db; }
+  .vs-track i { display: block; height: 100%; background: #000; }
+  .mine .vs-track i { background: var(--red); }
+  .vs-val { font-size: 6cqw; font-weight: 700; text-align: end; }
+
+  /* Maps. */
+  .map { margin: 5cqw -3cqw 2cqw; }
+  .map-key { display: flex; align-items: center; gap: 2cqw; font-size: 4.4cqw; color: var(--soft); }
+  .key-dot { flex: none; width: 3.2cqw; height: 3.2cqw; border-radius: 50%; background: var(--red); }
+  .chips { display: flex; flex-wrap: wrap; gap: 1.6cqw; font-size: 3.9cqw; line-height: 1.2; }
+  .chips span { padding: 0.9cqw 2.4cqw; border: 0.5cqw solid rgb(255 255 255 / 0.55); }
+  .chips.made-up span { background: var(--red); border-color: var(--red); font-style: italic; }
+  .invented { margin-top: 3cqw !important; font-size: 4.4cqw; }
+
+  /* Languages, each in its own name. */
+  .langs { list-style: none; margin: 0 0 6cqw; padding: 0; display: grid; gap: 1.5cqw; }
+  .langs li { display: flex; align-items: baseline; justify-content: space-between; gap: 3cqw; padding-bottom: 1.5cqw; border-bottom: 0.5cqw solid rgb(255 255 255 / 0.35); }
+  .lang-word { font-weight: 700; line-height: 1; letter-spacing: -0.01em; overflow-wrap: anywhere; color: var(--soft); }
+  .langs li.first .lang-word { color: #fff; }
+  .lang-n { flex: none; font-size: 4.4cqw; color: var(--soft); }
+
+  /* Time machine: one dot per book on a line from the oldest to now. */
+  .timeline { width: 100%; height: auto; margin-top: 6cqw; overflow: visible; direction: ltr; }
+  .timeline text { font-size: 4px; fill: #fff; font-family: var(--sans); }
+  .ends { display: flex; justify-content: space-between; gap: 6cqw; margin-top: 3cqw; direction: ltr; }
+  .ends > div { max-width: 46%; }
+  .ends p { unicode-bidi: plaintext; }
+  .ends .newest { text-align: right; }
+  .end-year { font-size: 9cqw; font-weight: 700; line-height: 1; margin: 0.5cqw 0 1cqw !important; }
+  .end-title { font-size: 4.2cqw; line-height: 1.25; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* Friend match. */
+  .friend .ring { width: 40cqw; height: 40cqw; margin-bottom: 3cqw; }
+  .friend .ring text { font-size: 28px; font-weight: 700; fill: #fff; font-family: var(--sans); }
+  .friend .say { font-size: 7cqw; }
+  .shared { display: flex; gap: 3cqw; margin: 5cqw 0 3cqw; }
+  .shared :global(.cover) { width: 18cqw !important; box-shadow: 1.2cqw 1.2cqw 0 #000; }
+
+  /* Persona: text at the top, its shapes along the bottom (decoration may run into the safe strip). */
+  .persona-body { justify-content: flex-start; padding-top: 4cqw; }
+  .art { position: absolute; inset-inline: 0; bottom: 0; z-index: -1; }
   .capturing .hint { visibility: hidden; }
   .coffee-note { margin: 0; text-align: center; font-size: 0.88rem; }
   .coffee-note a { color: #fff; }

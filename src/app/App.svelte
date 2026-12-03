@@ -17,7 +17,7 @@
   import Reviews from "./chapters/Reviews.svelte";
   import ToRead from "./chapters/ToRead.svelte";
   import Awards from "./chapters/Awards.svelte";
-  import Friends from "./chapters/Friends.svelte";
+  import Friends, { type FriendMatch } from "./chapters/Friends.svelte";
   import Taste from "./chapters/Taste.svelte";
   import Bingo from "./chapters/Bingo.svelte";
   import Story from "./components/Story.svelte";
@@ -87,6 +87,7 @@
   );
   const nOf = (id: ChapterId) => visible.findIndex(([c]) => c === id) + 1;
   let storyOpen = $state(false);
+  let friendMatch = $state.raw<FriendMatch | null>(null);
 
   const stageText = $derived(
     !stage ? "" : stage.key === "books" ? t().loading.books(stage.done, stage.total) : stage.key === "authors" ? t().loading.authors : stage.key === "writing" ? t().loading.writing : t().loading.opening
@@ -525,9 +526,9 @@
       <Bingo {recap} {data} n={nOf("bingo")} />
       <Awards {recap} {data} n={nOf("awards")} />
     {/if}
-    <Friends {data} n={nOf("friends")} />
+    <Friends {data} n={nOf("friends")} onmatch={(m) => (friendMatch = m)} />
 
-    {#if storyOpen && data.books.length}<Story {recap} {data} onclose={() => (storyOpen = false)} />{/if}
+    {#if storyOpen && data.books.length}<Story {recap} {data} friend={friendMatch} onclose={() => (storyOpen = false)} />{/if}
 
     <aside class="support" aria-labelledby="support-title">
       <div>
