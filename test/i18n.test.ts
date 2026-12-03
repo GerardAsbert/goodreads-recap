@@ -13,8 +13,12 @@ import { id } from "../src/app/i18n/id";
 import { gl } from "../src/app/i18n/gl";
 import { eu } from "../src/app/i18n/eu";
 import { ar } from "../src/app/i18n/ar";
+import { uk } from "../src/app/i18n/uk";
+import { ro } from "../src/app/i18n/ro";
+import { el } from "../src/app/i18n/el";
+import { cs } from "../src/app/i18n/cs";
 import { LANGS } from "../src/app/i18n/state";
-const ALL = { en, ca, es, pt, fr, de, it: itDict, nl, pl, tr, id, gl, eu, ar };
+const ALL = { en, ca, es, pt, fr, de, it: itDict, nl, pl, tr, id, gl, eu, ar, uk, ro, el, cs };
 import { current } from "../src/app/i18n/state";
 import { countryName, languageName, num, pct } from "../src/app/i18n/format";
 
@@ -107,6 +111,20 @@ describe("plurals and suffixes", () => {
     expect(pct(0.39)).toBe("%39");
     current.lang = "de";
     expect(pct(0.39)).toBe("39\u00a0%");
+    current.lang = "en";
+  });
+});
+
+describe("new plural forms", () => {
+  it("Ukrainian, Czech, Romanian and Greek pick the right form", () => {
+    current.lang = "uk";
+    expect([1, 3, 5, 21, 22, 25].map(uk.common.books)).toEqual(["1 книжка", "3 книжки", "5 книжок", "21 книжка", "22 книжки", "25 книжок"]);
+    current.lang = "cs";
+    expect([1, 3, 5].map(cs.common.books)).toEqual(["1 kniha", "3 knihy", "5 knih"]);
+    current.lang = "ro";
+    expect([1, 2, 19, 20, 101].map(ro.common.books)).toEqual(["1 carte", "2 cărți", "19 cărți", "20 de cărți", "101 cărți"]);
+    current.lang = "el";
+    expect([1, 2].map(el.common.books)).toEqual(["1 βιβλίο", "2 βιβλία"]);
     current.lang = "en";
   });
 });

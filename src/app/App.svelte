@@ -619,6 +619,8 @@
     .bar-actions { gap: 0.35rem; width: 100%; }
     /* A select is as wide as its longest option ("Bahasa Indonesia"); keep both on one line. */
     .bar-actions select { min-width: 0; flex: 0 1 auto; max-width: 8.5rem; text-overflow: ellipsis; }
+    /* A long Share label ("Κοινοποίηση") may squeeze the language menu, but the year stays readable. */
+    .bar-actions #year-switch { min-width: 6rem; }
     .bar-actions .btn { margin-inline-start: auto; }
   }
   .bar .btn { padding: 0.45rem 0.9rem; font-size: 0.9rem; white-space: nowrap; }
