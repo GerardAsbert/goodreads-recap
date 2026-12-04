@@ -143,7 +143,7 @@ export const es: Dict = {
     step2: ["Haz clic en ", "Export Library", ". Al cabo de un minuto aparece un enlace debajo del botón: descarga ese archivo."],
     step3: "Suéltalo aquí.",
     nameLabel: "Tu nombre, para el título (opcional)",
-    namePlaceholder: "p. ej. Gerard",
+    namePlaceholder: "p. ej. Andrea",
     dropTitle: "Devolución de libros",
     dropText: ["Suelta ", " aquí o haz clic para elegirlo."],
     privacy: "El archivo se lee en tu navegador y no se sube a ningún sitio. Solo se envían los identificadores de los libros y los nombres de los autores para buscar portadas, géneros y datos de los autores. Si compartes el resumen, se guarda una copia para que el enlace funcione. Sin relación con Goodreads.",

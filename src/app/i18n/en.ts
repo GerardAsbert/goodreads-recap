@@ -126,7 +126,7 @@ export const en = {
     step2: ["Click ", "Export Library", ". After a minute a link appears below the button: download that file."],
     step3: "Drop it here.",
     nameLabel: "Your name, for the title (optional)",
-    namePlaceholder: "e.g. Gerard",
+    namePlaceholder: "e.g. Andrea",
     dropTitle: "Book return",
     dropText: ["Drop ", " here, or click to choose it."],
     privacy: "Your file is read in your browser and isn't uploaded. Only book IDs and author names are sent to look up covers, genres and author details. If you share your recap, a copy of it is stored so the link works. Not affiliated with Goodreads.",

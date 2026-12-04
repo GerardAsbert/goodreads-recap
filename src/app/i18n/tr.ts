@@ -133,7 +133,7 @@ export const tr: Dict = {
     step2: ["", "Export Library", " düğmesine tıkla. Bir dakika sonra düğmenin altında bir bağlantı çıkar: o dosyayı indir."],
     step3: "Buraya bırak.",
     nameLabel: "Başlık için adın (isteğe bağlı)",
-    namePlaceholder: "örn. Gerard",
+    namePlaceholder: "örn. Andrea",
     dropTitle: "Kitap iadesi",
     dropText: ["", " dosyasını buraya bırak ya da seçmek için tıkla."],
     privacy: "Dosyan tarayıcında okunur ve hiçbir yere yüklenmez. Kapak, tür ve yazar bilgilerini bulmak için yalnızca kitap kimlikleri ve yazar adları gönderilir. Özetini paylaşırsan, bağlantının çalışması için bir kopyası saklanır. Goodreads ile bağlantısı yoktur.",

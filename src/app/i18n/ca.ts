@@ -145,7 +145,7 @@ export const ca: Dict = {
     step2: ["Fes clic a ", "Export Library", ". Al cap d'un minut apareix un enllaç sota el botó: descarrega aquell fitxer."],
     step3: "Deixa'l aquí.",
     nameLabel: "El teu nom, per al títol (opcional)",
-    namePlaceholder: "p. ex. Gerard",
+    namePlaceholder: "p. ex. Andrea",
     dropTitle: "Retorn de llibres",
     dropText: ["Deixa ", " aquí o fes clic per triar-lo."],
     privacy: "El fitxer es llegeix al teu navegador i no es puja enlloc. Només s'envien els identificadors dels llibres i els noms dels autors per buscar portades, gèneres i dades dels autors. Si comparteixes el resum, se'n guarda una còpia perquè l'enllaç funcioni. Sense relació amb Goodreads.",

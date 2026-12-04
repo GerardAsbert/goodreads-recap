@@ -125,7 +125,7 @@ export const gl: Dict = {
     step2: ["Preme ", "Export Library", ". Despois dun minuto aparece unha ligazón debaixo do botón: descarga ese ficheiro."],
     step3: "Déixao aquí.",
     nameLabel: "O teu nome, para o título (opcional)",
-    namePlaceholder: "p. ex. Gerard",
+    namePlaceholder: "p. ex. Andrea",
     dropTitle: "Devolución de libros",
     dropText: ["Deixa ", " aquí ou preme para escollelo."],
     privacy: "O ficheiro lese no teu navegador e non se sobe a ningures. Só se envían os identificadores dos libros e os nomes dos autores para buscar capas, xéneros e datos dos autores. Se compartes o resumo, gárdase unha copia para que a ligazón funcione. Sen relación con Goodreads.",

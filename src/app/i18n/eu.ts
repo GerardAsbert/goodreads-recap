@@ -151,7 +151,7 @@ export const eu: Dict = {
     step2: ["Sakatu ", "Export Library", ". Minutu baten buruan esteka bat agertuko da botoiaren azpian: deskargatu fitxategi hori."],
     step3: "Utzi hemen.",
     nameLabel: "Zure izena, izenbururako (aukerakoa)",
-    namePlaceholder: "adib. Gerard",
+    namePlaceholder: "adib. Andrea",
     dropTitle: "Liburuen itzulketa",
     dropText: ["Utzi ", " hemen, edo sakatu aukeratzeko."],
     privacy: "Zure fitxategia zure nabigatzailean irakurtzen da eta ez da inora igotzen. Liburuen IDak eta egileen izenak bakarrik bidaltzen dira azalak, generoak eta egileen datuak bilatzeko. Laburpena partekatzen baduzu, kopia bat gordetzen da esteka ibil dadin. Ez du Goodreadsekin loturarik.",

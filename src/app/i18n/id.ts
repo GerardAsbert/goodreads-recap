@@ -126,7 +126,7 @@ export const id: Dict = {
     step2: ["Klik ", "Export Library", ". Setelah semenit muncul tautan di bawah tombol: unduh file itu."],
     step3: "Taruh di sini.",
     nameLabel: "Namamu, untuk judul (opsional)",
-    namePlaceholder: "mis. Gerard",
+    namePlaceholder: "mis. Andrea",
     dropTitle: "Pengembalian buku",
     dropText: ["Taruh ", " di sini, atau klik untuk memilih."],
     privacy: "File-mu dibaca di peramban dan tidak diunggah. Hanya ID buku dan nama penulis yang dikirim untuk mencari sampul, genre, dan data penulis. Jika kamu membagikan rangkuman, salinannya disimpan agar tautannya berfungsi. Tidak berafiliasi dengan Goodreads.",

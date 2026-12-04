@@ -127,7 +127,7 @@ export const nl: Dict = {
     step2: ["Klik op ", "Export Library", ". Na een minuut verschijnt er een link onder de knop: download dat bestand."],
     step3: "Sleep het hierheen.",
     nameLabel: "Je naam, voor de titel (optioneel)",
-    namePlaceholder: "bijv. Gerard",
+    namePlaceholder: "bijv. Andrea",
     dropTitle: "Boeken inleveren",
     dropText: ["Sleep ", " hierheen of klik om het te kiezen."],
     privacy: "Je bestand wordt in je browser gelezen en niet geüpload. Alleen boek-ID’s en auteursnamen worden verstuurd om omslagen, genres en auteursgegevens op te zoeken. Als je je overzicht deelt, wordt er een kopie bewaard zodat de link werkt. Niet verbonden aan Goodreads.",

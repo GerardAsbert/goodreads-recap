@@ -127,7 +127,7 @@ export const de: Dict = {
     step2: ["Klick auf ", "Export Library", ". Nach etwa einer Minute erscheint unter dem Button ein Link: Lade diese Datei herunter."],
     step3: "Zieh sie hierher.",
     nameLabel: "Dein Name, für den Titel (optional)",
-    namePlaceholder: "z. B. Gerard",
+    namePlaceholder: "z. B. Andrea",
     dropTitle: "Buchrückgabe",
     dropText: ["Zieh ", " hierher oder klick, um sie auszuwählen."],
     privacy: "Deine Datei wird in deinem Browser gelesen und nicht hochgeladen. Nur Buch-IDs und Autorennamen werden gesendet, um Cover, Genres und Autorendaten zu finden. Wenn du deinen Rückblick teilst, wird eine Kopie gespeichert, damit der Link funktioniert. Keine Verbindung zu Goodreads.",
