@@ -120,6 +120,22 @@ export const fr: Dict = {
     sharedFailed: "Ce lien de bilan n’existe pas ou a expiré.",
   },
 
+  seo: {
+    title: "Goodreads Wrapped : ton année en livres, stats et bilan de lecture",
+    description: "Bilan Goodreads gratuit : importe l’export de ta bibliothèque et découvre tes statistiques de lecture, tes auteurs et genres préférés, un bingo lecture et des cartes pour tes stories Instagram. Sans inscription.",
+  },
+  faq: {
+    title: "Questions",
+    items: [
+      ["Comment exporter ma bibliothèque Goodreads ?", "Sur le site de Goodreads, ouvre My Books, puis Import and export dans la colonne de gauche, et clique sur Export Library. Au bout d’une minute, un lien apparaît sous le bouton : télécharge ce fichier et dépose-le plus haut. L’appli Goodreads ne peut pas exporter, mais le navigateur de ton téléphone, si : choisis « Sur un téléphone » plus haut pour voir les étapes."],
+      ["Mes données de lecture sont-elles envoyées quelque part ?", "Non. Ton export est lu dans ton navigateur. Seuls les identifiants des livres et les noms des auteurs sont envoyés, pour trouver les couvertures, les genres et les infos sur les auteurs. Si tu partages ton bilan, une copie est conservée 400 jours pour que le lien fonctionne."],
+      ["C’est gratuit ? Faut-il un compte ?", "C’est gratuit, sans publicité et sans inscription. Il te faut seulement ton export Goodreads."],
+      ["Pourquoi des livres manquent-ils dans mon année ?", "Un livre compte pour l’année de sa « date de lecture » sur Goodreads. Ceux qui n’en ont pas sont exclus du bilan annuel : ajoute la date sur Goodreads, refais l’export et ils apparaîtront."],
+      ["Puis-je voir d’autres années, ou toutes à la fois ?", "Oui. Le menu de l’année, en haut du bilan, propose chaque année où tu as lu, ainsi que « Toutes les années » pour toute ta vie de lecture et l’évolution de tes goûts."],
+      ["Comment partager mon bilan ?", "Clique sur « Partager » pour obtenir un lien que tout le monde peut ouvrir, ou sur « La voir en story » pour enregistrer des cartes au format des stories Instagram."],
+    ],
+  },
+
   home: {
     title: "Ton année de lecture, chapitre par chapitre.",
     intro: "Dépose ton export Goodreads et obtiens une douzaine de chapitres sur tes lectures : ton rythme, tes notes comparées à celles de tout le monde, d’où viennent tes auteurs, quel âge ils avaient en écrivant, dans quelles langues tu lis, et plus encore.",

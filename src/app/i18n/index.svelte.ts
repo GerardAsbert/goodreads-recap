@@ -1,7 +1,7 @@
 // Language switch. `t()` returns the dictionary for the current language; the
 // recap re-renders entirely when the language changes (see {#key} in App.svelte).
 import { en, type Dict } from "./en";
-import { current, LANGS, LANG_NAMES, RTL, type Lang } from "./state";
+import { current, LANGS, LANG_NAMES, RTL, langFromPath, type Lang } from "./state";
 
 export { LANGS, LANG_NAMES, type Lang };
 export { num, pct, stars, languageName, countryName, endonym } from "./format";
@@ -33,6 +33,9 @@ export async function loadLang(lang: Lang): Promise<void> {
 const KEY = "year-in-books:lang";
 
 function initial(): Lang {
+  // A language's own home page ("/es") shows that language; "/" and the recap pages use the saved one.
+  const fromPath = typeof location === "undefined" ? null : langFromPath(location.pathname);
+  if (fromPath && fromPath !== "en") return fromPath;
   try {
     const saved = localStorage.getItem(KEY);
     if (saved && (LANGS as string[]).includes(saved)) return saved as Lang;
@@ -69,16 +72,25 @@ export async function initLang(): Promise<void> {
   }
 }
 
-export async function setLang(lang: Lang) {
+/** Switches language. `remember` keeps it for next time (a choice in the menu, not an address). */
+export async function setLang(lang: Lang, remember = true) {
   try {
     await loadLang(lang);
   } catch {
     return;
   }
   apply(lang);
+  if (!remember) return;
   try {
     localStorage.setItem(KEY, lang);
   } catch {}
+}
+
+/** For build-time rendering: shows `lang` without touching the page or storage. */
+export async function useLangForRender(lang: Lang) {
+  await loadLang(lang);
+  current.lang = lang;
+  i18n.lang = lang;
 }
 
 /** The dictionary for the current language. */

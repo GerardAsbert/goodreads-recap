@@ -128,3 +128,31 @@ describe("new plural forms", () => {
     current.lang = "en";
   });
 });
+
+describe("language home pages", () => {
+  it("map addresses to languages and back", async () => {
+    const { homePath, langFromPath } = await import("../src/app/i18n/state");
+    expect(langFromPath("/")).toBe("en");
+    expect(langFromPath("/es")).toBe("es");
+    expect(langFromPath("/ca/")).toBe("ca");
+    expect(langFromPath("/en")).toBe(null);
+    expect(langFromPath("/xx")).toBe(null);
+    expect(langFromPath("/recap")).toBe(null);
+    for (const l of LANGS) expect(langFromPath(homePath(l))).toBe(l);
+  });
+
+  it("index.html's early script knows every language", async () => {
+    const { readFileSync } = await import("node:fs");
+    const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+    const list = html.match(/var langs = (\[[^\]]*\]);/)?.[1];
+    expect(list && JSON.parse(list)).toEqual(LANGS);
+  });
+
+  it("every language has a search title, description and questions", () => {
+    for (const [lang, d] of Object.entries(ALL)) {
+      expect(d.seo.title.length, lang).toBeLessThanOrEqual(75);
+      expect(d.seo.description.length, lang).toBeGreaterThan(80);
+      expect(d.faq.items.length, lang).toBe(en.faq.items.length);
+    }
+  });
+});

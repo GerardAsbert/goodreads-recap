@@ -119,6 +119,24 @@ export const en = {
     sharedFailed: "This recap link doesn't exist or has expired.",
   },
 
+  /** The home page's title and description in search results (and the browser tab). */
+  seo: {
+    title: "Goodreads Wrapped: Your Year in Books, Reading Stats & Recap",
+    description: "Free Goodreads year in review: upload your library export and get your reading stats, top authors and genres, a reading bingo and story cards for Instagram. No sign-up.",
+  },
+  /** Questions at the bottom of the home page. */
+  faq: {
+    title: "Questions",
+    items: [
+      ["How do I export my Goodreads library?", "On the Goodreads website, open My Books, then Import and export in the left column, and click Export Library. After a minute a link appears below the button: download that file and drop it in above. The Goodreads app can’t export, but your phone’s browser can: pick “On a phone” above for the steps."],
+      ["Is my reading data uploaded anywhere?", "No. Your export is read inside your browser. Only book IDs and author names are sent, to look up covers, genres and author details. If you share your recap, a copy is stored for 400 days so the link works."],
+      ["Is it free? Do I need an account?", "It’s free, with no ads and no sign-up. All you need is your Goodreads export."],
+      ["Why are some books missing from my year?", "A book counts for the year of its “Date read” on Goodreads. Books without one are left out of the yearly recap: add the date on Goodreads, export again, and they’ll show up."],
+      ["Can I see other years, or all of them?", "Yes. The year menu at the top of your recap has every year you’ve read in, plus “All years” for your whole reading life and how your taste has changed."],
+      ["How do I share my recap?", "Click Share for a link anyone can open, or Play it as a story to save cards sized for Instagram stories."],
+    ] as [string, string][],
+  },
+
   home: {
     title: "Your reading year, chapter by chapter.",
     intro: "Drop in your Goodreads export and get a dozen chapters on what you read: your pace, your ratings against everyone else's, where your authors come from, how old they were when they wrote, which languages you read in, and more.",

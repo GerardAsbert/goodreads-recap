@@ -119,6 +119,22 @@ export const id: Dict = {
     sharedFailed: "Tautan rangkuman ini tidak ada atau sudah kedaluwarsa.",
   },
 
+  seo: {
+    title: "Goodreads Wrapped: tahunmu dalam buku, statistik baca, dan rekap",
+    description: "Rekap tahunan Goodreads gratis: unggah ekspor perpustakaanmu dan dapatkan statistik bacaan, penulis dan genre favorit, bingo membaca, serta kartu untuk Instagram Story. Tanpa daftar.",
+  },
+  faq: {
+    title: "Pertanyaan",
+    items: [
+      ["Bagaimana cara mengekspor perpustakaan Goodreads-ku?", "Di situs Goodreads, buka My Books, lalu Import and export di kolom kiri, dan klik Export Library. Setelah semenit, tautan muncul di bawah tombol: unduh file itu dan jatuhkan di atas. Aplikasi Goodreads tidak bisa mengekspor, tapi peramban di ponselmu bisa: pilih “Di ponsel” di atas untuk melihat langkahnya."],
+      ["Apakah data bacaanku diunggah ke suatu tempat?", "Tidak. Eksporanmu dibaca di dalam perambanmu. Hanya ID buku dan nama penulis yang dikirim, untuk mencari sampul, genre, dan info penulis. Kalau kamu membagikan rekapmu, salinannya disimpan selama 400 hari agar tautannya berfungsi."],
+      ["Apakah gratis? Perlu akun?", "Gratis, tanpa iklan, dan tanpa daftar. Kamu hanya perlu ekspor Goodreads-mu."],
+      ["Kenapa ada buku yang hilang dari tahunku?", "Sebuah buku dihitung untuk tahun “tanggal dibaca”-nya di Goodreads. Buku tanpa tanggal itu tidak masuk rekap tahunan: tambahkan tanggalnya di Goodreads, ekspor lagi, dan buku itu akan muncul."],
+      ["Bisakah aku melihat tahun lain, atau semuanya sekaligus?", "Bisa. Menu tahun di bagian atas rekap berisi setiap tahun kamu membaca, ditambah “Semua tahun” untuk seluruh perjalanan membacamu dan bagaimana seleramu berubah."],
+      ["Bagaimana cara membagikan rekapku?", "Klik “Bagikan” untuk tautan yang bisa dibuka siapa saja, atau “Putar sebagai cerita” untuk menyimpan kartu seukuran Instagram Story."],
+    ],
+  },
+
   home: {
     title: "Tahun membacamu, bab demi bab.",
     intro: "Unggah ekspor Goodreads-mu dan dapatkan selusin bab tentang bacaanmu: kecepatanmu, nilaimu dibanding orang lain, asal penulismu, berapa umur mereka saat menulis, bahasa yang kamu baca, dan banyak lagi.",

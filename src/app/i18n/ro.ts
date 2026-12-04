@@ -131,6 +131,22 @@ export const ro: Dict = {
     sharedFailed: "Acest link nu există sau a expirat.",
   },
 
+  seo: {
+    title: "Goodreads Wrapped: anul tău în cărți, statistici și rezumat",
+    description: "Rezumatul anului pe Goodreads, gratuit: încarcă exportul bibliotecii tale și primești statisticile de lectură, autorii și genurile preferate, un bingo de lectură și carduri pentru Instagram. Fără cont.",
+  },
+  faq: {
+    title: "Întrebări",
+    items: [
+      ["Cum îmi export biblioteca de pe Goodreads?", "Pe site-ul Goodreads, deschide My Books, apoi Import and export în coloana din stânga, și apasă Export Library. După un minut apare un link sub buton: descarcă fișierul și trage-l mai sus. Aplicația Goodreads nu poate exporta, dar browserul telefonului poate: alege „De pe telefon” mai sus ca să vezi pașii."],
+      ["Datele mele de lectură sunt încărcate undeva?", "Nu. Exportul e citit în browserul tău. Se trimit doar ID-urile cărților și numele autorilor, pentru a găsi coperți, genuri și detalii despre autori. Dacă distribui rezumatul, o copie e păstrată 400 de zile ca linkul să funcționeze."],
+      ["E gratuit? Am nevoie de cont?", "E gratuit, fără reclame și fără cont. Ai nevoie doar de exportul din Goodreads."],
+      ["De ce lipsesc unele cărți din anul meu?", "O carte contează pentru anul „datei citirii” de pe Goodreads. Cele fără această dată nu apar în rezumatul anual: adaugă data pe Goodreads, exportă din nou și vor apărea."],
+      ["Pot vedea alți ani, sau pe toți deodată?", "Da. Meniul cu anul, sus în rezumat, are fiecare an în care ai citit, plus „Toți anii” pentru tot istoricul tău de lectură și cum ți s-a schimbat gustul."],
+      ["Cum îmi distribui rezumatul?", "Apasă „Distribuie” ca să primești un link pe care îl poate deschide oricine, sau „Vezi-l ca poveste” ca să salvezi carduri în formatul poveștilor de pe Instagram."],
+    ],
+  },
+
   home: {
     title: "Anul tău de lectură, capitol cu capitol.",
     intro: "Adaugă exportul tău Goodreads și primești o duzină de capitole despre ce ai citit: ritmul tău, notele tale față de ale celorlalți, de unde sunt autorii tăi, câți ani aveau când au scris, în ce limbi citești și multe altele.",

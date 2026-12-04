@@ -3,14 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Your year in books</title>
-    <meta name="description" content="Turn your Goodreads export into a full recap of your reading year: your shelf, reading rhythm, authors, genres, a reading bingo and story cards to share." />
+    <title>Goodreads Wrapped: Your Year in Books, Reading Stats &amp; Recap</title>
+    <meta name="description" content="Free Goodreads year in review: upload your library export and get your reading stats, top authors and genres, a reading bingo and story cards for Instagram. No sign-up." />
     <!-- Link previews. The Worker makes the image and page URLs absolute, and gives shared
          recaps their own title and description. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Your year in books" />
     <meta property="og:title" content="Your year in books" />
-    <meta property="og:description" content="Turn your Goodreads export into a full recap of your reading year: your shelf, reading rhythm, authors, genres, a reading bingo and story cards to share." />
+    <meta property="og:description" content="Free Goodreads year in review: upload your library export and get your reading stats, top authors and genres, a reading bingo and story cards for Instagram. No sign-up." />
     <meta property="og:url" content="/" />
     <meta property="og:image" content="/og.png" />
     <meta property="og:image:width" content="1200" />
@@ -18,11 +18,46 @@
     <meta property="og:image:alt" content="Your year in books: a shelf of blue, black and red book spines beside a red circle." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Your year in books" />
-    <meta name="twitter:description" content="Turn your Goodreads export into a full recap of your reading year: your shelf, reading rhythm, authors, genres, a reading bingo and story cards to share." />
+    <meta name="twitter:description" content="Free Goodreads year in review: upload your library export and get your reading stats, top authors and genres, a reading bingo and story cards for Instagram. No sign-up." />
     <meta name="twitter:image" content="/og.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#fafaf7" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <!-- seo-links -->
+    <!--
+      The build fills #app with the home page as plain HTML (scripts/prerender.mjs), which the app
+      replaces when it starts. Hide that copy if the app is about to show something else: another
+      page, another language, a saved recap, or the phone steps.
+      Keep the language list in step with LANGS in src/app/i18n/state.ts (a test checks).
+    -->
+    <style>.no-pre .prerendered { display: none; }</style>
+    <script>
+      (function () {
+        var d = document.documentElement;
+        function hide() { d.classList.add("no-pre"); }
+        try {
+          var path = location.pathname, own = path.match(/^\/([a-z]{2})\/?$/);
+          if (path !== "/" && !own) return hide();
+          if (localStorage.getItem("year-in-books:library:v1")) return hide();
+          if (matchMedia("(pointer: coarse)").matches) return hide();
+          if (own && own[1] !== "en") return;
+          var langs = ["en", "ca", "es", "gl", "eu", "pt", "fr", "it", "de", "nl", "pl", "cs", "uk", "ro", "el", "tr", "id", "ar"];
+          var want = localStorage.getItem("year-in-books:lang");
+          if (langs.indexOf(want) < 0) {
+            want = "en";
+            var nav = navigator.languages || [navigator.language];
+            for (var i = 0; i < nav.length; i++) {
+              var base = String(nav[i] || "").toLowerCase().split("-")[0];
+              if (base === "va") base = "ca";
+              if (langs.indexOf(base) >= 0) { want = base; break; }
+            }
+          }
+          if (want !== "en") hide();
+        } catch (e) {
+          hide();
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="app"></div>

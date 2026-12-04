@@ -16,3 +16,15 @@ export const LANG_NAMES: Record<Lang, string> = {
 };
 /** Languages written right to left. */
 export const RTL = new Set<Lang>(["ar"]);
+
+/*
+  Each language's home page has its own address so search engines can find it: English is "/",
+  the others "/es", "/ca"… (The recap pages keep one address and use the language picked before.)
+*/
+export const homePath = (lang: Lang) => (lang === "en" ? "/" : `/${lang}`);
+/** The language a home-page address is for: "/" is English, "/es" Spanish; null for any other page. */
+export function langFromPath(path: string): Lang | null {
+  if (path === "/") return "en";
+  const m = path.match(/^\/([a-z]{2})\/?$/);
+  return m && m[1] !== "en" && (LANGS as string[]).includes(m[1]) ? (m[1] as Lang) : null;
+}

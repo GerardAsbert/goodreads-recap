@@ -138,6 +138,22 @@ export const ca: Dict = {
     sharedFailed: "Aquest enllaç no existeix o ha caducat.",
   },
 
+  seo: {
+    title: "Goodreads Wrapped: el teu any en llibres, estadístiques i resum",
+    description: "Resum anual de Goodreads gratuït: puja l’exportació de la teva biblioteca i obtén les teves estadístiques de lectura, autors i gèneres preferits, un bingo lector i targetes per a Instagram. Sense registre.",
+  },
+  faq: {
+    title: "Preguntes",
+    items: [
+      ["Com exporto la meva biblioteca de Goodreads?", "Al web de Goodreads, obre My Books, després Import and export a la columna de l’esquerra, i prem Export Library. Al cap d’un minut apareix un enllaç sota el botó: descarrega aquell fitxer i deixa’l a dalt. L’app de Goodreads no pot exportar, però el navegador del mòbil sí: tria «Al mòbil» a dalt per veure els passos."],
+      ["Es pugen les meves dades de lectura a algun lloc?", "No. L’exportació es llegeix dins del teu navegador. Només s’envien els identificadors dels llibres i els noms dels autors, per trobar portades, gèneres i dades dels autors. Si comparteixes el resum, se’n guarda una còpia durant 400 dies perquè l’enllaç funcioni."],
+      ["És gratuït? Cal un compte?", "És gratuït, sense anuncis i sense registre. Només et cal l’exportació de Goodreads."],
+      ["Per què falten llibres al meu any?", "Un llibre compta per a l’any de la seva «data de lectura» a Goodreads. Els que no en tenen queden fora del resum anual: afegeix la data a Goodreads, torna a exportar i hi apareixeran."],
+      ["Puc veure altres anys, o tots alhora?", "Sí. El menú de l’any, a dalt del resum, té tots els anys en què has llegit, i també «Tots els anys» per a tota la teva vida lectora i com ha canviat el teu gust."],
+      ["Com comparteixo el meu resum?", "Prem «Comparteix» per obtenir un enllaç que tothom pot obrir, o «Mira-ho com una història» per desar targetes a mida per a les stories d’Instagram."],
+    ],
+  },
+
   home: {
     title: "El teu any de lectures, capítol a capítol.",
     intro: "Deixa aquí l'exportació de Goodreads i tindràs una dotzena de capítols sobre el que has llegit: el teu ritme, les teves valoracions comparades amb les de tothom, d'on són els autors, quants anys tenien quan van escriure, en quins idiomes llegeixes i molt més.",

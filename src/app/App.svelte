@@ -5,6 +5,8 @@
   import { computeRecap, type Recap } from "./stats";
   import { CLOTH } from "./lib/ui.svelte";
   import { t, i18n, setLang, LANGS, LANG_NAMES, type Lang } from "./i18n/index.svelte";
+  import { homePath, langFromPath } from "./i18n/state";
+  import Home from "./Home.svelte";
   import Tooltip from "./components/Tooltip.svelte";
   import Shelf from "./components/Shelf.svelte";
   import Glance from "./chapters/Glance.svelte";
@@ -23,13 +25,11 @@
   import Story from "./components/Story.svelte";
   import Feedback from "./components/Feedback.svelte";
   import SavedData from "./components/SavedData.svelte";
-  import { chromeIntent, inAppBrowser, isTouchDevice, platform } from "./lib/device";
   import { siteOrigin } from "./lib/site";
 
   const STORAGE_KEY = "year-in-books:library:v1";
   /** The name typed on the home page, kept while someone goes off to Goodreads for their export. */
   const NAME_KEY = "year-in-books:name";
-  const EXPORT_URL = "https://www.goodreads.com/review/import";
   const COFFEE_URL = "https://buymeacoffee.com/gerardasbeq";
   const thisYear = new Date().getFullYear();
 
@@ -38,7 +38,6 @@
   /** A year, or "all" for every book ever read. */
   let year = $state<number | "all">(thisYear);
   let fileError = $state<"" | "empty" | "notExport" | "noBooks" | "noYears" | "unreadable">("");
-  let dragging = $state(false);
   let saved = $state(false);
 
   let loading = $state(false);
@@ -53,12 +52,6 @@
   /** The reader deleted their saved data from this recap; keep showing the confirmation. */
   let deletedHere = $state(false);
 
-  // Phones get their own export steps; apps like Instagram get a nudge to open a real browser.
-  const device = platform();
-  const inApp = inAppBrowser();
-  let guide = $state<"phone" | "computer">(isTouchDevice() ? "phone" : "computer");
-  let sentLink = $state(false);
-  let copiedPage = $state(false);
 
   let shareState = $state<"idle" | "working" | "done" | "error">("idle");
   let shareProblem = $state<"" | "rate_limited" | "too_big">("");
@@ -95,10 +88,16 @@
   function setTitle() {
     if (data?.all) document.title = t().all.title(data.user.name);
     else if (data) document.title = shared ? t().app.titleShared(data.user.name, data.year) : t().app.titleMine(data.user.name, data.year);
-    else document.title = t().app.brand;
+    else document.title = t().seo.title;
+  }
+  /** On a home page the address follows the language ("/es"); recap pages keep theirs. */
+  function syncHomePath(replace = true) {
+    const want = homePath(i18n.lang);
+    if (langFromPath(location.pathname) !== null && location.pathname !== want) history[replace ? "replaceState" : "pushState"](null, "", want);
   }
   async function changeLang(l: Lang) {
     await setLang(l);
+    if (!data) syncHomePath();
     setTitle();
   }
 
@@ -235,26 +234,6 @@
     } catch {}
   }
 
-  /** Opens the phone's share sheet (or copies the link) so the page can be finished on a computer. */
-  async function sendToSelf() {
-    const url = `${siteOrigin()}/`;
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: t().app.brand, text: t().home.sendText, url });
-        return;
-      } catch (e) {
-        if ((e as DOMException).name === "AbortError") return;
-      }
-    }
-    await navigator.clipboard?.writeText(url).catch(() => {});
-    sentLink = true;
-  }
-
-  async function copyPageLink() {
-    await navigator.clipboard?.writeText(location.href).catch(() => {});
-    copiedPage = true;
-    setTimeout(() => (copiedPage = false), 2500);
-  }
 
   const heroParts = $derived(
     !data ? ["", "", ""] : data.all ? t().all.hero(data.user.name) : [t().app.hero(data.user.name)[0], String(data.year), t().app.hero(data.user.name)[1]]
@@ -266,7 +245,7 @@
   }
 
   function goHome() {
-    history.pushState(null, "", "/");
+    history.pushState(null, "", homePath(i18n.lang));
     onRoute();
   }
 
@@ -299,6 +278,10 @@
       shared = false;
       example = false;
       error = "";
+      // A home address in another language ("/fr" after Back) switches to it; "/" follows the saved one.
+      const pathLang = langFromPath(location.pathname);
+      if (pathLang && pathLang !== "en" && pathLang !== i18n.lang) setLang(pathLang, false).then(setTitle);
+      else syncHomePath();
       setTitle();
     }
   }
@@ -328,11 +311,6 @@
     }
   }
 
-  function onDrop(e: DragEvent) {
-    e.preventDefault();
-    dragging = false;
-    handleFile(e.dataTransfer?.files?.[0]);
-  }
 </script>
 
 <Tooltip />
@@ -346,93 +324,18 @@
 
 {#key i18n.lang}
 {#if !data && !loading}
-  <div class="home-lang">{@render langPicker("lang-home")}</div>
-  <main class="home">
-    <div class="home-shelf" aria-hidden="true">
-      {#each Array.from({ length: 22 }) as _, i}
-        <span style:background={CLOTH[(i * 7) % CLOTH.length]} style:height="{90 + ((i * 37) % 70)}px" style:width="{16 + ((i * 13) % 18)}px"></span>
-      {/each}
-    </div>
-    {#if inApp}
-      <aside class="inapp">
-        <p class="inapp-title">{t().home.inAppTitle}</p>
-        <p>{t().home.inAppText(inApp)}</p>
-        <p>{t().home.inAppHow}</p>
-        <div class="inapp-actions">
-          {#if device === "android"}<a class="btn" href={chromeIntent(location.href)}>{t().home.inAppChrome}</a>{/if}
-          <button class="btn ghost" onclick={copyPageLink}>{copiedPage ? t().app.linkCopied : t().home.inAppCopy}</button>
-        </div>
-      </aside>
-    {/if}
-    <h1 class="serif">{t().home.title}</h1>
-    <p class="intro">{t().home.intro}</p>
-    <p class="see-example"><a class="btn ghost" href="/example" onclick={openExample}>{t().home.example}</a></p>
-
-    {#if error}<p class="error">{t().app[error]}</p>{/if}
-
-    {#if saved && library}
-      <div class="again">
-        <button class="btn" onclick={() => { history.pushState(null, "", "/recap"); onRoute(); }}>{t().home.openLast}</button>
-        <button class="btn ghost" onclick={forget}>{t().home.useOther}</button>
-      </div>
-    {:else}
-      <div class="guide-switch" role="group" aria-label={t().home.guideLabel}>
-        <button class:on={guide === "phone"} aria-pressed={guide === "phone"} onclick={() => (guide = "phone")}>{t().home.onPhone}</button>
-        <button class:on={guide === "computer"} aria-pressed={guide === "computer"} onclick={() => (guide = "computer")}>{t().home.onComputer}</button>
-      </div>
-      {#if guide === "phone"}
-        <ol class="steps phone-steps">
-          <li>
-            {t().home.phoneStep1}
-            <a class="btn open-goodreads" href={EXPORT_URL} target="_blank" rel="noopener">{t().home.phoneOpen}</a>
-            <span class="tip">{t().home.phoneTipApp} {t().home.phoneTipDesktop[device]}</span>
-          </li>
-          <li>
-            {t().home.phoneStep2[0]}<strong>{t().home.phoneStep2[1]}</strong>{t().home.phoneStep2[2]}
-            {#if t().home.phoneSave[device]}<span class="tip">{t().home.phoneSave[device]}</span>{/if}
-          </li>
-          <li>{t().home.phoneStep3[device]}</li>
-        </ol>
-        <p class="send">
-          <span>{t().home.sendTitle}</span>
-          <button class="btn ghost" onclick={sendToSelf}>{t().home.sendButton}</button>
-        </p>
-        {#if sentLink}<p class="small muted send-note">{t().home.sendCopied}</p>{/if}
-      {:else}
-        <ol class="steps">
-          <li>{t().home.step1[0]}<a href={EXPORT_URL} target="_blank" rel="noopener">{t().home.step1[1]}</a>{t().home.step1[2]}</li>
-          <li>{t().home.step2[0]}<strong>{t().home.step2[1]}</strong>{t().home.step2[2]}</li>
-          <li>{t().home.step3}</li>
-        </ol>
-      {/if}
-
-      <label class="name">
-        <span>{t().home.nameLabel}</span>
-        <input bind:value={name} oninput={saveName} placeholder={t().home.namePlaceholder} autocomplete="given-name" />
-      </label>
-
-      <label
-        class="drop"
-        class:dragging
-        ondragover={(e) => { e.preventDefault(); dragging = true; }}
-        ondragleave={() => (dragging = false)}
-        ondrop={onDrop}
-      >
-        <input type="file" accept=".csv,text/csv" class="visually-hidden" onchange={(e) => handleFile((e.currentTarget as HTMLInputElement).files?.[0])} />
-        <span class="slot" aria-hidden="true"></span>
-        <span class="serif dropTitle">{t().home.dropTitle}</span>
-        {#if guide === "phone"}
-          <span>{t().home.dropTextTouch[0]}<code>goodreads_library_export.csv</code>{t().home.dropTextTouch[1]}</span>
-        {:else}
-          <span>{t().home.dropText[0]}<code>goodreads_library_export.csv</code>{t().home.dropText[1]}</span>
-        {/if}
-      </label>
-      {#if fileError}<p class="error">{t().home.errors[fileError]}</p>{/if}
-    {/if}
-
-    <p class="small muted fine">{t().home.privacy}</p>
-    <p class="small"><a class="coffee-link" href={COFFEE_URL} target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9zm12 1h1.5a2.5 2.5 0 0 1 0 5H16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 3.5c-.6.8-.6 1.7 0 2.5M11.5 3.5c-.6.8-.6 1.7 0 2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> {t().support.small}</a></p>
-  </main>
+  <Home
+    bind:name
+    canReopen={saved && !!library}
+    {error}
+    {fileError}
+    onfile={handleFile}
+    onopenlast={() => { history.pushState(null, "", "/recap"); onRoute(); }}
+    onforget={forget}
+    onexample={openExample}
+    onname={saveName}
+    onlang={changeLang}
+  />
 {/if}
 
 {#if loading}
@@ -552,55 +455,9 @@
 {/key}
 
 <style>
-  /* Home */
-  .home { width: var(--page); margin: 0 auto; padding: clamp(3rem, 10vh, 7rem) 0 4rem; max-width: 900px; }
-  .home-shelf { display: flex; align-items: flex-end; gap: 2px; border-bottom: 10px solid var(--ink); padding: 0 4px; margin-bottom: 2.5rem; max-width: 520px; overflow: hidden; }
-  .home-shelf span { flex: none; border-radius: 3px 3px 1px 1px; box-shadow: var(--spine-shade); }
   h1 { margin: 0; }
-  .home h1 { font-size: clamp(2.6rem, 7.5vw, 5.4rem); line-height: 0.98; font-weight: 760; letter-spacing: -0.025em; font-variation-settings: "opsz" 72; max-width: 13ch; }
-  .intro { font-size: 1.15rem; max-width: 48ch; margin: 1.5rem 0 2rem; color: var(--ink-2); }
-  .steps { margin: 0 0 1.75rem; padding-inline-start: 1.3rem; max-width: 56ch; display: grid; gap: 0.45rem; }
-  .steps li::marker { font-family: var(--serif); font-weight: 700; }
-  .name { display: grid; gap: 0.35rem; max-width: 22rem; margin-bottom: 1.25rem; font-size: 0.9rem; color: var(--ink-2); }
-  .name input { padding: 0.65rem 1rem; border-radius: 999px; border: 1.5px solid var(--rule); background: var(--white); color: var(--ink); }
-  .name input:focus { border-color: var(--ink); outline: none; }
-  .drop {
-    position: relative;
-    display: grid;
-    justify-items: center;
-    gap: 0.5rem;
-    max-width: 640px;
-    padding: 2.25rem 1.5rem 2rem;
-    border-radius: var(--radius-m);
-    border: 2px dashed var(--ink-3);
-    background: var(--white);
-    text-align: center;
-    cursor: pointer;
-    transition: border-color 0.15s, background 0.15s;
-  }
-  .drop:hover, .drop.dragging, .drop:focus-within { border-color: var(--ink); background: var(--stock); }
-  .slot { width: 120px; height: 14px; border-radius: 999px; background: var(--ink); box-shadow: inset 0 4px 6px rgb(0 0 0 / 0.5); margin-bottom: 0.5rem; }
-  .dropTitle { font-size: 1.5rem; font-weight: 700; font-style: italic; }
-  .drop code { font-size: 0.88em; background: var(--stock); padding: 0.05em 0.35em; border-radius: 4px; }
-  .again { display: flex; gap: 0.6rem; flex-wrap: wrap; }
-  .see-example { margin: -0.75rem 0 2rem; }
-  .guide-switch { display: inline-flex; margin-bottom: 1.25rem; border: 2px solid var(--ink); }
-  .guide-switch button { padding: 0.5rem 1rem; border: 0; background: transparent; font-weight: 600; cursor: pointer; }
-  .guide-switch button + button { border-inline-start: 2px solid var(--ink); }
-  .guide-switch button.on { background: var(--ink); color: var(--paper); }
-  .phone-steps { gap: 1rem; }
-  .open-goodreads { display: flex; justify-content: center; margin: 0.6rem 0 0.5rem; max-width: 22rem; }
-  .tip { display: block; margin-top: 0.35rem; font-size: 0.88rem; color: var(--ink-2); }
-  .send { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin: -0.5rem 0 1.75rem; color: var(--ink-2); }
-  .send .btn { padding: 0.4rem 0.9rem; font-size: 0.9rem; }
-  .send-note { margin: 0 0 1.25rem; max-width: 48ch; }
-  .inapp { margin: 0 0 2rem; padding: 1rem 1.25rem; background: var(--white); border: 3px solid var(--ink); border-inline-start-width: 12px; border-inline-start-color: var(--red); max-width: 40rem; }
-  .inapp p { margin: 0 0 0.5rem; }
-  .inapp-title { font-weight: 700; font-size: 1.15rem; }
-  .inapp-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
   .example-note { margin-bottom: 1.5rem; }
   .error { color: var(--error); max-width: 60ch; }
-  .fine { margin-top: 2rem; max-width: 62ch; }
 
   /* Loading */
   .loading { width: var(--page); margin: 0 auto; padding: 22vh 0 4rem; max-width: 640px; }
@@ -614,7 +471,6 @@
   .brand { font-weight: 700; font-style: italic; color: var(--ink); text-decoration: none; font-size: 1.05rem; white-space: nowrap; }
   .bar-actions { display: flex; gap: 0.5rem; align-items: center; }
   .bar select, .lang { padding: 0.45rem 0.8rem; border-radius: 999px; border: 1.5px solid var(--rule); background: var(--white); }
-  .home-lang { position: absolute; top: 1rem; right: max(1.25rem, (100vw - 1080px) / 2); }
   @media (max-width: 560px) {
     .bar { flex-wrap: wrap; row-gap: 0.45rem; padding-block: 0.55rem; }
     .bar-actions { gap: 0.35rem; width: 100%; }
@@ -653,7 +509,6 @@
   .support h2 { margin: 0 0 0.35rem; font-size: 1.5rem; font-weight: 700; }
   .support p { margin: 0; max-width: 52ch; color: var(--ink-2); }
   .coffee { display: inline-flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
-  .coffee-link { display: inline-flex; align-items: center; gap: 0.4rem; }
   footer { border-top: 1.5px solid var(--ink); padding: 2rem 0 4rem; color: var(--ink-2); font-size: 0.88rem; }
   footer p { max-width: 70ch; margin: 0; }
 </style>

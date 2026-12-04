@@ -120,6 +120,22 @@ export const it: Dict = {
     sharedFailed: "Questo link non esiste o è scaduto.",
   },
 
+  seo: {
+    title: "Goodreads Wrapped: il tuo anno in libri, statistiche e riepilogo",
+    description: "Riepilogo annuale di Goodreads gratis: carica l’esportazione della tua libreria e scopri le tue statistiche di lettura, autori e generi preferiti, un bingo di lettura e card per Instagram. Senza registrazione.",
+  },
+  faq: {
+    title: "Domande",
+    items: [
+      ["Come esporto la mia libreria di Goodreads?", "Sul sito di Goodreads, apri My Books, poi Import and export nella colonna di sinistra, e clicca Export Library. Dopo un minuto compare un link sotto il pulsante: scarica quel file e trascinalo qui sopra. L’app di Goodreads non può esportare, ma il browser del telefono sì: scegli “Dal telefono” qui sopra per vedere i passaggi."],
+      ["I miei dati di lettura vengono caricati da qualche parte?", "No. L’esportazione viene letta nel tuo browser. Vengono inviati solo gli ID dei libri e i nomi degli autori, per trovare copertine, generi e informazioni sugli autori. Se condividi il riepilogo, una copia viene conservata per 400 giorni perché il link funzioni."],
+      ["È gratis? Serve un account?", "È gratis, senza pubblicità e senza registrazione. Ti serve solo l’esportazione di Goodreads."],
+      ["Perché mancano dei libri nel mio anno?", "Un libro conta per l’anno della sua “data di lettura” su Goodreads. Quelli senza data restano fuori dal riepilogo annuale: aggiungi la data su Goodreads, esporta di nuovo e compariranno."],
+      ["Posso vedere altri anni, o tutti insieme?", "Sì. Il menu dell’anno, in cima al riepilogo, ha ogni anno in cui hai letto, più “Tutti gli anni” per tutta la tua storia di lettura e per vedere come sono cambiati i tuoi gusti."],
+      ["Come condivido il mio riepilogo?", "Clicca “Condividi” per avere un link che chiunque può aprire, oppure “Guardalo come una storia” per salvare card nel formato delle storie di Instagram."],
+    ],
+  },
+
   home: {
     title: "Il tuo anno di letture, capitolo per capitolo.",
     intro: "Carica l’esportazione di Goodreads e ottieni una dozzina di capitoli su ciò che hai letto: il tuo ritmo, i tuoi voti rispetto a quelli di tutti, da dove vengono i tuoi autori, quanti anni avevano quando hanno scritto, in che lingue leggi e molto altro.",

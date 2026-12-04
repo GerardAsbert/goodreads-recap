@@ -118,6 +118,22 @@ export const gl: Dict = {
     sharedFailed: "Esta ligazón non existe ou caducou.",
   },
 
+  seo: {
+    title: "Goodreads Wrapped: o teu ano en libros, estatísticas e resumo",
+    description: "Resumo anual de Goodreads de balde: sube a exportación da túa biblioteca e obtén as túas estatísticas de lectura, autores e xéneros favoritos, un bingo lector e tarxetas para Instagram. Sen rexistro.",
+  },
+  faq: {
+    title: "Preguntas",
+    items: [
+      ["Como exporto a miña biblioteca de Goodreads?", "Na web de Goodreads, abre My Books, despois Import and export na columna da esquerda, e preme Export Library. Despois dun minuto aparece unha ligazón baixo o botón: descarga ese ficheiro e sóltao arriba. A app de Goodreads non pode exportar, pero o navegador do móbil si: escolle «No móbil» arriba para ver os pasos."],
+      ["Súbense os meus datos de lectura a algures?", "Non. A exportación lese dentro do teu navegador. Só se envían os identificadores dos libros e os nomes dos autores, para buscar portadas, xéneros e datos dos autores. Se compartes o resumo, gárdase unha copia durante 400 días para que a ligazón funcione."],
+      ["É de balde? Necesito unha conta?", "É de balde, sen anuncios e sen rexistro. Só precisas a exportación de Goodreads."],
+      ["Por que faltan libros no meu ano?", "Un libro conta para o ano da súa «data de lectura» en Goodreads. Os que non a teñen quedan fóra do resumo anual: engade a data en Goodreads, volve exportar e aparecerán."],
+      ["Podo ver outros anos, ou todos á vez?", "Si. O menú do ano, enriba do resumo, ten todos os anos nos que liches, e tamén «Todos os anos» para toda a túa vida lectora e como cambiou o teu gusto."],
+      ["Como comparto o meu resumo?", "Preme «Compartir» para obter unha ligazón que calquera pode abrir, ou «Velo como unha historia» para gardar tarxetas do tamaño das stories de Instagram."],
+    ],
+  },
+
   home: {
     title: "O teu ano de lectura, capítulo a capítulo.",
     intro: "Deixa aquí a exportación de Goodreads e terás unha ducia de capítulos sobre o que liches: o teu ritmo, as túas valoracións fronte ás de todo o mundo, de onde son os teus autores, cantos anos tiñan cando escribiron, en que linguas les e moito máis.",

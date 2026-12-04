@@ -125,6 +125,22 @@ export const pl_: Dict = {
     sharedFailed: "Ten link nie istnieje albo wygasł.",
   },
 
+  seo: {
+    title: "Goodreads Wrapped: twój rok w książkach, statystyki i podsumowanie",
+    description: "Darmowe podsumowanie roku z Goodreads: wgraj eksport swojej biblioteki i zobacz statystyki czytania, ulubionych autorów i gatunki, czytelnicze bingo i karty do relacji na Instagramie. Bez rejestracji.",
+  },
+  faq: {
+    title: "Pytania",
+    items: [
+      ["Jak wyeksportować bibliotekę z Goodreads?", "Na stronie Goodreads otwórz My Books, potem Import and export w lewej kolumnie, i kliknij Export Library. Po minucie pod przyciskiem pojawi się link: pobierz ten plik i upuść go powyżej. Aplikacja Goodreads nie umie eksportować, ale przeglądarka w telefonie tak: wybierz powyżej „Na telefonie”, żeby zobaczyć kroki."],
+      ["Czy moje dane o czytaniu są gdzieś wysyłane?", "Nie. Eksport jest odczytywany w twojej przeglądarce. Wysyłane są tylko identyfikatory książek i nazwiska autorów, żeby znaleźć okładki, gatunki i informacje o autorach. Jeśli udostępnisz podsumowanie, jego kopia jest przechowywana przez 400 dni, żeby link działał."],
+      ["Czy to jest darmowe? Czy potrzebuję konta?", "Jest darmowe, bez reklam i bez rejestracji. Wystarczy eksport z Goodreads."],
+      ["Dlaczego w moim roku brakuje książek?", "Książka liczy się do roku swojej „daty przeczytania” na Goodreads. Książki bez tej daty nie trafiają do podsumowania roku: dodaj datę na Goodreads, wyeksportuj ponownie i się pojawią."],
+      ["Czy mogę zobaczyć inne lata, albo wszystkie naraz?", "Tak. W menu roku na górze podsumowania jest każdy rok z przeczytanymi książkami, a także „Wszystkie lata”, czyli całe twoje czytanie i to, jak zmieniał się twój gust."],
+      ["Jak udostępnić podsumowanie?", "Kliknij „Udostępnij”, żeby dostać link, który każdy może otworzyć, albo „Zobacz jako relację”, żeby zapisać karty w formacie relacji na Instagramie."],
+    ],
+  },
+
   home: {
     title: "Twój rok czytania, rozdział po rozdziale.",
     intro: "Wrzuć eksport z Goodreads i dostań kilkanaście rozdziałów o tym, co czytasz: twoje tempo, twoje oceny na tle innych, skąd pochodzą twoi autorzy, ile mieli lat, gdy pisali, w jakich językach czytasz i więcej.",

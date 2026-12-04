@@ -120,6 +120,22 @@ export const de: Dict = {
     sharedFailed: "Diesen Rückblick-Link gibt es nicht oder er ist abgelaufen.",
   },
 
+  seo: {
+    title: "Goodreads Wrapped: dein Jahr in Büchern, Lesestatistik & Jahresrückblick",
+    description: "Kostenloser Goodreads-Jahresrückblick: Lade den Export deiner Bibliothek hoch und bekomm deine Lesestatistik, deine Top-Autoren und -Genres, ein Lese-Bingo und Story-Karten für Instagram. Ohne Anmeldung.",
+  },
+  faq: {
+    title: "Fragen",
+    items: [
+      ["Wie exportiere ich meine Goodreads-Bibliothek?", "Öffne auf der Goodreads-Website My Books, dann in der linken Spalte Import and export, und klick auf Export Library. Nach einer Minute erscheint unter dem Button ein Link: Lade diese Datei herunter und zieh sie oben hinein. Die Goodreads-App kann nicht exportieren, der Browser deines Handys schon: Wähle oben „Am Handy“, um die Schritte zu sehen."],
+      ["Werden meine Lesedaten irgendwohin hochgeladen?", "Nein. Dein Export wird in deinem Browser gelesen. Nur Buch-IDs und Autorennamen werden gesendet, um Cover, Genres und Angaben zu den Autoren zu finden. Wenn du deinen Rückblick teilst, wird eine Kopie 400 Tage lang gespeichert, damit der Link funktioniert."],
+      ["Ist es kostenlos? Brauche ich ein Konto?", "Es ist kostenlos, ohne Werbung und ohne Anmeldung. Du brauchst nur deinen Goodreads-Export."],
+      ["Warum fehlen Bücher in meinem Jahr?", "Ein Buch zählt für das Jahr seines „Gelesen am“-Datums auf Goodreads. Bücher ohne dieses Datum fehlen im Jahresrückblick: Trag das Datum auf Goodreads ein, exportiere erneut, und sie erscheinen."],
+      ["Kann ich andere Jahre sehen, oder alle auf einmal?", "Ja. Im Jahresmenü oben im Rückblick findest du jedes Jahr, in dem du gelesen hast, und „Alle Jahre“ für dein ganzes Leseleben und wie sich dein Geschmack verändert hat."],
+      ["Wie teile ich meinen Rückblick?", "Klick auf „Teilen“, um einen Link zu bekommen, den alle öffnen können, oder auf „Als Story abspielen“, um Karten im Format von Instagram-Storys zu speichern."],
+    ],
+  },
+
   home: {
     title: "Dein Lesejahr, Kapitel für Kapitel.",
     intro: "Lade deinen Goodreads-Export hoch und bekomm ein Dutzend Kapitel über das, was du gelesen hast: dein Tempo, deine Bewertungen im Vergleich zu allen anderen, woher deine Autoren kommen, wie alt sie beim Schreiben waren, in welchen Sprachen du liest und mehr.",

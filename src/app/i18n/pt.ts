@@ -118,6 +118,22 @@ export const pt: Dict = {
     sharedFailed: "Este link de retrospectiva não existe ou expirou.",
   },
 
+  seo: {
+    title: "Goodreads Wrapped: seu ano em livros, estatísticas e retrospectiva",
+    description: "Retrospectiva do Goodreads grátis: envie a exportação da sua biblioteca e veja suas estatísticas de leitura, autores e gêneros favoritos, um bingo de leitura e cards para o Instagram. Sem cadastro.",
+  },
+  faq: {
+    title: "Perguntas",
+    items: [
+      ["Como exporto minha biblioteca do Goodreads?", "No site do Goodreads, abra My Books, depois Import and export na coluna da esquerda, e clique em Export Library. Depois de um minuto aparece um link abaixo do botão: baixe esse arquivo e solte-o acima. O app do Goodreads não exporta, mas o navegador do celular sim: escolha “No celular” acima para ver os passos."],
+      ["Meus dados de leitura são enviados para algum lugar?", "Não. A exportação é lida dentro do seu navegador. Só os IDs dos livros e os nomes dos autores são enviados, para buscar capas, gêneros e dados dos autores. Se você compartilhar a retrospectiva, uma cópia fica guardada por 400 dias para o link funcionar."],
+      ["É grátis? Preciso de uma conta?", "É grátis, sem anúncios e sem cadastro. Você só precisa da exportação do Goodreads."],
+      ["Por que faltam livros no meu ano?", "Um livro conta para o ano da sua “data de leitura” no Goodreads. Os que não têm essa data ficam fora da retrospectiva do ano: adicione a data no Goodreads, exporte de novo e eles vão aparecer."],
+      ["Posso ver outros anos, ou todos de uma vez?", "Sim. O menu de ano, no topo da retrospectiva, tem todos os anos em que você leu, além de “Todos os anos” para toda a sua história de leitura e como seu gosto mudou."],
+      ["Como compartilho minha retrospectiva?", "Clique em “Compartilhar” para ter um link que qualquer pessoa pode abrir, ou em “Ver como uma história” para salvar cards no tamanho dos stories do Instagram."],
+    ],
+  },
+
   home: {
     title: "Seu ano de leitura, capítulo por capítulo.",
     intro: "Envie a exportação do Goodreads e receba uma dúzia de capítulos sobre o que você leu: seu ritmo, suas notas comparadas com as de todo mundo, de onde são seus autores, que idade tinham quando escreveram, em que idiomas você lê e muito mais.",

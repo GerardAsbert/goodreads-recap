@@ -134,6 +134,22 @@ export const cs: Dict = {
     sharedFailed: "Tento odkaz neexistuje nebo vypršel.",
   },
 
+  seo: {
+    title: "Goodreads Wrapped: tvůj rok v knihách, statistiky a shrnutí",
+    description: "Roční shrnutí z Goodreads zdarma: nahraj export své knihovny a získej statistiky čtení, oblíbené autory a žánry, čtenářské bingo a karty do příběhů na Instagramu. Bez registrace.",
+  },
+  faq: {
+    title: "Otázky",
+    items: [
+      ["Jak vyexportuju svou knihovnu z Goodreads?", "Na webu Goodreads otevři My Books, pak Import and export v levém sloupci, a klikni na Export Library. Po minutě se pod tlačítkem objeví odkaz: stáhni ten soubor a přetáhni ho nahoru. Aplikace Goodreads exportovat neumí, ale prohlížeč v telefonu ano: nahoře vyber „Na telefonu“ a uvidíš postup."],
+      ["Nahrávají se moje čtenářská data někam?", "Ne. Export se čte přímo v tvém prohlížeči. Odesílají se jen ID knih a jména autorů, aby se našly obálky, žánry a údaje o autorech. Když shrnutí sdílíš, uloží se jeho kopie na 400 dní, aby odkaz fungoval."],
+      ["Je to zdarma? Potřebuju účet?", "Je to zdarma, bez reklam a bez registrace. Stačí ti export z Goodreads."],
+      ["Proč mi v roce chybějí některé knihy?", "Kniha se počítá do roku svého „data přečtení“ na Goodreads. Knihy bez něj se do ročního shrnutí nedostanou: doplň datum na Goodreads, exportuj znovu a objeví se."],
+      ["Můžu vidět jiné roky, nebo všechny najednou?", "Ano. V nabídce roku nahoře ve shrnutí je každý rok se čtením a také „Všechny roky“ pro celý tvůj čtenářský život a to, jak se měnil tvůj vkus."],
+      ["Jak shrnutí sdílet?", "Klikni na „Sdílet“ a dostaneš odkaz, který otevře kdokoli, nebo na „Přehrát jako příběh“ a ulož si karty ve formátu příběhů na Instagramu."],
+    ],
+  },
+
   home: {
     title: "Tvůj čtenářský rok, kapitolu po kapitole.",
     intro: "Přidej svůj export z Goodreads a získej tucet kapitol o tom, co čteš: tvé tempo, tvá hodnocení ve srovnání s ostatními, odkud jsou tví autoři, kolik jim bylo, když psali, v jakých jazycích čteš a mnohem víc.",

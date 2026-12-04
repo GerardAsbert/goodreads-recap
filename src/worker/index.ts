@@ -16,6 +16,7 @@ import { parseBookPage } from "./bookpage";
 import { lookupAuthors } from "./wikidata";
 import type { ApiError, AuthorInfo, BookDetails, SharePreview } from "../shared/types";
 import { SITE_HOST } from "../shared/site";
+import { homePath, langFromPath, type Lang } from "../app/i18n/state";
 
 export interface Env {
   /** KV namespace: long-lived cache for book pages and authors, plus shared recaps. */
@@ -362,12 +363,26 @@ function setMeta(html: string, attr: "name" | "property", key: string, value: st
   return html.replace(re, (_, a, b) => a + escapeAttr(value) + b);
 }
 
-/** Serves index.html with absolute preview-image and page URLs, and a shared recap's own title. */
-async function handlePage(request: Request, env: Env, url: URL, shareId: string | null): Promise<Response> {
+/** The build's plain-HTML copy of the home page (see scripts/prerender.mjs), between these tags. */
+const PRERENDERED = /<div id="app"><div class="prerendered">[\s\S]*<\/div><\/div>(?=\s*<\/body>)/;
+
+/**
+ * Serves a page's HTML with absolute preview-image and page URLs. Home pages ("/", "/es"…) come
+ * from the build's copy in their language; other pages (shared recaps, /recap, /example) get the
+ * app shell without the home page's text and links, and a shared recap gets its own title.
+ */
+async function handlePage(request: Request, env: Env, url: URL, home: Lang | null, shareId: string | null): Promise<Response> {
   if (!env.ASSETS) return fail(404, "not_found", "Not found.");
-  const asset = await env.ASSETS.fetch(new Request(new URL("/", url), { headers: request.headers }));
+  const fetchAsset = (path: string) => env.ASSETS!.fetch(new Request(new URL(path, url), { headers: request.headers }));
+  let asset = await fetchAsset(home && home !== "en" ? `/_home/${home}` : "/");
+  // Without the build step that writes the other languages, the app still reads the address.
+  if (!asset.ok && home) asset = await fetchAsset("/");
   if (!asset.ok || !(asset.headers.get("Content-Type") ?? "").includes("text/html")) return asset;
   let html = await asset.text();
+  if (!home) {
+    html = html.replace(PRERENDERED, '<div id="app"></div>');
+    html = html.replace(/\s*<link rel="(?:canonical|alternate)"[^>]*>/g, "");
+  }
 
   let preview: Partial<SharePreview> = {};
   if (shareId && env.CACHE) {
@@ -404,10 +419,16 @@ export default {
         if (url.hostname.endsWith(".workers.dev") && request.method === "GET") {
           return Response.redirect(`https://${SITE_HOST}${url.pathname}${url.search}`, 301);
         }
+        if (request.method !== "GET") return env.ASSETS ? env.ASSETS.fetch(request) : fail(404, "not_found", "Not found.");
+        // The build's copies of the home page are only reachable at their own addresses.
+        if (url.pathname.startsWith("/_home/")) return fail(404, "not_found", "Not found.");
+        // One address per language: "/en" is "/", and "/es/" is "/es".
+        const home = langFromPath(url.pathname) ?? (url.pathname === "/en" || url.pathname === "/en/" ? "en" : null);
+        if (home && url.pathname !== homePath(home)) return Response.redirect(`${url.origin}${homePath(home)}${url.search}`, 301);
         const shared = url.pathname.match(/^\/r\/([a-z0-9]{6,20})\/?$/);
-        // Other app pages (/recap, /example) are the app shell; the Worker only sees them to
-        // redirect the workers.dev address above.
-        if (request.method === "GET" && (url.pathname === "/" || shared)) return await handlePage(request, env, url, shared?.[1] ?? null);
+        if (home || shared || url.pathname === "/recap" || url.pathname.startsWith("/recap/") || url.pathname === "/example") {
+          return await handlePage(request, env, url, home, shared?.[1] ?? null);
+        }
         return env.ASSETS ? env.ASSETS.fetch(request) : fail(404, "not_found", "Not found.");
       }
       if (request.method === "POST") {

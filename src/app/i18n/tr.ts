@@ -126,6 +126,22 @@ export const tr: Dict = {
     sharedFailed: "Bu özet bağlantısı yok ya da süresi dolmuş.",
   },
 
+  seo: {
+    title: "Goodreads Wrapped: kitaplarla yılın, okuma istatistikleri ve özet",
+    description: "Ücretsiz Goodreads yıl özeti: kütüphane dışa aktarımını yükle; okuma istatistiklerini, en sevdiğin yazarları ve türleri, bir okuma bingosunu ve Instagram hikâye kartlarını gör. Kayıt gerekmez.",
+  },
+  faq: {
+    title: "Sorular",
+    items: [
+      ["Goodreads kütüphanemi nasıl dışa aktarırım?", "Goodreads web sitesinde My Books’u, ardından sol sütundaki Import and export’u aç ve Export Library’ye tıkla. Bir dakika sonra düğmenin altında bir bağlantı çıkar: o dosyayı indir ve yukarıya bırak. Goodreads uygulaması dışa aktaramaz ama telefonunun tarayıcısı aktarabilir: adımlar için yukarıdan “Telefonda”yı seç."],
+      ["Okuma verilerim bir yere yükleniyor mu?", "Hayır. Dışa aktarımın tarayıcında okunur. Kapakları, türleri ve yazar bilgilerini bulmak için yalnızca kitap kimlikleri ve yazar adları gönderilir. Özetini paylaşırsan, bağlantı çalışsın diye bir kopyası 400 gün saklanır."],
+      ["Ücretsiz mi? Hesap gerekiyor mu?", "Ücretsiz, reklamsız ve kayıt gerektirmez. Sadece Goodreads dışa aktarımın yeterli."],
+      ["Yılımda neden bazı kitaplar eksik?", "Bir kitap, Goodreads’teki “okunma tarihi”nin yılına sayılır. Bu tarihi olmayan kitaplar yıllık özete girmez: tarihi Goodreads’e ekle, yeniden dışa aktar, görünürler."],
+      ["Başka yılları ya da hepsini birden görebilir miyim?", "Evet. Özetin üstündeki yıl menüsünde okuduğun her yıl var; ayrıca bütün okuma hayatın ve zevkinin nasıl değiştiği için “Tüm yıllar” seçeneği de var."],
+      ["Özetimi nasıl paylaşırım?", "Herkesin açabileceği bir bağlantı için “Paylaş”a, Instagram hikâyesi boyutunda kartlar kaydetmek için “Hikâye olarak oynat”a tıkla."],
+    ],
+  },
+
   home: {
     title: "Okuma yılın, bölüm bölüm.",
     intro: "Goodreads dışa aktarımını yükle, okuduklarına dair bir düzine bölüm al: okuma hızın, puanlarının herkesinkine göre durumu, yazarlarının nereli olduğu, yazarken kaç yaşında oldukları, hangi dillerde okuduğun ve daha fazlası.",

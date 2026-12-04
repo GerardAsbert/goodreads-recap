@@ -144,6 +144,22 @@ export const eu: Dict = {
     sharedFailed: "Esteka hau ez dago edo iraungi egin da.",
   },
 
+  seo: {
+    title: "Goodreads Wrapped: zure urtea liburutan, estatistikak eta laburpena",
+    description: "Goodreadsen urteko laburpena doan: igo zure liburutegiaren esportazioa eta lortu zure irakurketa-estatistikak, egile eta genero gogokoenak, irakurketa-bingo bat eta Instagramerako txartelak. Izena eman gabe.",
+  },
+  faq: {
+    title: "Galderak",
+    items: [
+      ["Nola esportatu nire Goodreads liburutegia?", "Goodreadsen webgunean, ireki My Books, gero Import and export ezkerreko zutabean, eta sakatu Export Library. Minutu bat igarotakoan esteka bat agertzen da botoiaren azpian: deskargatu fitxategi hori eta jaregin goian. Goodreadsen aplikazioak ezin du esportatu, baina mugikorreko nabigatzaileak bai: aukeratu «Mugikorrean» goian urratsak ikusteko."],
+      ["Nire irakurketa-datuak nonbaitera igotzen dira?", "Ez. Esportazioa zure nabigatzailearen barruan irakurtzen da. Liburuen IDak eta egileen izenak baino ez dira bidaltzen, azalak, generoak eta egileen datuak bilatzeko. Laburpena partekatzen baduzu, kopia bat gordetzen da 400 egunez, estekak funtziona dezan."],
+      ["Doakoa da? Kontu bat behar dut?", "Doakoa da, iragarkirik gabe eta izena eman gabe. Goodreadseko esportazioa baino ez duzu behar."],
+      ["Zergatik falta dira liburu batzuk nire urtean?", "Liburu bat Goodreadseko «irakurtze-data»ren urtean zenbatzen da. Datarik ez dutenak urteko laburpenetik kanpo geratzen dira: gehitu data Goodreadsen, esportatu berriro eta agertuko dira."],
+      ["Beste urteak ikus ditzaket, edo denak batera?", "Bai. Laburpenaren goiko urte-menuan irakurri duzun urte guztiak daude, baita «Urte guztiak» ere, zure irakurle-bizitza osoa eta zure gustua nola aldatu den ikusteko."],
+      ["Nola partekatu nire laburpena?", "Sakatu «Partekatu» edonork ireki dezakeen esteka bat lortzeko, edo «Ikusi istorio gisa» Instagrameko istorioen neurriko txartelak gordetzeko."],
+    ],
+  },
+
   home: {
     title: "Zure irakurketa urtea, kapituluz kapitulu.",
     intro: "Utzi hemen zure Goodreads esportazioa eta irakurritakoari buruzko dozena bat kapitulu izango dituzu: zure erritmoa, zure balorazioak besteenen aldean, zure egileak nongoak diren, idatzi zutenean zenbat urte zituzten, zein hizkuntzatan irakurtzen duzun eta askoz gehiago.",

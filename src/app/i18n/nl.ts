@@ -120,6 +120,22 @@ export const nl: Dict = {
     sharedFailed: "Deze link bestaat niet of is verlopen.",
   },
 
+  seo: {
+    title: "Goodreads Wrapped: jouw jaar in boeken, leesstatistieken en overzicht",
+    description: "Gratis Goodreads-jaaroverzicht: upload de export van je bibliotheek en krijg je leesstatistieken, favoriete auteurs en genres, een leesbingo en kaarten voor Instagram-stories. Zonder account.",
+  },
+  faq: {
+    title: "Vragen",
+    items: [
+      ["Hoe exporteer ik mijn Goodreads-bibliotheek?", "Open op de website van Goodreads My Books, dan Import and export in de linkerkolom, en klik op Export Library. Na een minuut verschijnt er een link onder de knop: download dat bestand en sleep het hierboven neer. De Goodreads-app kan niet exporteren, maar de browser op je telefoon wel: kies hierboven ‘Op een telefoon’ voor de stappen."],
+      ["Worden mijn leesgegevens ergens geüpload?", "Nee. Je export wordt in je browser gelezen. Alleen boek-ID’s en auteursnamen worden verstuurd, om covers, genres en gegevens over auteurs op te zoeken. Als je je overzicht deelt, wordt er 400 dagen een kopie bewaard zodat de link werkt."],
+      ["Is het gratis? Heb ik een account nodig?", "Het is gratis, zonder advertenties en zonder account. Je hebt alleen je Goodreads-export nodig."],
+      ["Waarom ontbreken er boeken in mijn jaar?", "Een boek telt mee voor het jaar van de ‘gelezen op’-datum op Goodreads. Boeken zonder die datum vallen buiten het jaaroverzicht: vul de datum in op Goodreads, exporteer opnieuw en ze verschijnen."],
+      ["Kan ik andere jaren zien, of alle tegelijk?", "Ja. Het jaarmenu bovenaan je overzicht heeft elk jaar waarin je hebt gelezen, plus ‘Alle jaren’ voor je hele leesleven en hoe je smaak is veranderd."],
+      ["Hoe deel ik mijn overzicht?", "Klik op ‘Delen’ voor een link die iedereen kan openen, of op ‘Bekijk het als verhaal’ om kaarten op het formaat van Instagram-stories op te slaan."],
+    ],
+  },
+
   home: {
     title: "Jouw leesjaar, hoofdstuk voor hoofdstuk.",
     intro: "Upload je Goodreads-export en krijg een dozijn hoofdstukken over wat je las: je tempo, je beoordelingen tegenover die van iedereen, waar je auteurs vandaan komen, hoe oud ze waren toen ze schreven, in welke talen je leest en meer.",

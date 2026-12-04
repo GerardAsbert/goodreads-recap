@@ -136,6 +136,22 @@ export const es: Dict = {
     sharedFailed: "Este enlace no existe o ha caducado.",
   },
 
+  seo: {
+    title: "Goodreads Wrapped: tu año en libros, estadísticas y resumen anual",
+    description: "Resumen anual de Goodreads gratis: sube la exportación de tu biblioteca y consigue tus estadísticas de lectura, autores y géneros favoritos, un bingo lector y tarjetas para Instagram. Sin registro.",
+  },
+  faq: {
+    title: "Preguntas",
+    items: [
+      ["¿Cómo exporto mi biblioteca de Goodreads?", "En la web de Goodreads, abre My Books, luego Import and export en la columna de la izquierda, y pulsa Export Library. Al cabo de un minuto aparece un enlace bajo el botón: descarga ese archivo y suéltalo arriba. La app de Goodreads no puede exportar, pero el navegador del móvil sí: elige «En el móvil» arriba para ver los pasos."],
+      ["¿Se suben mis datos de lectura a algún sitio?", "No. La exportación se lee dentro de tu navegador. Solo se envían los identificadores de los libros y los nombres de los autores, para buscar portadas, géneros y datos de los autores. Si compartes el resumen, se guarda una copia durante 400 días para que el enlace funcione."],
+      ["¿Es gratis? ¿Necesito una cuenta?", "Es gratis, sin anuncios y sin registro. Solo necesitas la exportación de Goodreads."],
+      ["¿Por qué faltan libros en mi año?", "Un libro cuenta para el año de su «fecha de lectura» en Goodreads. Los que no la tienen quedan fuera del resumen anual: añade la fecha en Goodreads, vuelve a exportar y aparecerán."],
+      ["¿Puedo ver otros años, o todos a la vez?", "Sí. El menú del año, arriba del resumen, tiene todos los años en que has leído, y también «Todos los años» para toda tu vida lectora y cómo ha cambiado tu gusto."],
+      ["¿Cómo comparto mi resumen?", "Pulsa «Compartir» para obtener un enlace que cualquiera puede abrir, o «Míralo como una historia» para guardar tarjetas del tamaño de las stories de Instagram."],
+    ],
+  },
+
   home: {
     title: "Tu año de lecturas, capítulo a capítulo.",
     intro: "Suelta aquí tu exportación de Goodreads y tendrás una docena de capítulos sobre lo que has leído: tu ritmo, tus valoraciones frente a las de todo el mundo, de dónde son tus autores, cuántos años tenían cuando escribieron, en qué idiomas lees y mucho más.",
