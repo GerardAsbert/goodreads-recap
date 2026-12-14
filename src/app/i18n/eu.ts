@@ -136,6 +136,8 @@ export const eu: Dict = {
     noBooks: (year) => `${an(year)} ez dago «irakurtze-data» duen libururik. Aukeratu beste urte bat goian.`,
     enrichFailed: "Ezin izan dira Goodreadsetik liburuen xehetasunak kargatu (azalak, generoak, hizkuntzak, kokalekuak, sariak), eta kapitulu batzuk ohi baino meheagoak dira. Orria berriro kargatzeak konpondu ohi du.",
     enrichPartial: "Liburuen xehetasun batzuk ezin izan dira kargatu, eta kapitulu batzuk ohi baino meheagoak dira. Orria berriro kargatzeak konpondu ohi du.",
+    busyNote: "Goodreads edo Wikidata lanpetuta daude orain, eta xehetasun batzuk falta dira; kapitulu batzuk ohi baino meheagoak dira. Itxaron minutu batzuk eta saiatu berriro.",
+    busyRetry: "Saiatu berriro",
     contents: "Aurkibidea",
     footer: "Goodreadseko liburutegiaren esportazioan, Goodreadseko liburu orrietan eta Wikidatako egileen datuetan oinarrituta. Hitz eta ordu kopuruak gutxi gorabeherakoak dira. Ez du Goodreadsekin loturarik.",
     titleMine: (name, year) => (name ? `${gen(name)} ${year} liburuetan` : `Nire ${year} liburuetan`),

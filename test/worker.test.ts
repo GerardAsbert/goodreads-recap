@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "../src/worker/index";
+import { resetGuard } from "../src/worker/guard";
 
 const bookHtml = readFileSync(new URL("./fixtures/book-page.html", import.meta.url), "utf8");
 
@@ -40,7 +41,16 @@ const INDEX = `<!doctype html><html><head><title>Your year in books</title>
 const assets = { fetch: async () => new Response(INDEX, { headers: { "Content-Type": "text/html; charset=utf-8" } }) };
 const call = (path: string, env: any = {}, init?: RequestInit) => worker.fetch(new Request(`https://example.com${path}`, init), env);
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  resetGuard();
+});
+
+/** A stand-in for a Cloudflare rate limit binding that allows `max` calls. */
+const limiter = (max: number) => {
+  let used = 0;
+  return { calls: () => used, limit: async () => ({ success: ++used <= max }) };
+};
 
 describe("worker", () => {
   it("/api/books parses book pages and caches them", async () => {
@@ -51,6 +61,56 @@ describe("worker", () => {
     expect(body[0]).toMatchObject({ language: "English", ratingsCount: 292287 });
     await call("/api/books?ids=220772913", env);
     expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it("only counts books that must be fetched from Goodreads towards a visitor's limit", async () => {
+    const spy = vi.spyOn(globalThis, "fetch").mockImplementation(async () => new Response(bookHtml));
+    const BOOKS_LIMITER = limiter(2);
+    const env = { CACHE: memoryKV(), BOOKS_LIMITER };
+    expect((await call("/api/books?ids=1,2", env)).status).toBe(200);
+    // Saved books are answered without using the limit.
+    expect((await call("/api/books?ids=1,2", env)).status).toBe(200);
+    expect(BOOKS_LIMITER.calls()).toBe(2);
+    const res = await call("/api/books?ids=1,3", env);
+    expect(res.status).toBe(429);
+    expect(res.headers.get("Retry-After")).toBe("15");
+    expect(spy).toHaveBeenCalledTimes(2);
+  });
+
+  it("stops asking Goodreads for a while after repeated refusals", async () => {
+    const spy = vi.spyOn(globalThis, "fetch").mockImplementation(async () => new Response("Too many requests", { status: 429 }));
+    const env = { CACHE: memoryKV() };
+    const res = await call("/api/books?ids=1,2,3", env);
+    expect(res.headers.get("X-Busy")).toBe("goodreads");
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect(await res.json()).toEqual([null, null, null]);
+    expect([...env.CACHE.store.keys()]).toEqual(["cooldown:goodreads"]);
+    // During the cooldown Goodreads isn't contacted at all.
+    spy.mockClear();
+    const again = await call("/api/books?ids=4", env);
+    expect(again.headers.get("X-Busy")).toBe("goodreads");
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it("doesn't save a bot check as if it were a book", async () => {
+    vi.spyOn(globalThis, "fetch").mockImplementation(async () => new Response("<html><body>Please verify you are a human</body></html>"));
+    const env = { CACHE: memoryKV() };
+    const res = await call("/api/books?ids=7", env);
+    expect(await res.json()).toEqual([null]);
+    expect(res.headers.get("X-Busy")).toBe("goodreads");
+    expect([...env.CACHE.store.keys()].filter((k) => k.includes("book:"))).toEqual([]);
+  });
+
+  it("backs off from Wikidata when it says 429", async () => {
+    const spy = vi.spyOn(globalThis, "fetch").mockImplementation(async () => new Response("slow down", { status: 429, headers: { "Retry-After": "90" } }));
+    const env = { CACHE: memoryKV(), AUTHORS_LIMITER: limiter(10) };
+    const post = () => call("/api/authors", env, { method: "POST", body: JSON.stringify([{ goodreadsId: "123", name: "Ursula K. Le Guin" }]) });
+    const res = await post();
+    expect(res.status).toBe(503);
+    expect(res.headers.get("X-Busy")).toBe("wikidata");
+    spy.mockClear();
+    expect((await post()).headers.get("X-Busy")).toBe("wikidata");
+    expect(spy).not.toHaveBeenCalled();
   });
 
   it("shares a gzipped recap, keeps its preview, and reads it back as JSON", async () => {

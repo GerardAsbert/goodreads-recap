@@ -111,6 +111,8 @@ export const id: Dict = {
     noBooks: (year) => `Tidak ada buku dengan “tanggal dibaca” di ${year}. Pilih tahun lain di atas.`,
     enrichFailed: "Detail buku (sampul, genre, bahasa, latar, penghargaan) tidak bisa dimuat dari Goodreads, jadi beberapa bab lebih tipis dari biasanya. Memuat ulang biasanya membantu.",
     enrichPartial: "Sebagian detail buku tidak bisa dimuat, jadi beberapa bab lebih tipis dari biasanya. Memuat ulang biasanya membantu.",
+    busyNote: "Goodreads atau Wikidata sedang sibuk, jadi beberapa detail hilang dan beberapa bab lebih tipis dari biasanya. Tunggu beberapa menit lalu coba lagi.",
+    busyRetry: "Coba lagi",
     contents: "Daftar isi",
     footer: "Dibuat dari ekspor perpustakaan Goodreads, halaman buku di Goodreads, dan data penulis dari Wikidata. Jumlah kata dan jam adalah perkiraan. Tidak berafiliasi dengan Goodreads.",
     titleMine: (name, year) => (name ? `${year} ${name} dalam buku` : `${year}-ku dalam buku`),

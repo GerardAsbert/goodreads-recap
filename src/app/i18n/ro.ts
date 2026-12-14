@@ -123,6 +123,8 @@ export const ro: Dict = {
     noBooks: (year) => `Nicio carte nu are „data citirii” în ${year}. Alege alt an de sus.`,
     enrichFailed: "Detaliile cărților (coperți, genuri, limbi, locuri, premii) nu au putut fi încărcate de pe Goodreads, așa că unele capitole sunt mai sărace decât de obicei. De obicei ajută reîncărcarea paginii.",
     enrichPartial: "Unele detalii ale cărților nu au putut fi încărcate, așa că unele capitole sunt mai sărace decât de obicei. De obicei ajută reîncărcarea paginii.",
+    busyNote: "Goodreads sau Wikidata sunt aglomerate acum, așa că lipsesc unele detalii și câteva capitole sunt mai sărace decât de obicei. Așteaptă câteva minute și încearcă din nou.",
+    busyRetry: "Încearcă din nou",
     contents: "Cuprins",
     footer: "Creat dintr-un export al bibliotecii Goodreads, din paginile cărților de pe Goodreads și din date despre autori de pe Wikidata. Numărul de cuvinte și de ore e estimativ. Fără legătură cu Goodreads.",
     titleMine: (name, year) => (name ? `${name}: ${year} în cărți` : `Anul meu ${year} în cărți`),

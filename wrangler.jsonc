@@ -22,7 +22,12 @@
   "ratelimits": [
     { "name": "SHARE_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
     // Suggestions: 3 per minute per visitor. Daily caps are in src/worker/index.ts.
-    { "name": "FEEDBACK_LIMITER", "namespace_id": "1002", "simple": { "limit": 3, "period": 60 } }
+    { "name": "FEEDBACK_LIMITER", "namespace_id": "1002", "simple": { "limit": 3, "period": 60 } },
+    // Books fetched from Goodreads: 100 per minute per visitor. Saved books don't count, so
+    // only scripts hammering new IDs reach it; the page waits and retries if a reader ever does.
+    { "name": "BOOKS_LIMITER", "namespace_id": "1003", "simple": { "limit": 100, "period": 60 } },
+    // Author lookups that reach Wikidata (up to 60 new authors each): 10 per minute per visitor.
+    { "name": "AUTHORS_LIMITER", "namespace_id": "1004", "simple": { "limit": 10, "period": 60 } }
   ],
   // Emails suggestions to the owner. Sends from feedback@yearinbooks.app (the domain must be
   // onboarded in Email Service > Email Sending); the recipient is the FEEDBACK_TO secret, set in

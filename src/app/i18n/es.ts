@@ -128,6 +128,8 @@ export const es: Dict = {
     noBooks: (year) => `Ningún libro tiene «fecha de lectura» en ${year}. Elige otro año arriba.`,
     enrichFailed: "No se han podido cargar los detalles de los libros desde Goodreads (portadas, géneros, idiomas, escenarios, premios), así que algunos capítulos salen más escuetos. Normalmente se arregla recargando la página.",
     enrichPartial: "No se han podido cargar algunos detalles de los libros, así que algunos capítulos salen más escuetos. Normalmente se arregla recargando la página.",
+    busyNote: "Ahora mismo Goodreads o Wikidata están saturados, así que faltan algunos detalles y algunos capítulos salen más escuetos. Espera unos minutos y vuelve a intentarlo.",
+    busyRetry: "Volver a intentarlo",
     contents: "Índice",
     footer: "Hecho a partir de una exportación de la biblioteca de Goodreads, las páginas de los libros en Goodreads y datos de los autores de Wikidata. Las cifras de palabras y horas son estimaciones. Sin relación con Goodreads.",
     titleMine: (name, year) => (name ? `El ${year} en libros de ${name}` : `Mi ${year} en libros`),

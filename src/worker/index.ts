@@ -13,7 +13,8 @@
 // description, absolute image URL) that chat apps read when someone pastes a link.
 
 import { parseBookPage } from "./bookpage";
-import { lookupAuthors } from "./wikidata";
+import { lookupAuthors, WikidataError } from "./wikidata";
+import { isCooling, isRefusal, noteRefusal, startCooldown, type Upstream } from "./guard";
 import type { ApiError, AuthorInfo, BookDetails, SharePreview } from "../shared/types";
 import { SITE_HOST } from "../shared/site";
 import { homePath, langFromPath, type Lang } from "../app/i18n/state";
@@ -31,10 +32,16 @@ export interface Env {
   FEEDBACK_TO?: string;
   /** Short burst limit on sending suggestions. */
   FEEDBACK_LIMITER?: RateLimit;
+  /** Per-visitor limit on books fetched from Goodreads (saved books don't count). */
+  BOOKS_LIMITER?: RateLimit;
+  /** Per-visitor limit on author lookups that reach Wikidata (saved authors don't count). */
+  AUTHORS_LIMITER?: RateLimit;
 }
 
 const MAX_BOOKS_PER_CALL = 4;
 const MAX_AUTHORS_PER_CALL = 60;
+/** What the page is told to wait when it hits a per-visitor limit, in seconds. */
+const LIMIT_RETRY_AFTER = 15;
 const DAY = 86400;
 /*
   Share limits. Recaps arrive gzipped. A typical recap is well under 100 KB; an extreme
@@ -80,51 +87,97 @@ function fail(status: number, error: ApiError["error"], message: string): Respon
   return json({ error, message } satisfies ApiError, status);
 }
 
-/** Read-through cache in KV. Works without KV too (just doesn't cache). */
-async function cached<T>(env: Env, key: string, ttl: number, load: () => Promise<T>): Promise<T> {
-  const k = `${CACHE_VERSION}:${key}`;
-  if (env.CACHE) {
-    const hit = await env.CACHE.get<T>(k, "json").catch(() => null);
-    if (hit !== null) return hit;
-  }
-  const value = await load();
-  if (env.CACHE) await env.CACHE.put(k, JSON.stringify(value), { expirationTtl: ttl }).catch(() => {});
-  return value;
+/** A saved value from KV, or null. */
+async function readCache<T>(env: Env, key: string): Promise<T | null> {
+  if (!env.CACHE) return null;
+  return await env.CACHE.get<T>(`${CACHE_VERSION}:${key}`, "json").catch(() => null);
 }
 
-function goodreads(path: string, cacheTtl = DAY) {
-  return fetch(`https://www.goodreads.com${path}`, {
-    headers: BROWSER_HEADERS,
-    redirect: "follow",
-    cf: { cacheTtl, cacheEverything: true },
-  });
+async function writeCache(env: Env, key: string, value: unknown, ttl: number) {
+  await env.CACHE?.put(`${CACHE_VERSION}:${key}`, JSON.stringify(value), { expirationTtl: ttl }).catch(() => {});
 }
 
-async function handleBooks(url: URL, env: Env): Promise<Response> {
-  const ids = (url.searchParams.get("ids") ?? "")
+const visitor = (request: Request) => request.headers.get("CF-Connecting-IP") ?? "unknown";
+
+/** "Slow down": the page waits `Retry-After` seconds and asks again. */
+function rateLimited(message: string): Response {
+  const res = fail(429, "rate_limited", message);
+  res.headers.set("Retry-After", String(LIMIT_RETRY_AFTER));
+  return res;
+}
+
+/** Tells the page that a service is refusing right now, so some details are missing. */
+function markBusy(res: Response, upstream: Upstream): Response {
+  res.headers.set("X-Busy", upstream);
+  return res;
+}
+
+/**
+ * Not cached at Cloudflare's edge: if Goodreads ever answers with a bot check instead of
+ * the book, that page must not be kept. Real book pages are saved in KV instead.
+ */
+function goodreads(path: string) {
+  return fetch(`https://www.goodreads.com${path}`, { headers: BROWSER_HEADERS, redirect: "follow" });
+}
+
+/** A real book page carries its data in one of these; a bot check or error page doesn't. */
+const looksLikeBookPage = (html: string) => html.includes('id="__NEXT_DATA__"') || html.includes('type="application/ld+json"');
+
+async function handleBooks(request: Request, url: URL, env: Env): Promise<Response> {
+  const ids = [...new Set((url.searchParams.get("ids") ?? "")
     .split(",")
     .map((s) => s.trim())
-    .filter((s) => /^\d+$/.test(s))
+    .filter((s) => /^\d+$/.test(s)))]
     .slice(0, MAX_BOOKS_PER_CALL);
   if (ids.length === 0) return fail(400, "bad_input", "Missing ?ids=");
 
-  const results = await Promise.all(
-    ids.map(async (id): Promise<BookDetails | null> => {
-      try {
-        return await cached(env, `book:${id}`, 120 * DAY, async () => {
-          const res = await goodreads(`/book/show/${id}`);
-          if (!res.ok) throw new Error(String(res.status));
-          return parseBookPage(await res.text(), id);
-        });
-      } catch {
-        return null; // not cached, so a later visit retries
+  // Saved books cost Goodreads nothing, so they're always answered.
+  const results = await Promise.all(ids.map((id) => readCache<BookDetails>(env, `book:${id}`)));
+  const missing = ids.filter((_, i) => results[i] === null);
+  let busy = false;
+
+  if (missing.length && (await isCooling(env.CACHE, "goodreads"))) {
+    busy = true;
+  } else if (missing.length) {
+    // Each book we'd fetch from Goodreads counts towards this visitor's limit.
+    if (env.BOOKS_LIMITER) {
+      for (const _ of missing) {
+        if (!(await env.BOOKS_LIMITER.limit({ key: visitor(request) })).success) return rateLimited("Too many new books in a short time.");
       }
-    })
-  );
-  return json(results, 200, 7 * DAY);
+    }
+    await Promise.all(
+      missing.map(async (id) => {
+        try {
+          const res = await goodreads(`/book/show/${id}`);
+          if (!res.ok) {
+            if (isRefusal(res.status)) {
+              busy = true;
+              await noteRefusal(env.CACHE, "goodreads");
+            }
+            return; // not saved, so a later visit retries
+          }
+          const html = await res.text();
+          if (!looksLikeBookPage(html)) {
+            busy = true;
+            await noteRefusal(env.CACHE, "goodreads");
+            return;
+          }
+          const details = parseBookPage(html, id);
+          results[ids.indexOf(id)] = details;
+          await writeCache(env, `book:${id}`, details, 120 * DAY);
+        } catch {
+          // network trouble: not saved, so a later visit retries
+        }
+      })
+    );
+  }
+  // Only complete answers may be kept by the browser; otherwise "try again" would get the same gaps.
+  const res = json(results, 200, results.every((r) => r !== null) ? 7 * DAY : 0);
+  return busy ? markBusy(res, "goodreads") : res;
 }
 
 async function handleAuthors(request: Request, env: Env): Promise<Response> {
+  const ip = visitor(request);
   let input: unknown;
   try {
     input = await request.json();
@@ -152,6 +205,13 @@ async function handleAuthors(request: Request, env: Env): Promise<Response> {
   }
   const missing = authors.filter((a) => !found.has(keyOf(a)));
   if (missing.length) {
+    if (await isCooling(env.CACHE, "wikidata")) {
+      return markBusy(fail(503, "unavailable", "Wikidata is busy. Try again in a few minutes."), "wikidata");
+    }
+    // One lookup (up to 60 new authors) counts once towards this visitor's limit.
+    if (env.AUTHORS_LIMITER && !(await env.AUTHORS_LIMITER.limit({ key: ip })).success) {
+      return rateLimited("Too many author lookups in a short time.");
+    }
     try {
       const fresh = await lookupAuthors(missing);
       for (const info of fresh) {
@@ -160,7 +220,13 @@ async function handleAuthors(request: Request, env: Env): Promise<Response> {
           expirationTtl: (info.wikidataId ? 90 : 14) * DAY,
         }).catch(() => {});
       }
-    } catch {
+    } catch (e) {
+      if (e instanceof WikidataError && e.status === 429) {
+        // Wikidata asks clients to back off when it says this.
+        await startCooldown(env.CACHE, "wikidata", e.retryAfter ?? undefined);
+        return markBusy(fail(503, "unavailable", "Wikidata is busy. Try again in a few minutes."), "wikidata");
+      }
+      if (e instanceof WikidataError && (isRefusal(e.status) || e.status >= 500)) await noteRefusal(env.CACHE, "wikidata");
       return fail(502, "upstream", "Couldn't reach Wikidata. Try again in a minute.");
     }
   }
@@ -442,7 +508,7 @@ export default {
       if (share) return await handleShareGet(share[1], env);
       switch (url.pathname) {
         case "/api/books":
-          return await handleBooks(url, env);
+          return await handleBooks(request, url, env);
         case "/api/img":
           return await handleImage(url);
         default:

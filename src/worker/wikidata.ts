@@ -20,6 +20,13 @@ const GENDERS: Record<string, Gender> = {
 };
 
 type Binding = Record<string, { type: string; value: string } | undefined>;
+
+/** Wikidata answered with an error status (429 means "slow down", with Retry-After in seconds). */
+export class WikidataError extends Error {
+  constructor(public status: number, public retryAfter: number | null) {
+    super(`Wikidata ${status}`);
+  }
+}
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
 const lit = (s: string) => `"${s.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
@@ -35,7 +42,7 @@ async function sparql(query: string, fetchFn: FetchLike): Promise<Binding[]> {
     },
     body: new URLSearchParams({ query }).toString(),
   });
-  if (!res.ok) throw new Error(`Wikidata ${res.status}`);
+  if (!res.ok) throw new WikidataError(res.status, Number(res.headers.get("Retry-After")) || null);
   const json = (await res.json()) as { results?: { bindings?: Binding[] } };
   return json.results?.bindings ?? [];
 }

@@ -30,11 +30,12 @@ export interface RecapData {
   details: Record<string, BookDetails | null>;
   /** Keyed by authorKey(book). */
   authors: Record<string, AuthorInfo | null>;
-  enrichment: { books: "ok" | "partial" | "failed"; authors: "ok" | "failed" };
+  /** `busy`: Goodreads or Wikidata was refusing requests, so trying again in a few minutes should fill the gaps. */
+  enrichment: { books: "ok" | "partial" | "failed"; authors: "ok" | "failed"; busy?: boolean };
 }
 
 export class LoadError extends Error {
-  constructor(public code: ApiError["error"], message: string) {
+  constructor(public code: ApiError["error"], message: string, public busy = false) {
     super(message);
   }
 }
@@ -54,6 +55,30 @@ async function getJson<T>(url: string, init?: RequestInit): Promise<T> {
     throw new LoadError(err?.error ?? "upstream", err?.message ?? `Request failed (${res.status}).`);
   }
   return body as T;
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * For the book and author lookups. If the Worker says "slow down" (this visitor has asked for
+ * many new books in a short time), wait as long as it asks and try again instead of leaving
+ * gaps. `busy` is true when Goodreads or Wikidata is refusing requests right now.
+ */
+async function getEnrichment<T>(url: string, init?: RequestInit): Promise<{ body: T; busy: boolean }> {
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(url, init);
+    const busy = res.headers.has("X-Busy");
+    const body = (await res.json().catch(() => null)) as T | ApiError | null;
+    if (res.status === 429 && attempt < 4) {
+      await sleep((Number(res.headers.get("Retry-After")) || 15) * 1000);
+      continue;
+    }
+    if (!res.ok || !body || (typeof body === "object" && "error" in (body as object))) {
+      const err = body && typeof body === "object" && "error" in (body as object) ? (body as ApiError) : null;
+      throw new LoadError(err?.error ?? "upstream", err?.message ?? `Request failed (${res.status}).`, busy);
+    }
+    return { body: body as T, busy };
+  }
 }
 
 /** Runs `tasks` with at most `limit` in flight. */
@@ -93,16 +118,20 @@ export async function buildRecap(library: Library, which: number | "all", name: 
   // Only the recap's own books count towards "details couldn't be loaded".
   const yearIds = new Set(inYear.map((b) => b.bookId));
   let failedBooks = 0;
+  let busy = false;
   onProgress({ key: "books", done: 0, total: ids.length }, 0.05);
   await pool(
     chunks.map((chunk) => async () => {
       try {
-        const res = await getJson<(BookDetails | null)[]>(`/api/books?ids=${chunk.join(",")}`);
+        const got = await getEnrichment<(BookDetails | null)[]>(`/api/books?ids=${chunk.join(",")}`);
+        const res = got.body;
+        if (got.busy) busy = true;
         chunk.forEach((id, i) => {
           details[id] = res[i] ?? null;
           if (!res[i] && yearIds.has(id)) failedBooks++;
         });
-      } catch {
+      } catch (e) {
+        if (e instanceof LoadError && e.busy) busy = true;
         chunk.forEach((id) => (details[id] = null));
         failedBooks += chunk.filter((id) => yearIds.has(id)).length;
       }
@@ -137,13 +166,14 @@ export async function buildRecap(library: Library, which: number | "all", name: 
   for (let i = 0; i < entries.length; i += 60) {
     const slice = entries.slice(i, i + 60);
     try {
-      const res = await getJson<(AuthorInfo | null)[]>("/api/authors", {
+      const { body: res } = await getEnrichment<(AuthorInfo | null)[]>("/api/authors", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(slice.map(([, a]) => a)),
       });
       slice.forEach(([k], j) => (authors[k] = res[j] ?? null));
-    } catch {
+    } catch (e) {
+      if (e instanceof LoadError && e.busy) busy = true;
       authorsOk = false;
       slice.forEach(([k]) => (authors[k] = null));
     }
@@ -169,6 +199,7 @@ export async function buildRecap(library: Library, which: number | "all", name: 
     enrichment: {
       books: failedBooks === 0 ? "ok" : failedBooks >= yearIds.size ? "failed" : "partial",
       authors: authorsOk ? "ok" : "failed",
+      ...(busy ? { busy: true } : {}),
     },
   };
 }

@@ -130,6 +130,8 @@ export const ca: Dict = {
     noBooks: (year) => `Cap llibre té «data de lectura» el ${year}. Tria un altre any a dalt.`,
     enrichFailed: "No s'han pogut carregar els detalls dels llibres de Goodreads (portades, gèneres, idiomes, escenaris, premis), així que alguns capítols surten més minsos. Normalment es soluciona tornant a carregar la pàgina.",
     enrichPartial: "No s'han pogut carregar alguns detalls dels llibres, així que alguns capítols surten més minsos. Normalment es soluciona tornant a carregar la pàgina.",
+    busyNote: "Ara mateix Goodreads o Wikidata estan saturats, així que falten alguns detalls i alguns capítols surten més minsos. Espera uns minuts i torna-ho a provar.",
+    busyRetry: "Torna-ho a provar",
     contents: "Índex",
     footer: "Fet a partir d'una exportació de la biblioteca de Goodreads, les pàgines dels llibres a Goodreads i dades dels autors de Wikidata. El nombre de paraules i d'hores són estimacions. Sense relació amb Goodreads.",
     titleMine: (name, year) => `${name ? `El ${year} en llibres de ${name}` : `El meu ${year} en llibres`}`,

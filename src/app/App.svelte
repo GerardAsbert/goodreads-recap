@@ -398,7 +398,9 @@
       {/if}
     </section>
 
-    {#if data.enrichment.books !== "ok"}
+    {#if data.enrichment.busy && !shared && !example && library}
+      <p class="notice">{t().app.busyNote} <button class="btn ghost retry" onclick={show}>{t().app.busyRetry}</button></p>
+    {:else if data.enrichment.books !== "ok"}
       <p class="notice">{data.enrichment.books === "failed" ? t().app.enrichFailed : t().app.enrichPartial}</p>
     {/if}
 
@@ -490,6 +492,7 @@
   .year { font-size: clamp(2.4rem, 7vw, 5.5rem); font-weight: 300; font-style: italic; color: var(--c1); }
   .hero-sub { color: var(--ink-2); margin: 1rem 0 2.5rem; max-width: 52ch; }
 
+  .notice .retry { margin-inline-start: 0.4rem; padding: 0.25rem 0.8rem; }
   .notice { padding: 0.9rem 1.1rem; border-radius: var(--radius-m); background: var(--notice-bg); border-inline-start: 4px solid var(--c2); max-width: 62ch; }
   .share-note { background: var(--note-bg); border-inline-start-color: var(--c3); margin-top: 1.5rem; overflow-wrap: anywhere; }
 

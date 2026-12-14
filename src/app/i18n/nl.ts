@@ -112,6 +112,8 @@ export const nl: Dict = {
     noBooks: (year) => `Geen enkel boek heeft een ‘gelezen op’-datum in ${year}. Kies bovenaan een ander jaar.`,
     enrichFailed: "De boekgegevens (omslagen, genres, talen, locaties, prijzen) konden niet van Goodreads worden geladen, dus een paar hoofdstukken zijn dunner dan normaal. Opnieuw laden helpt meestal.",
     enrichPartial: "Sommige boekgegevens konden niet worden geladen, dus een paar hoofdstukken zijn dunner dan normaal. Opnieuw laden helpt meestal.",
+    busyNote: "Goodreads of Wikidata is nu even overbelast, dus er ontbreken wat gegevens en een paar hoofdstukken zijn dunner dan normaal. Wacht een paar minuten en probeer het opnieuw.",
+    busyRetry: "Opnieuw proberen",
     contents: "Inhoud",
     footer: "Gemaakt met een export van je Goodreads-bibliotheek, de boekpagina’s op Goodreads en auteursgegevens van Wikidata. Aantallen woorden en uren zijn schattingen. Niet verbonden aan Goodreads.",
     titleMine: (name, year) => (name ? `${gen(name)} ${year} in boeken` : `Mijn ${year} in boeken`),

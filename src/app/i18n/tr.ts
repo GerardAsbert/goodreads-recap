@@ -118,6 +118,8 @@ export const tr: Dict = {
     noBooks: (year) => `${year} yılında “okunma tarihi” olan kitap yok. Yukarıdan başka bir yıl seç.`,
     enrichFailed: "Kitap ayrıntıları (kapaklar, türler, diller, mekânlar, ödüller) Goodreads’ten yüklenemedi, bu yüzden bazı bölümler her zamankinden kısa. Sayfayı yenilemek genelde işe yarar.",
     enrichPartial: "Bazı kitap ayrıntıları yüklenemedi, bu yüzden bazı bölümler her zamankinden kısa. Sayfayı yenilemek genelde işe yarar.",
+    busyNote: "Goodreads veya Wikidata şu an yoğun, bu yüzden bazı ayrıntılar eksik ve birkaç bölüm her zamankinden kısa. Birkaç dakika bekleyip tekrar dene.",
+    busyRetry: "Tekrar dene",
     contents: "İçindekiler",
     footer: "Goodreads kitaplık dışa aktarımı, Goodreads’teki kitap sayfaları ve Wikidata’daki yazar bilgilerinden hazırlandı. Kelime ve saat sayıları tahminidir. Goodreads ile bağlantısı yoktur.",
     titleMine: (name, year) => (name ? `${gen(name)} kitaplarla ${year} yılı` : `Kitaplarla ${year} yılım`),

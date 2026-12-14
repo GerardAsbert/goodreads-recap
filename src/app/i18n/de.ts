@@ -112,6 +112,8 @@ export const de: Dict = {
     noBooks: (year) => `Kein Buch hat ein „Gelesen am“ im Jahr ${year}. Wähle oben ein anderes Jahr.`,
     enrichFailed: "Die Buchdetails (Cover, Genres, Sprachen, Schauplätze, Preise) konnten nicht von Goodreads geladen werden, deshalb sind einige Kapitel dünner als sonst. Neu laden hilft meistens.",
     enrichPartial: "Einige Buchdetails konnten nicht geladen werden, deshalb sind einige Kapitel dünner als sonst. Neu laden hilft meistens.",
+    busyNote: "Goodreads oder Wikidata ist gerade überlastet, deshalb fehlen einige Details und einige Kapitel sind dünner als sonst. Warte ein paar Minuten und versuch es noch einmal.",
+    busyRetry: "Erneut versuchen",
     contents: "Inhalt",
     footer: "Erstellt aus einem Goodreads-Bibliotheksexport, den Buchseiten auf Goodreads und Autorendaten von Wikidata. Wort- und Stundenzahlen sind Schätzungen. Keine Verbindung zu Goodreads.",
     titleMine: (name, year) => (name ? `${gen(name)} ${year} in Büchern` : `Mein ${year} in Büchern`),

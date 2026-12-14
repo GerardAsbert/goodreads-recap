@@ -126,6 +126,8 @@ export const cs: Dict = {
     noBooks: (year) => `V roce ${year} nemá žádná kniha „datum přečtení“. Vyber nahoře jiný rok.`,
     enrichFailed: "Podrobnosti o knihách (obálky, žánry, jazyky, místa děje, ocenění) se nepodařilo načíst z Goodreads, takže některé kapitoly jsou chudší než obvykle. Obvykle pomůže stránku znovu načíst.",
     enrichPartial: "Některé podrobnosti o knihách se nepodařilo načíst, takže některé kapitoly jsou chudší než obvykle. Obvykle pomůže stránku znovu načíst.",
+    busyNote: "Goodreads nebo Wikidata jsou teď přetížené, takže některé podrobnosti chybí a některé kapitoly jsou chudší než obvykle. Počkej pár minut a zkus to znovu.",
+    busyRetry: "Zkusit znovu",
     contents: "Obsah",
     footer: "Vytvořeno z exportu knihovny z Goodreads, stránek knih na Goodreads a údajů o autorech z Wikidat. Počty slov a hodin jsou odhady. Není spojeno s Goodreads.",
     titleMine: (name, year) => (name ? `${name}: ${year} v knihách` : `Můj rok ${year} v knihách`),

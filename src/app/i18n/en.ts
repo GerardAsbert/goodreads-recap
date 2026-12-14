@@ -111,6 +111,8 @@ export const en = {
     noBooks: (year: number) => `No books have a “date read” in ${year}. Pick another year at the top.`,
     enrichFailed: "Book details (covers, genres, languages, settings, awards) couldn't be loaded from Goodreads, so a few chapters are thinner than usual. Reloading usually fixes it.",
     enrichPartial: "Some book details couldn't be loaded, so a few chapters are thinner than usual. Reloading usually fixes it.",
+    busyNote: "Goodreads or Wikidata is busy right now, so some details are missing and a few chapters are thinner than usual. Wait a few minutes and try again.",
+    busyRetry: "Try again",
     contents: "Contents",
     footer: "Built from a Goodreads library export, book pages on Goodreads, and author facts from Wikidata. Word and hour counts are estimates. Not affiliated with Goodreads.",
     titleMine: (name: string | null, year: number) => `${name ? `${name}’s` : "My"} ${year} in books`,
