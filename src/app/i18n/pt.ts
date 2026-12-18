@@ -206,6 +206,7 @@ export const pt: Dict = {
     authors: "As pessoas por trás dos livros",
     languages: "Idiomas e tradução",
     genres: "Gêneros, lugares e prêmios",
+    publishers: "As editoras",
     reviews: "Com suas palavras",
     toRead: "A pilha de leituras",
     taste: "Como seu gosto mudou",
@@ -408,6 +409,26 @@ export const pt: Dict = {
     award: (won, name, category, year, more) => `${won ? "Ganhou o" : "Finalista do"} ${name}${category ? `, ${category}` : ""}${year ? ` (${year})` : ""}${more ? ` e mais ${num(more)}` : ""}`,
   },
 
+  publishers: {
+    lead: (name, n) => ["Sua editora do ano: ", name, `, com ${pl(n, "livro", "livros")}.`],
+    leadAll: (name, n) => ["Sua editora mais lida: ", name, `, com ${pl(n, "livro", "livros")}.`],
+    leadSpread: (b, h) => ["Seus ", pl(b, "livro", "livros"), " vieram de ", pl(h, "editora", "editoras diferentes"), "."],
+    houses: "editoras",
+    singles: "delas com um só livro",
+    indie: "dos seus livros, de editoras independentes",
+    top: "Suas principais editoras",
+    topNote: "A editora da edição que está na sua estante; as diferentes formas como o Goodreads escreve a mesma editora são agrupadas. Passe o cursor sobre uma editora para ver os livros.",
+    independent: "Independente",
+    split: "Grandes grupos ou editoras independentes",
+    splitNote: "Cada selo conta dentro da empresa que é dona dele hoje. Independente significa que não faz parte de um grande grupo editorial.",
+    parts: { big: "Grandes grupos", indie: "Editoras independentes", self: "Autopublicados", unknown: "Sem editora" },
+    groups: (list) => `Dos grandes grupos: ${list}.`,
+    best: "Sua editora mais bem avaliada",
+    bestNote: (avg, n) => `média de ${stars(avg, 2)} em ${pl(n, "livro avaliado", "livros avaliados")}`,
+    newHouses: "Novas para você este ano",
+    newNote: (n) => `${pl(n, "editora", "editoras")} que você não tinha lido antes deste ano.`,
+  },
+
   reviews: {
     lead: (n, words) => ["Você resenhou ", pl(n, "livro", "livros"), " e escreveu ", pl(words, "palavra", "palavras"), " sobre eles."],
     leadNone: "Nenhuma resenha este ano. Os livros vão te perdoar.",
@@ -472,6 +493,7 @@ export const pt: Dict = {
       fossil: ["O Fóssil", "O livro mais antigo"],
       plotTwist: ["A Reviravolta", "Você gostou muito mais do que todo mundo"],
       firstFive: ["As Primeiras Cinco Estrelas", "Sua primeira leitura cinco estrelas do ano"],
+      loyalHouse: ["Fidelidade total", "Mais livros de uma mesma editora"],
     },
     note: (id, value, extra) => {
       const v = typeof value === "number" ? value : 0;
@@ -483,6 +505,7 @@ export const pt: Dict = {
         case "fossil": return `de ${value}`;
         case "plotTwist": return `${stars(v)} contra ${stars(extra ?? 0, 2)}`;
         case "firstFive": return `terminado em ${date(String(value ?? ""))}`;
+        case "loyalHouse": return `${pl(extra ?? 0, "livro", "livros")} da ${value}`;
         default: return "";
       }
     },
@@ -538,7 +561,7 @@ export const pt: Dict = {
       unknownLang: ["Idioma novo", "Escrito originalmente num idioma em que você não leu nada"],
       woman: ["De uma mulher", "Escrito por uma mulher"],
       youngAuthor: ["Autor jovem", "O autor tinha menos de 30 anos quando saiu"],
-      lateAuthor: ["De outra época", "O autor morreu mais de 50 anos antes de você ler"],
+      indie: ["Editora independente", "Publicado por uma editora independente"],
       seriesLater: ["Fundo na série", "Livro 3 ou posterior de uma série"],
       award: ["Premiado", "Ganhou um prêmio literário"],
       hidden: ["Joia escondida", "Menos de 1.000 avaliações no Goodreads"],
@@ -642,6 +665,9 @@ export const pt: Dict = {
     places: (n) => ["Seus livros te levaram a ", pl(n, "país", "países"), ""],
     invented: (n) => (n === 1 ? "…e a um lugar que não existe:" : `…e a ${num(n)} lugares que não existem:`),
     span: (y) => ["Seus livros foram escritos ao longo de ", pl(y, "ano", "anos"), ""],
+    house: "Sua editora do ano",
+    houseAll: "Sua editora mais lida",
+    indieLine: (share) => [share, " dos seus livros vieram de editoras independentes"],
     bingo: (filled, bingos) => [`${num(filled)} de 24 casas`, bingos ? (bingos === 1 ? "1 bingo" : `${num(bingos)} bingos`) : "nenhum bingo ainda"],
     persona: "Este ano, você foi",
     personaAll: "Como leitor, você é",

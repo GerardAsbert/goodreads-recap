@@ -214,6 +214,7 @@ export const tr: Dict = {
     authors: "Kitapların ardındaki insanlar",
     languages: "Diller ve çeviri",
     genres: "Türler, yerler ve ödüller",
+    publishers: "Yayınevleri",
     reviews: "Kendi sözlerinle",
     toRead: "Okunacaklar yığını",
     taste: "Zevkin nasıl değişti",
@@ -413,6 +414,26 @@ export const tr: Dict = {
     award: (won, name, category, year, more) => `${name}${category ? `, ${category}` : ""}${year ? ` (${year})` : ""}: ${won ? "kazandı" : "aday"}${more ? `, ve ${num(more)} tane daha` : ""}`,
   },
 
+  publishers: {
+    lead: (name, n) => ["Yılın yayınevi: ", name, `, ${pl(n, "kitap")}la.`],
+    leadAll: (name, n) => ["En çok okuduğun yayınevi: ", name, `, ${pl(n, "kitap")}la.`],
+    leadSpread: (b, h) => ["", pl(b, "kitap"), " okudun; ", pl(h, "farklı yayınevi"), "nden."],
+    houses: "yayınevi",
+    singles: "tek kitapla",
+    indie: "kitaplarının bağımsız yayınevlerinden",
+    top: "Başlıca yayınevlerin",
+    topNote: "Rafındaki baskının yayınevi; Goodreads’in aynı yayınevini yazdığı farklı biçimler birleştirildi. Kitaplarını görmek için bir yayınevinin üzerine gel.",
+    independent: "Bağımsız",
+    split: "Büyük gruplar mı, bağımsız yayınevleri mi",
+    splitNote: "Her marka bugün sahibi olan şirkete göre sayılır. Bağımsız, büyük bir yayın grubuna ait olmayan demektir.",
+    parts: { big: "Büyük gruplar", indie: "Bağımsız yayınevleri", self: "Kendi yayını", unknown: "Yayınevi belirtilmemiş" },
+    groups: (list) => `Büyük gruplardan: ${list}.`,
+    best: "En yüksek puan verdiğin yayınevi",
+    bestNote: (avg, n) => `ortalama ${stars(avg, 2)}, ${pl(n, "puanlı kitap")} üzerinden`,
+    newHouses: "Bu yıl senin için yeni",
+    newNote: (n) => `Bu yıldan önce okumadığın ${pl(n, "yayınevi")}.`,
+  },
+
   reviews: {
     lead: (n, words) => ["", pl(n, "kitap"), " için eleştiri yazdın, toplam ", pl(words, "kelime"), "."],
     leadNone: "Bu yıl eleştiri yok. Kitaplar seni affeder.",
@@ -477,6 +498,7 @@ export const tr: Dict = {
       fossil: ["Fosil", "En eski kitap"],
       plotTwist: ["Ters Köşe", "Herkesten çok daha fazla sevdin"],
       firstFive: ["İlk Beş Yıldız", "Yılın ilk beş yıldızlı kitabı"],
+      loyalHouse: ["Sadık abone", "Tek bir yayınevinden en çok kitap"],
     },
     note: (id, value, extra) => {
       const v = typeof value === "number" ? value : 0;
@@ -488,6 +510,7 @@ export const tr: Dict = {
         case "fossil": return `${value}`;
         case "plotTwist": return `${stars(v)} / ${stars(extra ?? 0, 2)}`;
         case "firstFive": return `${date(String(value ?? ""))} tarihinde bitti`;
+        case "loyalHouse": return `${value}: ${pl(extra ?? 0, "kitap")}`;
         default: return "";
       }
     },
@@ -543,7 +566,7 @@ export const tr: Dict = {
       unknownLang: ["Yeni dil", "Hiç okumadığın bir dilde yazılmış"],
       woman: ["Kadın yazar", "Bir kadın tarafından yazılmış"],
       youngAuthor: ["Genç yazar", "Çıktığında yazar 30 yaşından gençti"],
-      lateAuthor: ["Eski zamanlar", "Yazar, sen okumadan 50 yıldan fazla önce öldü"],
+      indie: ["Bağımsız yayınevi", "Bağımsız bir yayınevinden çıkmış"],
       seriesLater: ["Serinin derinlerinde", "Bir serinin 3. ya da sonraki kitabı"],
       award: ["Ödüllü", "Edebiyat ödülü kazandı"],
       hidden: ["Saklı hazine", "Goodreads’te 1.000’den az puan"],
@@ -650,6 +673,9 @@ export const tr: Dict = {
     places: (n) => ["Kitapların seni ", pl(n, "ülkeye"), " götürdü"],
     invented: (n) => (n === 1 ? "…ve var olmayan bir yere:" : `…ve var olmayan ${num(n)} yere:`),
     span: (y) => ["Kitapların ", pl(y, "yıla"), " yayılan bir dönemde yazıldı"],
+    house: "Yılın yayınevi",
+    houseAll: "En çok okuduğun yayınevi",
+    indieLine: (share) => ["Bağımsız yayınevlerinden gelen kitaplar: ", share, ""],
     bingo: (filled, bingos) => [`24 kareden ${num(filled)} tanesi`, bingos ? `${num(bingos)} tombala` : "henüz tombala yok"],
     persona: "Bu yıl sen",
     personaAll: "Okur olarak sen",

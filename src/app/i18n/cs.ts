@@ -222,6 +222,7 @@ export const cs: Dict = {
     authors: "Lidé za knihami",
     languages: "Jazyky a překlady",
     genres: "Žánry, místa a ceny",
+    publishers: "Nakladatelství",
     reviews: "Tvými slovy",
     toRead: "Hromádka Chci si přečíst",
     taste: "Jak se změnil tvůj vkus",
@@ -441,6 +442,26 @@ export const cs: Dict = {
       `${won ? "Vítěz" : "Nominace"}: ${name}${category ? `, ${category}` : ""}${year ? ` (${year})` : ""}${more ? ` a dalších ${num(more)}` : ""}`,
   },
 
+  publishers: {
+    lead: (name, n) => ["Tvoje nakladatelství roku: ", name, `, ${books(n)}.`],
+    leadAll: (name, n) => ["Tvoje nejčtenější nakladatelství: ", name, `, ${books(n)}.`],
+    leadSpread: (b, h) => ["", books(b), " z ", pl(h, "nakladatelství", "různých nakladatelství", "různých nakladatelství"), "."],
+    houses: "nakladatelství",
+    singles: "z nich jen s jednou knihou",
+    indie: "tvých knih od nezávislých nakladatelů",
+    top: "Tvá hlavní nakladatelství",
+    topNote: "Nakladatel vydání, které máš v knihovně; různé zápisy stejného nakladatelství na Goodreads se slučují. Najeď na nakladatelství a uvidíš jeho knihy.",
+    independent: "Nezávislé",
+    split: "Velké skupiny, nebo nezávislá nakladatelství",
+    splitNote: "Každá značka se počítá k firmě, která ji dnes vlastní. Nezávislé znamená, že nepatří do žádné velké nakladatelské skupiny.",
+    parts: { big: "Velké skupiny", indie: "Nezávislá nakladatelství", self: "Vlastním nákladem", unknown: "Bez nakladatele" },
+    groups: (list) => `Z velkých skupin: ${list}.`,
+    best: "Tvoje nejlépe hodnocené nakladatelství",
+    bestNote: (avg, n) => `průměrně ${stars(avg, 2)} z ${pl(n, "hodnocené knihy", "hodnocených knih", "hodnocených knih")}`,
+    newHouses: "Nová pro tebe letos",
+    newNote: (n) => `Nakladatelství, která se letos objevila ve tvém čtení poprvé: ${num(n)}.`,
+  },
+
   reviews: {
     lead: (n, w) => ["Recenzí letos: ", num(n), ", celkem ", words(w), "."],
     leadNone: "Letos žádné recenze. Knihy ti odpustí.",
@@ -505,6 +526,7 @@ export const cs: Dict = {
       fossil: ["Zkamenělina", "Nejstarší kniha"],
       plotTwist: ["Zvrat v ději", "Líbila se ti mnohem víc než ostatním"],
       firstFive: ["Prvních pět hvězdiček", "Tvá první letošní kniha za pět hvězdiček"],
+      loyalHouse: ["Věrné předplatné", "Nejvíc knih od jednoho nakladatelství"],
     },
     note: (id, value, extra) => {
       const v = typeof value === "number" ? value : 0;
@@ -516,6 +538,7 @@ export const cs: Dict = {
         case "fossil": return `z roku ${value}`;
         case "plotTwist": return `${stars(v)} proti ${stars(extra ?? 0, 2)}`;
         case "firstFive": return `dočteno ${date(String(value ?? ""))}`;
+        case "loyalHouse": return `${books(extra ?? 0)} od ${value}`;
         default: return "";
       }
     },
@@ -571,7 +594,7 @@ export const cs: Dict = {
       unknownLang: ["Nový jazyk", "Originál v jazyce, ve kterém nečteš"],
       woman: ["Od autorky", "Napsala ji žena"],
       youngAuthor: ["Mladý autor", "Autorovi bylo při vydání méně než 30"],
-      lateAuthor: ["Dávno pryč", "Autor zemřel víc než 50 let před tvým čtením"],
+      indie: ["Nezávislé nakladatelství", "Vydáno nezávislým nakladatelstvím"],
       seriesLater: ["Hluboko v sérii", "Třetí nebo další díl série"],
       award: ["Oceněná", "Získala literární cenu"],
       hidden: ["Skrytý poklad", "Méně než 1 000 hodnocení na Goodreads"],
@@ -676,6 +699,9 @@ export const cs: Dict = {
     places: (n) => ["Knihy tě zavedly do ", fromCountries(n), ""],
     invented: (n) => (n === 1 ? "…a na jedno místo, které neexistuje:" : `…a na místa, která neexistují (${num(n)}):`),
     span: (y) => ["Mezi nejstarší a nejnovější knihou: ", years(y), ""],
+    house: "Tvoje nakladatelství roku",
+    houseAll: "Tvoje nejčtenější nakladatelství",
+    indieLine: (share) => [share, " tvých knih je od nezávislých nakladatelů"],
     bingo: (filled, bingos) => [`${num(filled)} z 24 políček`, bingos ? (bingos === 1 ? "1 bingo" : `${num(bingos)} ${bingoWord(bingos)}`) : "zatím žádné bingo"],
     persona: "Tvůj letošní titul",
     personaAll: "Tvůj čtenářský typ",

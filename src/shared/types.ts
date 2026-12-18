@@ -30,6 +30,8 @@ export interface Book {
   published: string | null;
   publishedYear: number | null;
   format: string | null;
+  /** Publisher of the edition on the shelf, as the export writes it. Missing in libraries saved before it was read. */
+  publisher?: string | null;
   readCount: number | null;
   dateAdded: string | null;
   sessions: ReadingSession[];

@@ -14,6 +14,7 @@
   import Critic from "./chapters/Critic.svelte";
   import Books from "./chapters/Books.svelte";
   import Authors from "./chapters/Authors.svelte";
+  import Publishers from "./chapters/Publishers.svelte";
   import Languages from "./chapters/Languages.svelte";
   import Genres from "./chapters/Genres.svelte";
   import Reviews from "./chapters/Reviews.svelte";
@@ -64,6 +65,7 @@
     ["critic", "critic"],
     ["books", "books"],
     ["authors", "authors"],
+    ["publishers", "publishers"],
     ["languages", "languages"],
     ["genres", "genres"],
     ["reviews", "reviews"],
@@ -76,7 +78,9 @@
   type ChapterId = (typeof CHAPTERS)[number][0];
   /** The chapters this recap shows (How your taste changed needs All years), numbered in order. */
   const visible = $derived(
-    CHAPTERS.filter(([id]) => (id === "taste" ? !!recap?.taste : id === "friends" || !!data?.books.length))
+    CHAPTERS.filter(([id]) =>
+      id === "taste" ? !!recap?.taste : id === "publishers" ? !!recap?.publishers : id === "friends" || !!data?.books.length,
+    )
   );
   const nOf = (id: ChapterId) => visible.findIndex(([c]) => c === id) + 1;
   let storyOpen = $state(false);
@@ -423,6 +427,7 @@
       <Critic {recap} {data} n={nOf("critic")} />
       <Books {recap} {data} n={nOf("books")} />
       <Authors {recap} {data} n={nOf("authors")} />
+      {#if recap.publishers}<Publishers {recap} {data} n={nOf("publishers")} />{/if}
       <Languages {recap} {data} n={nOf("languages")} />
       <Genres {recap} {data} n={nOf("genres")} />
       <Reviews {recap} {data} n={nOf("reviews")} />

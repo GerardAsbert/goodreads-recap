@@ -209,6 +209,7 @@ export const en = {
     authors: "The people behind the books",
     languages: "Languages and translation",
     genres: "Genres, places and prizes",
+    publishers: "The publishing houses",
     reviews: "In your own words",
     toRead: "The to-read pile",
     taste: "How your taste changed",
@@ -430,6 +431,27 @@ export const en = {
       `${won ? "Won" : "Nominated for"} the ${name}${category ? `, ${category}` : ""}${year ? ` (${year})` : ""}${more ? ` and ${num(more)} more` : ""}`,
   },
 
+  /** Publishing houses, from the Publisher column of the export. */
+  publishers: {
+    lead: (name: string, n: number) => ["Your publishing house of the year: ", name, `, with ${pl(n, "book", "books")}.`],
+    leadAll: (name: string, n: number) => ["Your most-read publishing house: ", name, `, with ${pl(n, "book", "books")}.`],
+    leadSpread: (b: number, h: number) => ["Your ", pl(b, "book", "books"), " came from ", pl(h, "publishing house", "different publishing houses"), "."],
+    houses: "publishing houses",
+    singles: "of them for a single book",
+    indie: "of your books from independent presses",
+    top: "Your top publishing houses",
+    topNote: "The publisher of the edition on your shelf, with the different ways Goodreads spells a house merged into one. Hover over a house to see its books.",
+    independent: "Independent",
+    split: "Big groups or independent presses",
+    splitNote: "Imprints count under the company that owns them today. Independent means not part of a big publishing group.",
+    parts: { big: "Big groups", indie: "Independent presses", self: "Self-published", unknown: "No publisher listed" },
+    groups: (list: string) => `From the big groups: ${list}.`,
+    best: "Your best-rated house",
+    bestNote: (avg: number, n: number) => `${stars(avg, 2)} on average, across ${pl(n, "rated book", "rated books")}`,
+    newHouses: "New to you this year",
+    newNote: (n: number) => `${pl(n, "house", "houses")} you hadn’t read before this year.`,
+  },
+
   reviews: {
     lead: (n: number, words: number) => ["You reviewed ", pl(n, "book", "books"), " and wrote ", pl(words, "word", "words"), " about them."],
     leadNone: "No reviews this year. The books will forgive you.",
@@ -497,6 +519,7 @@ export const en = {
       fossil: ["The Fossil", "Oldest book"],
       plotTwist: ["The Plot Twist", "You liked it way more than everyone"],
       firstFive: ["First Five Stars", "Your first five-star read of the year"],
+      loyalHouse: ["Loyal Subscriber", "The most books from one publishing house"],
     } as Record<string, [string, string]>,
     note: (id: string, value: number | string | null, extra?: number) => {
       const v = typeof value === "number" ? value : 0;
@@ -508,6 +531,7 @@ export const en = {
         case "fossil": return `from ${value}`;
         case "plotTwist": return `${stars(v)} vs ${stars(extra ?? 0, 2)}`;
         case "firstFive": return `finished ${date(String(value ?? ""))}`;
+        case "loyalHouse": return `${pl(extra ?? 0, "book", "books")} from ${value}`;
         default: return "";
       }
     },
@@ -564,7 +588,7 @@ export const en = {
       unknownLang: ["New language", "Originally written in a language you didn't read in"],
       woman: ["By a woman", "Written by a woman"],
       youngAuthor: ["Young author", "The author was under 30 when it came out"],
-      lateAuthor: ["Long gone", "The author died more than 50 years before you read it"],
+      indie: ["Indie press", "Published by an independent house"],
       seriesLater: ["Deep in a series", "Book 3 or later in a series"],
       award: ["Prize winner", "Won a literary award"],
       hidden: ["Hidden gem", "Fewer than 1,000 ratings on Goodreads"],
@@ -671,6 +695,10 @@ export const en = {
     invented: (n: number): string => (n === 1 ? "…and to a place that doesn’t exist:" : `…and to ${num(n)} places that don’t exist:`),
     /** The time machine card: years between the oldest book and the newest. */
     span: (years: number) => ["Your books were written across ", pl(years, "year", "years"), ""],
+    /** The publishing house card. */
+    house: "Your publishing house of the year",
+    houseAll: "Your most-read publishing house",
+    indieLine: (share: string) => [share, " of your books came from independent presses"],
     bingo: (filled: number, bingos: number) => [`${num(filled)} of 24 squares`, bingos ? (bingos === 1 ? "1 bingo" : `${num(bingos)} bingos`) : "no bingo yet"],
     persona: "This year, you were",
     personaAll: "As a reader, you are",

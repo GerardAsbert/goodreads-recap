@@ -226,6 +226,7 @@ export const ar: Dict = {
     authors: "الناس وراء الكتب",
     languages: "اللغات والترجمة",
     genres: "الأنواع والأماكن والجوائز",
+    publishers: "دور النشر",
     reviews: "بكلماتك",
     toRead: "كومة الكتب المنتظرة",
     taste: "كيف تغيّر ذوقك",
@@ -425,6 +426,26 @@ export const ar: Dict = {
     award: (won, name, category, year, more) => `${won ? "فاز بـ" : "رُشح لـ"}${name}${category ? `، ${category}` : ""}${year ? ` (${year})` : ""}${more ? ` و${num(more)} غيرها` : ""}`,
   },
 
+  publishers: {
+    lead: (name, n) => ["دار نشرك لهذا العام: ", name, `، مع ${books(n)}.`],
+    leadAll: (name, n) => ["دار النشر التي قرأت لها أكثر: ", name, `، مع ${books(n)}.`],
+    leadSpread: (b, h) => ["", books(b), " من ", count(h, { one: "دار نشر واحدة", two: "داري نشر", few: "دور نشر", many: "دار نشر", other: "دار نشر" }), " مختلفة."],
+    houses: "دور نشر",
+    singles: "منها بكتاب واحد فقط",
+    indie: "من كتبك من دور نشر مستقلة",
+    top: "دور النشر الأبرز لديك",
+    topNote: "ناشر الطبعة الموجودة على رفك؛ وتُدمج الطرق المختلفة التي يكتب بها Goodreads اسم الدار نفسها. مرّر فوق دار نشر لترى كتبها.",
+    independent: "مستقلة",
+    split: "مجموعات كبرى أم دور نشر مستقلة",
+    splitNote: "تُحسب كل علامة نشر ضمن الشركة التي تملكها اليوم. المستقلة هي التي لا تنتمي إلى مجموعة نشر كبرى.",
+    parts: { big: "مجموعات كبرى", indie: "دور نشر مستقلة", self: "نشر ذاتي", unknown: "بلا ناشر" },
+    groups: (list) => `من المجموعات الكبرى: ${list}.`,
+    best: "دار النشر الأعلى تقييمًا لديك",
+    bestNote: (avg, n) => `متوسط ${stars(avg, 2)} من ${books(n)}`,
+    newHouses: "جديدة عليك هذا العام",
+    newNote: (n) => `دور نشر لم تقرأ لها قبل هذا العام: ${num(n)}.`,
+  },
+
   reviews: {
     lead: (n, w) => ["راجعت ", books(n), " وكتبت عنها ", count(w, W.word), "."],
     leadNone: "لا مراجعات هذه السنة. الكتب ستسامحك.",
@@ -489,6 +510,7 @@ export const ar: Dict = {
       fossil: ["الأحفورة", "أقدم كتاب"],
       plotTwist: ["المفاجأة", "أعجبك أكثر بكثير من الجميع"],
       firstFive: ["أول خمس نجوم", "أول كتاب بخمس نجوم هذه السنة"],
+      loyalHouse: ["اشتراك وفيّ", "أكثر الكتب من دار نشر واحدة"],
     },
     note: (id, value, extra) => {
       const v = typeof value === "number" ? value : 0;
@@ -500,6 +522,7 @@ export const ar: Dict = {
         case "fossil": return `من ${value}`;
         case "plotTwist": return `${stars(v)} مقابل ${stars(extra ?? 0, 2)}`;
         case "firstFive": return `انتهى في ${date(String(value ?? ""))}`;
+        case "loyalHouse": return `${books(extra ?? 0)} من ${value}`;
         default: return "";
       }
     },
@@ -555,7 +578,7 @@ export const ar: Dict = {
       unknownLang: ["لغة جديدة", "كُتب أصلًا بلغة لم تقرأ بها شيئًا"],
       woman: ["بقلم امرأة", "كتبته امرأة"],
       youngAuthor: ["مؤلف شاب", "كان المؤلف دون الثلاثين حين صدر"],
-      lateAuthor: ["من زمن آخر", "توفي المؤلف قبل قراءتك بأكثر من 50 سنة"],
+      indie: ["دار نشر مستقلة", "صادر عن دار نشر مستقلة"],
       seriesLater: ["في عمق السلسلة", "الجزء الثالث أو ما بعده من سلسلة"],
       award: ["حائز على جائزة", "فاز بجائزة أدبية"],
       hidden: ["جوهرة مخفية", "أقل من 1,000 تقييم على Goodreads"],
@@ -659,6 +682,9 @@ export const ar: Dict = {
     places: (n) => ["أخذتك كتبك إلى ", count(n, W.country), ""],
     invented: (n) => (n === 1 ? "…وإلى مكان لا وجود له:" : `…وإلى أماكن لا وجود لها (${num(n)}):`),
     span: (y) => ["كُتبت كتبك على مدى ", count(y, W.year), ""],
+    house: "دار نشرك لهذا العام",
+    houseAll: "دار النشر التي قرأت لها أكثر",
+    indieLine: (share) => [share, " من كتبك من دور نشر مستقلة"],
     bingo: (filled, bingos) => [`${num(filled)} من 24 مربعًا`, bingos ? `${num(bingos)} بينغو` : "لا بينغو بعد"],
     persona: "هذه السنة كنت",
     personaAll: "كقارئ، أنت",

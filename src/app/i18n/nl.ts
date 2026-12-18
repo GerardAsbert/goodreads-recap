@@ -208,6 +208,7 @@ export const nl: Dict = {
     authors: "De mensen achter de boeken",
     languages: "Talen en vertalingen",
     genres: "Genres, plaatsen en prijzen",
+    publishers: "De uitgeverijen",
     reviews: "In je eigen woorden",
     toRead: "De leesstapel",
     taste: "Hoe je smaak veranderde",
@@ -408,6 +409,26 @@ export const nl: Dict = {
     award: (won, name, category, year, more) => `${won ? "Won:" : "Genomineerd:"} ${name}${category ? `, ${category}` : ""}${year ? ` (${year})` : ""}${more ? ` en nog ${num(more)}` : ""}`,
   },
 
+  publishers: {
+    lead: (name, n) => ["Jouw uitgeverij van het jaar: ", name, `, met ${pl(n, "boek", "boeken")}.`],
+    leadAll: (name, n) => ["Jouw meest gelezen uitgeverij: ", name, `, met ${pl(n, "boek", "boeken")}.`],
+    leadSpread: (b, h) => ["Je ", pl(b, "boek", "boeken"), " kwamen van ", pl(h, "uitgeverij", "verschillende uitgeverijen"), "."],
+    houses: "uitgeverijen",
+    singles: "daarvan met maar één boek",
+    indie: "van je boeken van onafhankelijke uitgevers",
+    top: "Je belangrijkste uitgeverijen",
+    topNote: "De uitgever van de editie in je kast; de verschillende manieren waarop Goodreads dezelfde uitgeverij schrijft, zijn samengevoegd. Ga over een uitgeverij om de boeken te zien.",
+    independent: "Onafhankelijk",
+    split: "Grote concerns of onafhankelijke uitgevers",
+    splitNote: "Elk imprint telt mee bij het bedrijf dat het nu bezit. Onafhankelijk betekent: geen deel van een groot uitgeversconcern.",
+    parts: { big: "Grote concerns", indie: "Onafhankelijke uitgevers", self: "In eigen beheer", unknown: "Geen uitgever bekend" },
+    groups: (list) => `Van de grote concerns: ${list}.`,
+    best: "Je best beoordeelde uitgeverij",
+    bestNote: (avg, n) => `gemiddeld ${stars(avg, 2)} over ${pl(n, "beoordeeld boek", "beoordeelde boeken")}`,
+    newHouses: "Nieuw voor jou dit jaar",
+    newNote: (n) => `${pl(n, "uitgeverij", "uitgeverijen")} waarvan je vóór dit jaar nog niets had gelezen.`,
+  },
+
   reviews: {
     lead: (n, words) => ["Je recenseerde ", pl(n, "boek", "boeken"), " en schreef er ", pl(words, "woord", "woorden"), " over."],
     leadNone: "Geen recensies dit jaar. De boeken vergeven het je.",
@@ -475,6 +496,7 @@ export const nl: Dict = {
       fossil: ["Het Fossiel", "Het oudste boek"],
       plotTwist: ["De Plotwending", "Jij vond het veel beter dan iedereen"],
       firstFive: ["De Eerste Vijf Sterren", "Je eerste vijfsterrenboek van het jaar"],
+      loyalHouse: ["Trouwe abonnee", "De meeste boeken van één uitgeverij"],
     },
     note: (id, value, extra) => {
       const v = typeof value === "number" ? value : 0;
@@ -486,6 +508,7 @@ export const nl: Dict = {
         case "fossil": return `uit ${value}`;
         case "plotTwist": return `${stars(v)} tegen ${stars(extra ?? 0, 2)}`;
         case "firstFive": return `uitgelezen op ${date(String(value ?? ""))}`;
+        case "loyalHouse": return `${pl(extra ?? 0, "boek", "boeken")} van ${value}`;
         default: return "";
       }
     },
@@ -541,7 +564,7 @@ export const nl: Dict = {
       unknownLang: ["Nieuwe taal", "Oorspronkelijk geschreven in een taal waarin je niets las"],
       woman: ["Door een vrouw", "Geschreven door een vrouw"],
       youngAuthor: ["Jonge auteur", "De auteur was onder de 30 toen het verscheen"],
-      lateAuthor: ["Lang geleden", "De auteur stierf meer dan 50 jaar voordat je het las"],
+      indie: ["Indie-uitgever", "Uitgegeven door een onafhankelijke uitgeverij"],
       seriesLater: ["Diep in een serie", "Deel 3 of later van een serie"],
       award: ["Prijswinnaar", "Won een literaire prijs"],
       hidden: ["Verborgen parel", "Minder dan 1.000 beoordelingen op Goodreads"],
@@ -648,6 +671,9 @@ export const nl: Dict = {
     places: (n) => ["Je boeken namen je mee naar ", pl(n, "land", "landen"), ""],
     invented: (n) => (n === 1 ? "…en naar een plek die niet bestaat:" : `…en naar ${num(n)} plekken die niet bestaan:`),
     span: (y) => ["Je boeken zijn geschreven over een periode van ", pl(y, "jaar", "jaar"), ""],
+    house: "Jouw uitgeverij van het jaar",
+    houseAll: "Jouw meest gelezen uitgeverij",
+    indieLine: (share) => [share, " van je boeken kwam van onafhankelijke uitgevers"],
     bingo: (filled, bingos) => [`${num(filled)} van de 24 vakjes`, bingos ? (bingos === 1 ? "1 bingo" : `${num(bingos)} bingo’s`) : "nog geen bingo"],
     persona: "Dit jaar was je",
     personaAll: "Als lezer ben je",

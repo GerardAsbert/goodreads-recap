@@ -13,6 +13,7 @@ import {
   minBy, pearson, pubYear, readingDays, sessionInYear, sum, topEntries, workKey, type Formats,
 } from "./util";
 import { STOPWORDS } from "./stopwords";
+import { displayName, imprintOf, type Imprint } from "../lib/publishers";
 
 export const WORDS_PER_PAGE = 275;
 export const WORDS_PER_MINUTE = 250;
@@ -638,6 +639,91 @@ export function genres(data: RecapData) {
   };
 }
 
+// ───────────────────────────── Publishing houses ─────────────────────────────
+
+/** The house that published the edition on the shelf (see lib/publishers.ts). */
+export function imprint(data: RecapData, b: Book): Imprint {
+  return imprintOf(b.publisher, b.author, data.details[b.bookId]?.language ?? null);
+}
+
+export interface HouseStats {
+  key: string;
+  name: string;
+  /** Big group it belongs to, or null for an independent house. */
+  group: string | null;
+  books: Book[];
+  avg: number | null;
+  rated: number;
+  /** The genre most of its books share (at least two), if any. */
+  specialty: string | null;
+}
+
+export function publishers(data: RecapData) {
+  const { books, details } = data;
+  // Libraries saved before the Publisher column was read have no `publisher` at all.
+  if (books.length < 3 || books.filter((b) => b.publisher !== undefined).length < books.length / 2) return null;
+  const rows = books.map((b) => ({ b, i: imprint(data, b) }));
+  const byKey = new Map<string, { names: string[]; group: string | null; books: Book[] }>();
+  for (const { b, i } of rows) {
+    if (i.kind !== "house") continue;
+    const h = byKey.get(i.house.key) ?? { names: [], group: i.house.group, books: [] };
+    h.names.push(i.house.name);
+    h.books.push(b);
+    byKey.set(i.house.key, h);
+  }
+  const withHouse = rows.filter((r) => r.i.kind === "house").length;
+  if (withHouse < 3) return null;
+
+  const genresOf = (b: Book) => (details[b.bookId]?.genres ?? []).filter((g) => !GENERIC_GENRES.has(g)).slice(0, 3);
+  const houses: HouseStats[] = [...byKey].map(([key, h]) => {
+    const rated = h.books.filter((b) => b.rating);
+    const g = topEntries(countBy(h.books.flatMap(genresOf), (x) => x), 1)[0];
+    return {
+      key,
+      name: displayName(h.names),
+      group: h.group,
+      books: h.books,
+      avg: mean(rated.map((b) => b.rating!)),
+      rated: rated.length,
+      specialty: h.books.length >= 2 && g && g[1] >= 2 ? g[0] : null,
+    };
+  });
+  houses.sort((a, b) => b.books.length - a.books.length || (b.avg ?? 0) - (a.avg ?? 0) || a.name.localeCompare(b.name));
+
+  const count = (kind: "big" | "indie" | "self" | "unknown") =>
+    rows.filter(({ i }) =>
+      kind === "self" ? i.kind === "self" : kind === "unknown" ? i.kind === "unknown" : i.kind === "house" && (kind === "big") === !!i.house.group,
+    ).length;
+  const split = { big: count("big"), indie: count("indie"), self: count("self"), unknown: count("unknown") };
+  const groups = topEntries(countBy(houses.flatMap((h) => (h.group ? h.books.map(() => h.group!) : [])), (g) => g));
+
+  // Best-rated: needs at least three rated books, so one great book doesn't win it.
+  const bestRated = maxBy(houses.filter((h) => h.rated >= 3 && h.avg != null), (h) => h.avg! + h.rated / 1000) ?? null;
+
+  // New houses: none of the books finished in earlier years came from them.
+  let newHouses: HouseStats[] | null = null;
+  if (!data.all) {
+    const earlier = data.readAll.filter((b) => finishedYears(b).some((y) => y < data.year));
+    if (earlier.length >= 5) {
+      const seen = new Set(earlier.map((b) => imprint(data, b)).flatMap((i) => (i.kind === "house" ? [i.house.key] : [])));
+      newHouses = houses.filter((h) => !seen.has(h.key));
+    }
+  }
+
+  return {
+    houses,
+    /** The house with the most books, when one has at least two. */
+    top: houses[0] && houses[0].books.length >= 2 ? houses[0] : null,
+    singles: houses.filter((h) => h.books.length === 1).length,
+    split,
+    /** Share of books with a known house (or self-published) that came from independent presses. */
+    indieShare: split.big + split.indie > 0 ? split.indie / (split.big + split.indie + split.self) : null,
+    groups,
+    bestRated,
+    newHouses,
+  };
+}
+
 // ───────────────────────────── 8. Reviews ─────────────────────────────
 
 export function reviews(data: RecapData) {
@@ -718,7 +804,7 @@ export function toRead(data: RecapData) {
 
 // ───────────────────────────── 10. Awards & persona ─────────────────────────────
 
-export type SuperlativeId = "marathon" | "sprint" | "crowdPleaser" | "underdog" | "fossil" | "plotTwist" | "firstFive";
+export type SuperlativeId = "marathon" | "sprint" | "crowdPleaser" | "underdog" | "fossil" | "plotTwist" | "firstFive" | "loyalHouse";
 
 /** The year's "awards". `value` is the number shown under the book (pages, ratings, year...). */
 export function superlatives(data: RecapData): { id: SuperlativeId; book: Book; value: number | string | null; extra?: number }[] {
@@ -736,6 +822,7 @@ export function superlatives(data: RecapData): { id: SuperlativeId; book: Book; 
   const underdog = minBy(books, (b) => b.numRatings);
   const fossil = minBy(dated, (x) => x.y);
   const twist = maxBy(rated, (b) => b.rating! - b.avgRating!);
+  const house = publishers(data)?.top;
   const out: { id: SuperlativeId; book: Book | null | undefined; value: number | string | null; extra?: number }[] = [
     { id: "marathon", book: longest, value: longest?.pages ?? null },
     { id: "sprint", book: r.fastest?.book, value: r.fastest ? Math.round(r.fastest.pagesPerDay) : null },
@@ -744,6 +831,10 @@ export function superlatives(data: RecapData): { id: SuperlativeId; book: Book; 
     { id: "fossil", book: fossil?.b, value: fossil?.y ?? null },
     { id: "plotTwist", book: twist && twist.rating! - twist.avgRating! > 0.4 ? twist : null, value: twist?.rating ?? null, extra: twist?.avgRating ?? undefined },
     { id: "firstFive", book: fiveStar, value: fiveStar ? finishedOn(fiveStar, scope(data)) : null },
+    // Loyal subscriber: three or more books from one house; shown with its best-rated one.
+    ...(house && house.books.length >= 3
+      ? [{ id: "loyalHouse" as const, book: maxBy(house.books, (b) => b.rating ?? 0) ?? house.books[0], value: house.name, extra: house.books.length }]
+      : []),
   ];
   return out.filter((s): s is { id: SuperlativeId; book: Book; value: number | string | null; extra?: number } => !!s.book);
 }
@@ -847,6 +938,7 @@ export function computeRecap(data: RecapData) {
     authors: authorsChapter(data),
     languages: languages(data),
     genres: genres(data),
+    publishers: publishers(data),
     reviews: reviews(data),
     toRead: toRead(data),
     superlatives: superlatives(data),

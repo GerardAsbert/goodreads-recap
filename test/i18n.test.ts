@@ -36,7 +36,7 @@ describe("dictionaries", () => {
   it("every persona and award has a name in each language", () => {
     for (const d of Object.values(ALL)) {
       expect(Object.keys(d.awards.personas)).toHaveLength(12);
-      expect(Object.keys(d.awards.superlatives)).toHaveLength(7);
+      expect(Object.keys(d.awards.superlatives)).toHaveLength(8);
     }
   });
 });

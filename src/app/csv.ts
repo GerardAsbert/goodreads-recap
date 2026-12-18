@@ -123,6 +123,7 @@ export function readGoodreadsExport(text: string): Library {
       published: original != null ? String(original) : edition != null ? String(edition) : null,
       publishedYear: original ?? edition ?? null,
       format: get(r, "Binding").trim() || null,
+      publisher: get(r, "Publisher").replace(/\s+/g, " ").trim() || null,
       readCount: num(get(r, "Read Count")),
       dateAdded: isoDate(get(r, "Date Added")),
       sessions: shelf === "read" ? [{ started: null, finished }] : [],

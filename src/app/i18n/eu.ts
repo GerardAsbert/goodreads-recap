@@ -232,6 +232,7 @@ export const eu: Dict = {
     authors: "Liburuen atzeko pertsonak",
     languages: "Hizkuntzak eta itzulpenak",
     genres: "Generoak, lekuak eta sariak",
+    publishers: "Argitaletxeak",
     reviews: "Zure hitzekin",
     toRead: "Irakurtzeko pila",
     taste: "Nola aldatu den zure gustua",
@@ -431,6 +432,26 @@ export const eu: Dict = {
     award: (won, name, category, year, more) => `${name}${category ? `, ${category}` : ""}${year ? ` (${year})` : ""}: ${won ? "irabazlea" : "hautagaia"}${more ? `, eta beste ${num(more)}` : ""}`,
   },
 
+  publishers: {
+    lead: (name, n) => ["Zure urteko argitaletxea: ", name, `, ${pl(n, "liburu")}rekin.`],
+    leadAll: (name, n) => ["Gehien irakurri duzun argitaletxea: ", name, `, ${pl(n, "liburu")}rekin.`],
+    leadSpread: (b, h) => ["", pl(b, "liburu"), " irakurri dituzu, ", pl(h, "argitaletxe"), " desberdinetakoak."],
+    houses: "argitaletxe",
+    singles: "liburu bakarrarekin",
+    indie: "zure liburuetatik, argitaletxe independenteetakoak",
+    top: "Zure argitaletxe nagusiak",
+    topNote: "Zure apalean duzun edizioaren argitaletxea; Goodreadsek argitaletxe bera idazteko dituen modu desberdinak elkartu egiten dira. Pasatu argitaletxe baten gainetik haren liburuak ikusteko.",
+    independent: "Independentea",
+    split: "Talde handiak edo argitaletxe independenteak",
+    splitNote: "Zigilu bakoitza gaur egun jabe duen enpresaren barruan zenbatzen da. Independentea: ez da talde editorial handi baten parte.",
+    parts: { big: "Talde handiak", indie: "Argitaletxe independenteak", self: "Autoeditatuak", unknown: "Argitaletxerik gabe" },
+    groups: (list) => `Talde handietatik: ${list}.`,
+    best: "Balorazio onena duen argitaletxea",
+    bestNote: (avg, n) => `${stars(avg, 2)} batez beste, ${pl(n, "liburu baloratu")}etan`,
+    newHouses: "Berriak zuretzat aurten",
+    newNote: (n) => `Aurten arte irakurri gabeko ${pl(n, "argitaletxe")}.`,
+  },
+
   reviews: {
     lead: (n, words) => ["", pl(n, "liburu"), "ri buruzko iruzkinak idatzi dituzu, guztira ", pl(words, "hitz"), "."],
     leadNone: "Aurten ez dago iruzkinik. Liburuek barkatuko dizute.",
@@ -495,6 +516,7 @@ export const eu: Dict = {
       fossil: ["Fosila", "Libururik zaharrena"],
       plotTwist: ["Bira", "Beste guztiei baino askoz gehiago gustatu zitzaizun"],
       firstFive: ["Lehen Bost Izarrak", "Aurtengo zure lehen bost izarreko irakurketa"],
+      loyalHouse: ["Leialtasun osoa", "Argitaletxe bereko liburu gehien"],
     },
     note: (id, value, extra) => {
       const v = typeof value === "number" ? value : 0;
@@ -506,6 +528,7 @@ export const eu: Dict = {
         case "fossil": return `${value}`;
         case "plotTwist": return `${stars(v)} / ${stars(extra ?? 0, 2)}`;
         case "firstFive": return `amaituta: ${date(String(value ?? ""))}`;
+        case "loyalHouse": return `${pl(extra ?? 0, "liburu")}, ${value}`;
         default: return "";
       }
     },
@@ -561,7 +584,7 @@ export const eu: Dict = {
       unknownLang: ["Hizkuntza berria", "Ezer irakurri ez duzun hizkuntza batean idatzia"],
       woman: ["Emakume batena", "Emakume batek idatzia"],
       youngAuthor: ["Egile gaztea", "Egileak 30 urte baino gutxiago zituen argitaratzean"],
-      lateAuthor: ["Beste garai batekoa", "Egilea zuk irakurri baino 50 urte baino gehiago lehenago hil zen"],
+      indie: ["Argitaletxe independentea", "Argitaletxe independente batek argitaratua"],
       seriesLater: ["Sailean sakon", "Sail bateko 3. liburua edo hurrengoak"],
       award: ["Saritua", "Literatura sari bat irabazi zuen"],
       hidden: ["Altxor ezkutua", "1.000 balorazio baino gutxiago Goodreadsen"],
@@ -668,6 +691,9 @@ export const eu: Dict = {
     places: (n) => ["Zure liburuek ", pl(n, "herrialde"), "tara eraman zaituzte"],
     invented: (n) => (n === 1 ? "…eta existitzen ez den leku batera:" : `…eta existitzen ez diren ${num(n)} lekutara:`),
     span: (y) => ["Zure liburuak ", pl(y, "urte"), "ko tartean idatzi ziren"],
+    house: "Zure urteko argitaletxea",
+    houseAll: "Gehien irakurri duzun argitaletxea",
+    indieLine: (share) => ["Zure liburuen ", share, " argitaletxe independenteetakoak dira"],
     bingo: (filled, bingos) => [`24 laukitatik ${num(filled)}`, bingos ? `${num(bingos)} bingo` : "oraindik bingorik ez"],
     persona: "Aurten hau izan zara:",
     personaAll: "Irakurle gisa, hau zara:",

@@ -219,6 +219,7 @@ export const ro: Dict = {
     authors: "Oamenii din spatele cărților",
     languages: "Limbi și traduceri",
     genres: "Genuri, locuri și premii",
+    publishers: "Editurile",
     reviews: "În cuvintele tale",
     toRead: "Teancul de citit",
     taste: "Cum ți s-a schimbat gustul",
@@ -438,6 +439,26 @@ export const ro: Dict = {
       `${won ? "Câștigătoare" : "Nominalizată"}: ${name}${category ? `, ${category}` : ""}${year ? ` (${year})` : ""}${more ? ` și încă ${num(more)}` : ""}`,
   },
 
+  publishers: {
+    lead: (name, n) => ["Editura ta a anului: ", name, `, cu ${books(n)}.`],
+    leadAll: (name, n) => ["Editura ta cea mai citită: ", name, `, cu ${books(n)}.`],
+    leadSpread: (b, h) => ["Cele ", books(b), " ale tale vin de la ", pl(h, "editură", "edituri diferite", "de edituri diferite"), "."],
+    houses: "edituri",
+    singles: "dintre ele cu o singură carte",
+    indie: "din cărțile tale, de la edituri independente",
+    top: "Editurile tale principale",
+    topNote: "Editura ediției de pe raftul tău; diferitele feluri în care Goodreads scrie aceeași editură sunt unite. Treci peste o editură ca să-i vezi cărțile.",
+    independent: "Independentă",
+    split: "Grupuri mari sau edituri independente",
+    splitNote: "Fiecare marcă e socotită la compania care o deține astăzi. Independentă înseamnă că nu face parte dintr-un grup editorial mare.",
+    parts: { big: "Grupuri mari", indie: "Edituri independente", self: "Autopublicate", unknown: "Fără editură" },
+    groups: (list) => `De la grupurile mari: ${list}.`,
+    best: "Editura ta cel mai bine notată",
+    bestNote: (avg, n) => `în medie ${stars(avg, 2)}, din ${pl(n, "carte notată", "cărți notate", "de cărți notate")}`,
+    newHouses: "Noi pentru tine anul acesta",
+    newNote: (n) => `${pl(n, "editură", "edituri", "de edituri")} pe care nu le citiseși înainte de anul acesta.`,
+  },
+
   reviews: {
     lead: (n, w) => ["Ai scris recenzii pentru ", books(n), ", în total ", words(w), "."],
     leadNone: "Nicio recenzie anul acesta. Cărțile te iartă.",
@@ -502,6 +523,7 @@ export const ro: Dict = {
       fossil: ["Fosila", "Cea mai veche carte"],
       plotTwist: ["Răsturnarea de situație", "Ți-a plăcut mult mai mult decât tuturor"],
       firstFive: ["Primele cinci stele", "Prima ta carte de cinci stele din an"],
+      loyalHouse: ["Abonament fidel", "Cele mai multe cărți de la o singură editură"],
     },
     note: (id, value, extra) => {
       const v = typeof value === "number" ? value : 0;
@@ -513,6 +535,7 @@ export const ro: Dict = {
         case "fossil": return `din ${value}`;
         case "plotTwist": return `${stars(v)} față de ${stars(extra ?? 0, 2)}`;
         case "firstFive": return `terminată ${date(String(value ?? ""))}`;
+        case "loyalHouse": return `${books(extra ?? 0)} de la ${value}`;
         default: return "";
       }
     },
@@ -568,7 +591,7 @@ export const ro: Dict = {
       unknownLang: ["Limbă nouă", "Scrisă inițial într-o limbă în care nu citești"],
       woman: ["De o autoare", "Scrisă de o femeie"],
       youngAuthor: ["Autor tânăr", "Autorul avea sub 30 de ani la apariție"],
-      lateAuthor: ["Demult dus", "Autorul a murit cu peste 50 de ani înainte să o citești"],
+      indie: ["Editură independentă", "Publicată de o editură independentă"],
       seriesLater: ["Adânc într-o serie", "Volumul 3 sau următoarele dintr-o serie"],
       award: ["Premiată", "A câștigat un premiu literar"],
       hidden: ["Comoară ascunsă", "Sub 1.000 de note pe Goodreads"],
@@ -673,6 +696,9 @@ export const ro: Dict = {
     places: (n) => ["Cărțile te-au purtat în ", pl(n, "țară", "țări", "de țări"), ""],
     invented: (n) => (n === 1 ? "…și într-un loc care nu există:" : `…și în ${pl(n, "loc", "locuri", "de locuri")} care nu există:`),
     span: (y) => ["Cărțile tale au fost scrise de-a lungul a ", years(y), ""],
+    house: "Editura ta a anului",
+    houseAll: "Editura ta cea mai citită",
+    indieLine: (share) => [share, " din cărțile tale vin de la edituri independente"],
     bingo: (filled, bingos) => [`${num(filled)} din 24 de căsuțe`, bingos ? (bingos === 1 ? "1 bingo" : `${num(bingos)} bingo-uri`) : "încă niciun bingo"],
     persona: "Titlul tău anul acesta",
     personaAll: "Tipul tău de cititor",

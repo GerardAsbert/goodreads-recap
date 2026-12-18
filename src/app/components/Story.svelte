@@ -104,7 +104,11 @@
   /** books.decade() already writes negative years as "500 BC". */
   const yearLabel = (y: number) => (y < 0 ? t().books.decade(y) : String(y));
 
-  type CardId = "intro" | "numbers" | "rhythm" | "favourites" | "hottake" | "genres" | "authors" | "places" | "languages" | "time" | "colour" | "bingo" | "friend" | "persona" | "outro";
+  // Publishing house of the year: its name as big as fits, its covers, the runners-up, the indie share.
+  const houseTop = $derived(recap.publishers?.top ?? null);
+  const houseSize = $derived(houseTop ? Math.max(7.5, Math.min(15, 84 / (houseTop.name.length * 0.56))) : 15);
+
+  type CardId = "intro" | "numbers" | "rhythm" | "favourites" | "hottake" | "genres" | "house" | "authors" | "places" | "languages" | "time" | "colour" | "bingo" | "friend" | "persona" | "outro";
   const cards = $derived(
     ([
       "intro",
@@ -113,6 +117,7 @@
       favourites.length && "favourites",
       take && "hottake",
       recap.genres.top.length >= 2 && "genres",
+      houseTop && "house",
       authors.countries.length && knownGender >= 3 && "authors",
       settings.length >= 2 && "places",
       langs.readIn.length && langs.known >= 3 && "languages",
@@ -317,6 +322,23 @@
           </ol>
           {#if recap.genres.variety != null}<p class="sub">{S.variety(t().genres.variety(recap.genres.variety))}</p>{/if}
         </div>
+      {:else if current === "house" && houseTop}
+        {@const pub = recap.publishers!}
+        <div class="body house">
+          <p class="sub">{data.all ? S.houseAll : S.house}</p>
+          <p class="house-name serif" style:font-size="{houseSize}cqw">{houseTop.name}</p>
+          <p class="unit">{num(houseTop.books.length)} {S.books(houseTop.books.length)}</p>
+          <div class="house-covers">{#each houseTop.books.slice(0, 4) as b}<Cover book={b} width={160} link={false} />{/each}</div>
+          {#if pub.houses.length > 1}
+            <ol class="runners">
+              {#each pub.houses.slice(1, 3) as h, i}<li><span class="num rank">{i + 2}</span><span class="rn">{h.name}</span><span class="num">{num(h.books.length)}</span></li>{/each}
+            </ol>
+          {/if}
+          {#if pub.indieShare != null}
+            <div class="indie-bar"><i style:width="{pub.indieShare * 100}%"></i></div>
+            <p class="unit"><Lead parts={S.indieLine(pct(pub.indieShare))} /></p>
+          {/if}
+        </div>
       {:else if current === "authors"}
         <div class="body">
           <p class="say serif"><Lead parts={S.authors(authors.countries.length, pct(authors.genderBooks.female / knownGender))} /></p>
@@ -466,7 +488,7 @@
   .theme-intro .inner { padding-bottom: 12cqw; }
   /* Same three colours as the page: paper, blue and black cards, with red as the accent. */
   .theme-intro, .theme-rhythm, .theme-authors, .theme-colour, .theme-hottake { --bg: var(--paper); --fg: #000; --soft: #3d3d3d; --hl: var(--blue); --bar: #000; }
-  .theme-numbers, .theme-languages, .theme-persona { --bg: var(--blue); --fg: #fff; --soft: rgb(255 255 255 / 0.8); --hl: #fff; }
+  .theme-numbers, .theme-languages, .theme-persona, .theme-house { --bg: var(--blue); --fg: #fff; --soft: rgb(255 255 255 / 0.8); --hl: #fff; }
   .theme-favourites, .theme-bingo, .theme-outro, .theme-places { --bg: #000; --fg: #fff; --soft: rgb(255 255 255 / 0.72); --hl: #fff; }
   .theme-genres, .theme-time, .theme-friend { --bg: var(--red); --fg: #fff; --soft: rgb(255 255 255 / 0.85); --hl: #fff; }
   .theme-hottake { --hl: var(--red); }
@@ -543,6 +565,18 @@
   .vs-track i { display: block; height: 100%; background: #000; }
   .mine .vs-track i { background: var(--red); }
   .vs-val { font-size: 6cqw; font-weight: 700; text-align: end; }
+
+  /* Publishing house of the year. */
+  .house-name { font-weight: 700; line-height: 0.98; letter-spacing: -0.02em; margin: 1.5cqw 0 1.5cqw !important; overflow-wrap: anywhere; }
+  .house-covers { display: flex; gap: 3cqw; margin: 4cqw 0 4cqw; }
+  .house-covers :global(.cover) { width: 16cqw !important; box-shadow: 1.2cqw 1.2cqw 0 #000; }
+  .runners { list-style: none; margin: 0 0 4cqw; padding: 0; display: grid; gap: 1.2cqw; font-size: 4.6cqw; }
+  .runners li { display: grid; grid-template-columns: 6cqw 1fr auto; gap: 2cqw; align-items: baseline; padding-bottom: 1.2cqw; border-bottom: 0.4cqw solid rgb(255 255 255 / 0.3); }
+  .runners .num { font-size: inherit; font-weight: 600; font-family: var(--sans); line-height: 1.2; }
+  .runners .rank { color: var(--soft); }
+  .runners .rn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .indie-bar { height: 3cqw; background: rgb(255 255 255 / 0.25); margin-bottom: 2cqw; }
+  .indie-bar i { display: block; height: 100%; background: #fff; }
 
   /* Maps. */
   .map { margin: 5cqw -3cqw 2cqw; }

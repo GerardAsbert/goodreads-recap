@@ -6,7 +6,7 @@ import type { RecapData } from "../api";
 import { authorKey } from "../api";
 import { finishedYears } from "../../shared/year";
 import { placeCountry } from "../lib/countries";
-import { GENERIC_GENRES, bookLanguages } from "./index";
+import { GENERIC_GENRES, bookLanguages, imprint } from "./index";
 import { countBy, days, formatGroup, fullDate, mean, median, pubYear, readingDays, sessionInYear, sum, topEntries, workKey } from "./util";
 
 const scope = (data: RecapData) => (data.all ? null : data.year);
@@ -18,7 +18,7 @@ const hasGenre = (d: BookDetails | null | undefined, ...names: string[]) => topG
 /** The 24 squares, in card order. The free square sits in the middle. */
 export const BINGO_SQUARES = [
   "long", "short", "old", "fresh", "translated",
-  "unknownLang", "woman", "youngAuthor", "lateAuthor", "seriesLater",
+  "unknownLang", "woman", "youngAuthor", "indie", "seriesLater",
   "award", "hidden", /* free */ "everyone", "invented",
   "fiveStars", "lowStars", "oneDay", "slow", "waited",
   "reread", "audio", "nonfiction", "graphic", "review",
@@ -56,9 +56,9 @@ export function bingo(data: RecapData) {
     },
     woman: (b) => author(b)?.gender === "female",
     youngAuthor: (b) => (authorAge(b) ?? 99) < 30,
-    lateAuthor: (b) => {
-      const a = author(b);
-      return a?.deathYear != null && a.deathYear < (finishYear(b) ?? data.year) - 50;
+    indie: (b) => {
+      const i = imprint(data, b);
+      return i.kind === "house" && !i.house.group;
     },
     seriesLater: (b) => Number(b.series?.number) >= 3,
     award: (b) => (det(b)?.awards ?? []).some((a) => a.won),

@@ -207,6 +207,7 @@ export const id: Dict = {
     authors: "Orang-orang di balik buku",
     languages: "Bahasa dan terjemahan",
     genres: "Genre, tempat, dan penghargaan",
+    publishers: "Penerbit",
     reviews: "Dengan kata-katamu sendiri",
     toRead: "Tumpukan yang ingin dibaca",
     taste: "Bagaimana seleramu berubah",
@@ -406,6 +407,26 @@ export const id: Dict = {
     award: (won, name, category, year, more) => `${won ? "Memenangi" : "Masuk nominasi"} ${name}${category ? `, ${category}` : ""}${year ? ` (${year})` : ""}${more ? ` dan ${num(more)} lainnya` : ""}`,
   },
 
+  publishers: {
+    lead: (name, n) => ["Penerbit tahun ini: ", name, `, dengan ${pl(n, "buku")}.`],
+    leadAll: (name, n) => ["Penerbit yang paling sering kamu baca: ", name, `, dengan ${pl(n, "buku")}.`],
+    leadSpread: (b, h) => ["", pl(b, "buku"), "mu berasal dari ", pl(h, "penerbit berbeda"), "."],
+    houses: "penerbit",
+    singles: "di antaranya hanya dengan satu buku",
+    indie: "bukumu dari penerbit independen",
+    top: "Penerbit utamamu",
+    topNote: "Penerbit edisi yang ada di rakmu; berbagai cara Goodreads menulis penerbit yang sama digabungkan. Arahkan ke sebuah penerbit untuk melihat bukunya.",
+    independent: "Independen",
+    split: "Grup besar atau penerbit independen",
+    splitNote: "Setiap imprint dihitung ke perusahaan pemiliknya saat ini. Independen berarti bukan bagian dari grup penerbitan besar.",
+    parts: { big: "Grup besar", indie: "Penerbit independen", self: "Terbit sendiri", unknown: "Penerbit tidak tercantum" },
+    groups: (list) => `Dari grup besar: ${list}.`,
+    best: "Penerbit dengan nilai terbaikmu",
+    bestNote: (avg, n) => `rata-rata ${stars(avg, 2)} dari ${pl(n, "buku yang dinilai")}`,
+    newHouses: "Baru bagimu tahun ini",
+    newNote: (n) => `${pl(n, "penerbit")} yang belum pernah kamu baca sebelum tahun ini.`,
+  },
+
   reviews: {
     lead: (n, words) => ["Kamu mengulas ", pl(n, "buku"), " dan menulis ", pl(words, "kata"), " tentangnya."],
     leadNone: "Tidak ada ulasan tahun ini. Buku-buku akan memaafkanmu.",
@@ -470,6 +491,7 @@ export const id: Dict = {
       fossil: ["Sang Fosil", "Buku tertua"],
       plotTwist: ["Plot Twist", "Kamu jauh lebih suka daripada orang lain"],
       firstFive: ["Bintang Lima Pertama", "Bacaan bintang lima pertamamu tahun ini"],
+      loyalHouse: ["Pelanggan setia", "Buku terbanyak dari satu penerbit"],
     },
     note: (id, value, extra) => {
       const v = typeof value === "number" ? value : 0;
@@ -481,6 +503,7 @@ export const id: Dict = {
         case "fossil": return `dari ${value}`;
         case "plotTwist": return `${stars(v)} vs ${stars(extra ?? 0, 2)}`;
         case "firstFive": return `selesai ${date(String(value ?? ""))}`;
+        case "loyalHouse": return `${pl(extra ?? 0, "buku")} dari ${value}`;
         default: return "";
       }
     },
@@ -536,7 +559,7 @@ export const id: Dict = {
       unknownLang: ["Bahasa baru", "Aslinya ditulis dalam bahasa yang tidak pernah kamu baca"],
       woman: ["Oleh perempuan", "Ditulis oleh perempuan"],
       youngAuthor: ["Penulis muda", "Penulisnya di bawah 30 tahun saat terbit"],
-      lateAuthor: ["Zaman dulu", "Penulisnya meninggal lebih dari 50 tahun sebelum kamu membacanya"],
+      indie: ["Penerbit indie", "Diterbitkan oleh penerbit independen"],
       seriesLater: ["Jauh dalam seri", "Buku ke-3 atau lebih dalam seri"],
       award: ["Pemenang", "Memenangi penghargaan sastra"],
       hidden: ["Permata tersembunyi", "Kurang dari 1.000 penilaian di Goodreads"],
@@ -640,6 +663,9 @@ export const id: Dict = {
     places: (n) => ["Buku-bukumu membawamu ke ", pl(n, "negara"), ""],
     invented: (n) => (n === 1 ? "…dan ke satu tempat yang tidak nyata:" : `…dan ke ${num(n)} tempat yang tidak nyata:`),
     span: (y) => ["Buku-bukumu ditulis dalam rentang ", pl(y, "tahun"), ""],
+    house: "Penerbit tahun ini",
+    houseAll: "Penerbit yang paling sering kamu baca",
+    indieLine: (share) => [share, " bukumu dari penerbit independen"],
     bingo: (filled, bingos) => [`${num(filled)} dari 24 kotak`, bingos ? `${num(bingos)} bingo` : "belum ada bingo"],
     persona: "Tahun ini, kamu adalah",
     personaAll: "Sebagai pembaca, kamu adalah",
